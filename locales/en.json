@@ -558,6 +558,10 @@
       "checkFailed": "{name}: {reason}",
       "synced": "{name} synchronized · {count, plural, one {# skill} other {# skills}}",
       "syncing": "Synchronizing…",
+      "deleteTitle": "Delete {name}?",
+      "deleteText": "{name} leaves the catalog. The connections of users, the grants and the tools go with it: the agent stops seeing them at once.",
+      "deleteWarning": "This cannot be undone. An item that is no longer needed is deleted; one that is only switched off is unpublished instead.",
+      "deleted": "{name} deleted",
       "mcpOAuth": {
         "hint": "Nabu finds the authorization server and registers its client itself.",
         "pending": "The client is registered on save",

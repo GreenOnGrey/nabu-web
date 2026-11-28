@@ -558,6 +558,10 @@
       "checkFailed": "{name}：{reason}",
       "synced": "{name} 已同步 · {count, plural, other {# 个技能}}",
       "syncing": "正在同步…",
+      "deleteTitle": "删除 {name}？",
+      "deleteText": "{name} 将从目录中移除。用户的连接、授予的权限及其工具也会一并移除：智能体将立即看不到它们。",
+      "deleteWarning": "此操作无法撤销。不再需要的项目应删除；仅暂时停用的项目应取消发布。",
+      "deleted": "{name} 已删除",
       "mcpOAuth": {
         "hint": "Nabu 会自动找到授权服务器并注册客户端。",
         "pending": "保存时注册客户端",

@@ -558,6 +558,10 @@
       "checkFailed": "{name}: {reason}",
       "synced": "{name} sincronizado · {count, plural, one {# skill} other {# skills}}",
       "syncing": "Sincronizando…",
+      "deleteTitle": "¿Eliminar {name}?",
+      "deleteText": "{name} sale del catálogo. Con él se van las conexiones de los usuarios, los accesos concedidos y sus herramientas: el agente deja de verlas de inmediato.",
+      "deleteWarning": "No se puede deshacer. Un elemento que ya no se necesita se elimina; uno solo apagado se retira de la publicación.",
+      "deleted": "{name} eliminado",
       "mcpOAuth": {
         "hint": "Nabu encuentra el servidor de autorización y registra su cliente por sí mismo.",
         "pending": "El cliente se registra al guardar",
