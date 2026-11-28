@@ -26,7 +26,7 @@ export const sourceName = (t: TFunction, key: string) => t(`comm.sources.${key}`
  * FTR.NAB.CMN-0006) is named by its catalog item, others by the source. */
 export const sourceTitle = (t: TFunction, s: { source: string; title?: string }) => (s.source === "mail" && s.title ? s.title : sourceName(t, s.source));
 
-export const sourceIcon = (key: string) => (key === "vkteams" ? "msg" : "mail") as "msg" | "mail";
+export const sourceIcon = (key: string) => (key === "vkteams" ? "msg" : key === "meeting" ? "mic" : "mail") as "msg" | "mail" | "mic";
 
 /** The date of a note: sources that give only the day show no time (tech §3.3). */
 export function noteWhen(iso: string, precision: "minute" | "day", lng: string): string {
@@ -52,7 +52,7 @@ export function notePeriod(n: Pick<CommNote, "level" | "periodFrom" | "periodTo"
     const name = new Intl.DateTimeFormat(lng, { month: "long", timeZone: "UTC" }).format(at(n.periodFrom));
     return `${name.charAt(0).toLocaleUpperCase(lng)}${name.slice(1)} ${n.periodFrom.slice(0, 4)}`;
   }
-  return n.level === "day" ? day(n.periodFrom) : `${day(n.periodFrom)}–${day(n.periodTo)}`;
+  return n.level === "day" || n.level === "meeting" ? day(n.periodFrom) : `${day(n.periodFrom)}–${day(n.periodTo)}`;
 }
 
 /** The level of a record before its date (design §1): neutral for a day and a thread, a violet outline for a week

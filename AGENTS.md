@@ -4,10 +4,10 @@ Guide for coding agents and developers working in this repository.
 
 ## Workspace
 
-Nabu is `nabu-core` (Go backend), `nabu-web` (this SPA) and `nabu` (docs, charts, deploy), checked
-out next to Hammurapi; the specifications are `hammurapi-specs/specs/NAB/CMN/FTR.NAB.CMN-0001/` and
-`FTR.NAB.CMN-0002/` (channels and accounts), `FTR.NAB.CMN-0003/` (memory of communications) and
-`FTR.NAB.CMN-0004/` (agent pods);
+Nabu is `nabu-core` (Go backend), `nabu-web` (this SPA), `nabu` (docs, charts, deploy) and `nabu-asr`
+(speech recognition service), checked out next to Hammurapi; the specifications are `hammurapi-specs/specs/NAB/CMN/FTR.NAB.CMN-0001/` and
+`FTR.NAB.CMN-0002/` (channels and accounts), `FTR.NAB.CMN-0003/` (memory of communications), `FTR.NAB.CMN-0004/` (agent pods)
+and `FTR.NAB.MEM-0002`/`0003` (commitments and meetings);
 `design/mockups.html` of each defines the screens.
 
 - Every change implements the feature specification; refer to it in comments as

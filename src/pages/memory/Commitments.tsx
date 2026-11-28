@@ -14,6 +14,18 @@ import { TagPicker } from "./TagPicker";
 type Bucket = "overdue" | "today" | "week" | "later" | "undated" | "closed";
 const BUCKETS: Bucket[] = ["overdue", "today", "week", "later", "undated", "closed"];
 
+/** The segments of the direction (FTR.NAB.MEM-0002 R5): the fourth one is what the chosen subordinates owe. */
+export const COMMITMENT_DIRECTIONS = ["", "mine", "theirs", "subordinate"] as const;
+export type CommitmentDirection = (typeof COMMITMENT_DIRECTIONS)[number];
+
+/** The filter of the API of a direction, a state and one tag. */
+export function commitmentsQuery(direction: CommitmentDirection, state: "open" | "closed", filter: Pick<CommTag, "id" | "kind"> | null): string {
+  const query = new URLSearchParams({ state });
+  if (direction) query.set("direction", direction);
+  if (filter) query.set(filter.kind === "person" ? "person" : "topic", filter.id);
+  return query.toString();
+}
+
 const day = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 /** Groups of the list (design §3.6); called in a query function — it reads the clock. */
@@ -108,6 +120,12 @@ export function CommitmentRow({ c, onTag, layout = "full", chatPath = (id) => `/
             {!compact && c.conversationId && <> · <Link to={chatPath(c.conversationId)}>{t("comm.cm.openChat")}</Link></>}
           </span>
         )}
+        {/* FTR.NAB.MEM-0003 R5: a commitment of a meeting names its moment in the recording */}
+        {c.origin === "meeting" && (
+          <span className="auto">{t("comm.cm.fromMeeting")}
+            {c.basisUrl && <> · <Link to={c.basisUrl}>{t("comm.cm.moment")}</Link></>}
+          </span>
+        )}
         {tagsBelow && (c.person || c.topics.length > 0) && (
           <span className="tgs who">
             {c.person && <TagChip tag={c.person} onClick={onTag && (() => onTag(c.person!))} />}
@@ -117,7 +135,7 @@ export function CommitmentRow({ c, onTag, layout = "full", chatPath = (id) => `/
         {!compact && (
           <span className="links">
             {c.noteId && <Link to={`/memory?tab=comm&note=${c.noteId}`}>{c.noteTitle}</Link>}
-            {c.basisUrl && <a href={c.basisUrl} target="_blank" rel="noreferrer">{t("comm.source")} <Icon name="ext" size={11} /></a>}
+            {c.basisUrl && c.origin !== "meeting" && <a href={c.basisUrl} target="_blank" rel="noreferrer">{t("comm.source")} <Icon name="ext" size={11} /></a>}
             {c.state === "open" && <button type="button" className="linkish" onClick={() => act.mutate({ id: c.id, state: "cancelled" })}>{t("comm.cm.cancel")}</button>}
           </span>
         )}
@@ -146,14 +164,11 @@ export function CommitmentRow({ c, onTag, layout = "full", chatPath = (id) => `/
  * Communications tab (design §3.4): a choice of one kind replaces the other. */
 export function CommitmentsTab({ onTag }: { onTag: (tag: CommTag) => void }) {
   const { t } = useTranslation();
-  const [direction, setDirection] = useState<"" | "mine" | "theirs">("");
+  const [direction, setDirection] = useState<CommitmentDirection>("");
   const [state, setState] = useState<"open" | "closed">("open");
   // the picked filter keeps its own label: the list of the field is the last eight of the source, not the whole set
   const [filter, setFilter] = useState<Pick<CommTag, "id" | "kind" | "label"> | null>(null);
-  const query = new URLSearchParams({ state });
-  if (direction) query.set("direction", direction);
-  if (filter) query.set(filter.kind === "person" ? "person" : "topic", filter.id);
-  const list = useCommitments(query.toString());
+  const list = useCommitments(commitmentsQuery(direction, state, filter));
   const items = list.data ?? [];
   const convs = useQuery({ queryKey: keys.conversations(false), queryFn: () => api.get<{ items: Conversation[] }>("/api/v1/conversations?archived=false") });
   const mainId = convs.data?.items.find((x) => x.kind === "main")?.id;
@@ -162,7 +177,7 @@ export function CommitmentsTab({ onTag }: { onTag: (tag: CommTag) => void }) {
     <>
       <div className="ctlrow" style={{ marginBottom: 12 }}>
         <div className="mini-seg">
-          {(["", "mine", "theirs"] as const).map((d) => (
+          {COMMITMENT_DIRECTIONS.map((d) => (
             <button key={d || "all"} className={direction === d ? "on" : ""} aria-pressed={direction === d} onClick={() => setDirection(d)}>{t(`comm.cm.filter.${d || "all"}`)}</button>
           ))}
         </div>
@@ -180,7 +195,7 @@ export function CommitmentsTab({ onTag }: { onTag: (tag: CommTag) => void }) {
         </div>
       )}
       {list.error && <div className="err-text">{errorText(t, list.error)}</div>}
-      {list.data && items.length === 0 && <Empty icon="check" title={t(state === "open" ? "comm.cm.empty" : "comm.cm.emptyClosed")} />}
+      {list.data && items.length === 0 && <Empty icon="check" title={t(direction === "subordinate" && state === "open" ? "comm.cm.emptySubordinate" : state === "open" ? "comm.cm.empty" : "comm.cm.emptyClosed")} />}
       <CommitmentGroups items={items} row={(c) => <CommitmentRow key={c.id} c={c} onTag={onTag} chatPath={chatPath} />} />
     </>
   );

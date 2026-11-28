@@ -6,6 +6,7 @@ import type { CommLevels, CommUsage, CommUsageDay } from "../../api/types";
 import { errorText } from "../../lib/errors";
 import { intlLocale } from "../../lib/i18n";
 import { Chart, Icon, type ChartSeries } from "@green-on-grey/ui-kit";
+import { meetingsSeries } from "./commUsage";
 
 const OUTCOMES = ["ok", "busy", "rate_limited", "source_access", "timeout", "error"] as const;
 
@@ -97,6 +98,10 @@ export function CommUsage() {
                   series("month", "level-month", 3, t("comm.level.month")),
                   series("thread", "level-thread", 4, t("comm.level.thread")),
                 ]} />
+              <div className="lab" style={{ margin: "14px 0 4px" }}>{t("admin.comm.use.charts.meetings")}</div>
+              {/* ui-kit 1.24.0 hides the button «Show as a table» by default and keeps the table in the DOM */}
+              <Chart ariaLabel={t("admin.comm.use.charts.meetings")} x={x} height={200} format={n} {...{ table: "sr-only" }}
+                series={meetingsSeries(days, { records: t("admin.comm.use.series.meetingRecords"), minutes: t("admin.comm.use.series.meetingMinutes") })} />
             </>
           )}
           {days.length === 0 && !daily.isLoading && <div className="muted small" style={{ margin: "12px 0" }}>{t("admin.comm.use.noData")}</div>}
@@ -136,6 +141,14 @@ export function CommUsage() {
               <div className="nb-use-row"><span>{t("admin.comm.use.chips.closed")}</span><b>{n(u.commitments.closedInMonth)}</b></div>
               <div className="nb-use-row"><span>{t("admin.comm.use.chips.overdue")}</span><b className={u.commitments.overdue > 0 ? "due" : undefined}>{n(u.commitments.overdue)}</b></div>
             </div>
+            {/* FTR.NAB.MEM-0003 R8: the fourth block — the recordings of meetings, numbers only */}
+            <div className="nb-use-card">
+              <div className="nb-use-h">{t("admin.comm.use.meetingsBlock")}</div>
+              <div className="nb-use-row"><span>{t("admin.comm.use.chips.meetingCount")}</span><b>{n(u.meetings.count)}</b></div>
+              <div className="nb-use-row"><span>{t("admin.comm.use.chips.meetingMinutes")}</span><b>{n(u.meetings.minutes)}</b></div>
+              <div className="nb-use-row"><span>{t("admin.comm.use.chips.meetingCost")}</span><b>{usd(u.meetings.costUsd)}</b></div>
+              <div className="nb-use-row"><span>{t("admin.comm.use.chips.meetingFailed")}</span><b className={u.meetings.failed > 0 ? "err-text" : undefined}>{n(u.meetings.failed)}</b></div>
+            </div>
           </div>
 
           <div className="nb-use-users">
@@ -143,6 +156,7 @@ export function CommUsage() {
               <thead><tr>
                 <th>{t("admin.comm.use.cols.user")}</th><th>{t("admin.comm.use.cols.notes")}</th><th>{t("admin.comm.use.cols.runs")}</th>
                 <th>{t("admin.comm.use.cols.lastCollect")}</th><th>{t("admin.comm.use.cols.costCollect")}</th><th>{t("admin.comm.use.cols.costCompact")}</th>
+                <th>{t("admin.comm.use.cols.meetings")}</th><th>{t("admin.comm.use.cols.meetingMinutes")}</th>
                 <th>{t("admin.comm.use.cols.limit")}</th><th>{t("admin.comm.use.cols.lastCompact")}</th><th>{t("admin.comm.use.cols.openCommitments")}</th>
               </tr></thead>
               <tbody>
@@ -154,12 +168,14 @@ export function CommUsage() {
                     <td className="small nowrap">{row.lastCollect ? `${t(`admin.comm.use.outcomes.${row.lastCollect.outcome}`, { defaultValue: row.lastCollect.outcome })} · ${date(row.lastCollect.at)}` : "—"}</td>
                     <td className="nowrap">{usd(row.costCollect)}</td>
                     <td className="nowrap">{usd(row.costCompact)}</td>
+                    <td>{n(row.meetings)}</td>
+                    <td>{n(row.meetingMinutes)}</td>
                     <td style={{ minWidth: 110 }}>{u.monthlyLimitUsd > 0 ? <div className="meter"><i className={row.limitUsedPct >= 90 ? "hot" : ""} style={{ width: `${Math.min(100, row.limitUsedPct)}%` }} /></div> : "—"}</td>
                     <td className="small nowrap">{row.compactBroken ? <span className="err-text"><Icon name="alert" size={12} /> {t("admin.comm.use.broken")}</span> : row.lastCompactAt ? date(row.lastCompactAt) : "—"}</td>
                     <td>{row.openCommitments > 0 ? <span className="due">{row.openCommitments}</span> : "—"}</td>
                   </tr>
                 ))}
-                {u.items.length === 0 && <tr><td colSpan={9} className="muted">{t("admin.comm.use.noData")}</td></tr>}
+                {u.items.length === 0 && <tr><td colSpan={11} className="muted">{t("admin.comm.use.noData")}</td></tr>}
               </tbody>
             </table>
           </div>

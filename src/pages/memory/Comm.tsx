@@ -1,16 +1,18 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { api } from "../../api/client";
+import { api, qs, request } from "../../api/client";
+import { apiUrl } from "../../api/base";
 import { keys } from "../../api/queries";
-import type { CommGraph, CommNote, CommState, CommTag, List } from "../../api/types";
+import type { CommGraph, CommNote, CommState, CommTag, List, Meeting } from "../../api/types";
 import { errorText } from "../../lib/errors";
 import { intlLocale } from "../../lib/i18n";
-import { Empty, Graph, Icon, Modal, useToast, type GraphEdge, type GraphNode, type GraphSelection } from "@green-on-grey/ui-kit";
+import { Combobox, Empty, Graph, Icon, Modal, useToast, type ComboItem, type GraphEdge, type GraphNode, type GraphSelection } from "@green-on-grey/ui-kit";
 import { CommitmentRow } from "./Commitments";
 import { LevelChip, TagChip, notePeriod, noteWhen, sourceIcon, sourceName, sourceTitle } from "./tags";
 import { TagPicker } from "./TagPicker";
+import { MEETING_MAX_BYTES, MEETING_MAX_SECONDS, confirmPayload, durationText, meetingFileProblem, meetingTitle, proposalDraft, queueMinutes, type ProposalDraft } from "./meetings";
 
 export interface CommFilter {
   q: string;
@@ -35,13 +37,16 @@ function params(f: CommFilter, extra?: Record<string, string>): string {
 
 /** The Communications tab (R18, R19, design §3.3–3.5): the table and the
  * graph are two views of one filtered set; a note opens in a side panel. */
-export function CommTab({ state, filter, setFilter, view, setView, noteId, setNote, people, topics }: {
+export function CommTab({ state, filter, setFilter, view, setView, noteId, setNote, people, topics, audioAt }: {
   state: CommState; filter: CommFilter; setFilter: (patch: Partial<CommFilter>) => void;
   view: "table" | "graph"; setView: (v: "table" | "graph") => void;
   noteId: string | null; setNote: (id: string | null) => void; people: CommTag[]; topics: CommTag[];
+  /** the second of the recording a link to a moment names (FTR.NAB.MEM-0003 R7) */
+  audioAt?: number;
 }) {
   const { t, i18n } = useTranslation();
   const lng = intlLocale(i18n.language);
+  const [uploading, setUploading] = useState(false);
   const [pick, setPicked] = useState<GraphSelection>(null);
   const [minLinks, setMinLinks] = useState(0);
   /** a request to centre a node: a new object each time, so choosing the same node again centres it (R21) */
@@ -90,6 +95,10 @@ export function CommTab({ state, filter, setFilter, view, setView, noteId, setNo
         <select className="sel" value={filter.period} onChange={(e) => setFilter({ period: e.target.value as CommFilter["period"] })} aria-label={t("comm.period.label")}>
           {PERIODS.map((p) => <option key={p} value={p}>{p === "all" ? t("comm.period.all") : t("comm.period.days", { count: Number(p) })}</option>)}
         </select>
+        {/* FTR.NAB.MEM-0003 R1, design §3.1: a recording is uploaded here, while the memory itself may be switched off */}
+        {state.meetings?.enabled && (
+          <button className="btn primary" onClick={() => setUploading(true)}><Icon name="mic" size={15} />{t("comm.meetings.upload")}</button>
+        )}
         <div className="mini-seg view-seg" role="group" aria-label={t("comm.view.label")}>
           <button className={view === "table" ? "on" : ""} aria-pressed={view === "table"} onClick={() => setView("table")}><Icon name="table" size={15} /><span>{t("comm.view.table")}</span></button>
           <button className={view === "graph" ? "on" : ""} aria-pressed={view === "graph"} onClick={() => setView("graph")}><Icon name="graph" size={15} /><span>{t("comm.view.graph")}</span></button>
@@ -102,6 +111,8 @@ export function CommTab({ state, filter, setFilter, view, setView, noteId, setNo
         {view === "table" && notes.data && <span className="small muted">{t("comm.count", { count: notes.data.items.length })}{notes.data.nextCursor ? "+" : ""}</span>}
         {view === "graph" && graph.data && <span className="small muted">{t("comm.graph.shown", { nodes: graph.data.nodes.length, totalNodes: graph.data.totalNodes, edges: graph.data.edges.length, totalEdges: graph.data.totalEdges })}</span>}
       </div>
+
+      {view === "table" && <MeetingQueue />}
 
       {view === "table" && (
         <div className={noteId ? "split" : undefined}>
@@ -124,7 +135,12 @@ export function CommTab({ state, filter, setFilter, view, setView, noteId, setNo
                     <tr key={n.id} className={noteId === n.id ? "sel-row" : ""} onClick={() => setNote(n.id)}>
                       <td className="small nowrap" data-l={t("comm.cols.when")}><LevelChip level={n.level} />{notePeriod(n, lng)}</td>
                       <td className="small nowrap" data-l={t("comm.cols.source")}><Icon name={sourceIcon(n.source)} size={14} /> {sourceName(t, n.source)}</td>
-                      <td className="small nowrap" data-l={t("comm.cols.volume")}>{t("comm.days", { count: n.days })} · {t("comm.note.messages", { count: n.messageCount })}</td>
+                      <td className="small nowrap" data-l={t("comm.cols.volume")}>
+                        {/* FTR.NAB.MEM-0001 R17: a meeting has a duration instead of the number of messages */}
+                        {n.level === "meeting"
+                          ? durationText(Math.max(0, (Date.parse(n.lastAt) - Date.parse(n.firstAt)) / 1000))
+                          : <>{t("comm.days", { count: n.days })} · {t("comm.note.messages", { count: n.messageCount })}</>}
+                      </td>
                       <td><div className="tgs">{n.people.map((p) => <TagChip key={p.id} tag={p} onClick={() => pickTag(p)} />)}</div></td>
                       <td><div className="tgs">{n.topics.map((p) => <TagChip key={p.id} tag={p} onClick={() => pickTag(p)} />)}</div></td>
                       <td><button type="button" className="note-open" onClick={() => setNote(n.id)}><b>{n.title}</b></button><div className="ex">{n.excerpt}</div></td>
@@ -135,7 +151,7 @@ export function CommTab({ state, filter, setFilter, view, setView, noteId, setNo
               </table>
             )}
           </div>
-          {noteId && <NotePanel id={noteId} onClose={() => setNote(null)} onTag={pickTag} />}
+          {noteId && <NotePanel id={noteId} audioAt={audioAt} onClose={() => setNote(null)} onTag={pickTag} />}
         </div>
       )}
 
@@ -164,8 +180,150 @@ export function CommTab({ state, filter, setFilter, view, setView, noteId, setNo
           )}
         </div>
       )}
+
+      {uploading && <MeetingUpload onClose={() => setUploading(false)} onDone={() => setUploading(false)} />}
     </>
   );
+}
+
+/** The recordings that are waiting or being processed (FTR.NAB.MEM-0003 R2, design §3.2): a bar above the table,
+ * the place in the queue and an estimate, cancel for a waiting or a running one, retry for a failed one. */
+function MeetingQueue() {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const toast = useToast();
+  const list = useQuery({
+    queryKey: ["comm", "meetings", "active"],
+    queryFn: () => api.get<{ items: Meeting[] }>("/api/v1/comm/meetings?status=active"),
+    // a running meeting changes its status by itself; a bar of failures waits for the user
+    refetchInterval: (q) => (q.state.data?.items.some((m) => m.status !== "failed") ? 5000 : false),
+  });
+  const act = useMutation({
+    mutationFn: ({ id, action }: { id: string; action: "cancel" | "retry" }) => api.post(`/api/v1/comm/meetings/${id}/${action}`),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["comm"] }),
+    onError: (e) => toast({ kind: "error", title: errorText(t, e) }),
+  });
+  const items = list.data?.items ?? [];
+  if (items.length === 0) return null;
+  const running = items.find((m) => m.status === "transcribing" || m.status === "summarizing");
+  const total = items.length;
+  return (
+    <div className="meeting-queue">
+      <div className="small muted">{t("comm.meetings.queue.summary", { count: total })}</div>
+      {items.map((m) => {
+        const failed = m.status === "failed";
+        const eta = !failed && m.status === "queued" ? queueMinutes(m.position, running?.durationSeconds) : 0;
+        return (
+          <div className={`nbar ${failed ? "amber" : "info"}`} key={m.id} role="status">
+            <Icon name={failed ? "alert" : "mic"} />
+            <span className="grow">
+              <b>{m.title}</b> — {t(`comm.meetings.status.${m.status}`)}
+              {m.status === "queued" && m.position > 0 && <> · {t("comm.meetings.queue.position", { position: m.position, total })}</>}
+              {eta > 0 && <> · {t("comm.meetings.queue.eta", { minutes: eta })}</>}
+              {failed && m.errorClass && <> · {t(`comm.meetings.error.${m.errorClass}`, { defaultValue: t("comm.meetings.status.failed") })}</>}
+            </span>
+            {failed
+              ? <button className="btn sm" disabled={act.isPending} onClick={() => act.mutate({ id: m.id, action: "retry" })}>{t("comm.meetings.retry")}</button>
+              : <button className="btn ghost sm" disabled={act.isPending} onClick={() => act.mutate({ id: m.id, action: "cancel" })}>{t("common.cancel")}</button>}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** The form of a recording (FTR.NAB.MEM-0003 R1, design §3.1): the file, its title, the date and the language;
+ * the limits of the server are checked here first, the share of the body is shown while it goes. */
+function MeetingUpload({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
+  const { t, i18n } = useTranslation();
+  const qc = useQueryClient();
+  const toast = useToast();
+  const [file, setFile] = useState<File | null>(null);
+  const [title, setTitle] = useState("");
+  const [at, setAt] = useState(() => localDateTime(new Date()));
+  const [language, setLanguage] = useState(i18n.language === "ru" || i18n.language === "en" ? i18n.language : "auto");
+  const [duration, setDuration] = useState<number | null>(null);
+  const [progress, setProgress] = useState(0);
+  const problem = file ? meetingFileProblem(file, duration) : null;
+  const upload = useMutation({
+    mutationFn: (form: FormData) => api.upload<{ meeting: Meeting }>("/api/v1/comm/meetings", form, setProgress),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["comm"] });
+      toast({ kind: "ok", title: t("comm.meetings.queued") });
+      onDone();
+    },
+    onError: (e) => toast({ kind: "error", title: errorText(t, e) }),
+  });
+  const pick = (f: File | undefined) => {
+    setDuration(null);
+    setProgress(0);
+    upload.reset();
+    if (!f) { setFile(null); return; }
+    setFile(f);
+    setTitle(meetingTitle(f.name));
+    // the duration is known before the upload only from the file itself; a format without metadata is checked by the server
+    if (typeof Audio === "undefined") return;
+    const url = URL.createObjectURL(f);
+    const probe = new Audio();
+    probe.preload = "metadata";
+    probe.addEventListener("loadedmetadata", () => { setDuration(Number.isFinite(probe.duration) ? probe.duration : null); URL.revokeObjectURL(url); }, { once: true });
+    probe.addEventListener("error", () => URL.revokeObjectURL(url), { once: true });
+    probe.src = url;
+  };
+  const submit = () => {
+    if (!file || problem) return;
+    const form = new FormData();
+    form.append("file", file);
+    if (title.trim()) form.append("title", title.trim());
+    if (at) form.append("meetingAt", new Date(at).toISOString());
+    form.append("language", language);
+    upload.mutate(form);
+  };
+  const fail = upload.error ? errorText(t, upload.error) : problem ? t(`comm.meetings.fileProblem.${problem}`, { maxMb: MEETING_MAX_BYTES >> 20, maxHours: MEETING_MAX_SECONDS / 3600 }) : "";
+  return (
+    <Modal title={t("comm.meetings.uploadTitle")} onClose={onClose} footer={<>
+      <button className="btn ghost" onClick={onClose}>{t("common.cancel")}</button>
+      <button className="btn primary" disabled={!file || Boolean(problem) || upload.isPending} onClick={submit}>{t("comm.meetings.uploadAction")}</button>
+    </>}>
+      <label className={`meeting-drop${file ? " has-file" : ""}`} onDragOver={(e) => e.preventDefault()}
+        onDrop={(e) => { e.preventDefault(); pick(e.dataTransfer.files?.[0]); }}>
+        <input type="file" accept={`audio/*,${[".mp3", ".m4a", ".wav", ".ogg", ".opus"].join(",")}`} className="sr-only" aria-label={t("comm.meetings.chooseFile")}
+          onChange={(e) => pick(e.target.files?.[0])} />
+        <Icon name="upload" />
+        <span className="grow">{file ? file.name : t("comm.meetings.chooseFile")}</span>
+        {file && <span className="small muted">{fileSize(file.size, intlLocale(i18n.language))}{duration != null ? ` · ${durationText(duration)}` : ""}</span>}
+      </label>
+      <p className="small muted meeting-limit">{t("comm.meetings.limits", { maxMb: MEETING_MAX_BYTES >> 20, maxHours: MEETING_MAX_SECONDS / 3600 })}</p>
+      <label className="field">{t("comm.meetings.field.title")}
+        <input className="inp" value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} />
+      </label>
+      <div className="row" style={{ gap: 10 }}>
+        <label className="field grow">{t("comm.meetings.field.time")}
+          <input className="inp" type="datetime-local" value={at} onChange={(e) => setAt(e.target.value)} />
+        </label>
+        <label className="field">{t("comm.meetings.field.language")}
+          <select className="sel" value={language} onChange={(e) => setLanguage(e.target.value)}>
+            {(["ru", "en", "auto"] as const).map((l) => <option key={l} value={l}>{t(`comm.meetings.language.${l}`)}</option>)}
+          </select>
+        </label>
+      </div>
+      <p className="small muted">{t("comm.meetings.hint")}</p>
+      {upload.isPending && <div className="meeting-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}><i style={{ width: `${Math.round(progress * 100)}%` }} /></div>}
+      {fail && <div className="small err-t">{fail}</div>}
+    </Modal>
+  );
+}
+
+const pad2 = (n: number) => String(n).padStart(2, "0");
+
+/** The local date and time of a `datetime-local` field. */
+function localDateTime(d: Date): string {
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+}
+
+function fileSize(bytes: number, lng: string): string {
+  const unit = bytes >= 1024 * 1024 ? "megabyte" : "kilobyte";
+  return new Intl.NumberFormat(lng, { style: "unit", unit, maximumFractionDigits: 1 }).format(bytes / (unit === "megabyte" ? 1024 * 1024 : 1024));
 }
 
 /** What the collection is doing, above the data (design §3.7). */function CollectBanner({ state }: { state: CommState }) {
@@ -270,7 +428,7 @@ function keyMessages(n: CommNote) {
 
 /** A note in the side panel (design §3.4): the summary, people and topics,
  * commitments and the links to the source messages; editing and deleting. */
-function NotePanel({ id, onClose, onTag }: { id: string; onClose: () => void; onTag: (tag: CommTag) => void }) {
+function NotePanel({ id, audioAt, onClose, onTag }: { id: string; audioAt?: number; onClose: () => void; onTag: (tag: CommTag) => void }) {
   const { t, i18n } = useTranslation();
   const lng = intlLocale(i18n.language);
   const qc = useQueryClient();
@@ -285,6 +443,29 @@ function NotePanel({ id, onClose, onTag }: { id: string; onClose: () => void; on
   const patch = useMutation({ mutationFn: (body: Record<string, unknown>) => api.patch<CommNote>(`/api/v1/comm/notes/${id}`, body), onSuccess: () => { inv(); setEdit(null); setTopic(""); }, onError: fail });
   const del = useMutation({ mutationFn: () => api.del(`/api/v1/comm/notes/${id}`), onSuccess: () => { inv(); onClose(); }, onError: fail });
   const n = note.data;
+  // FTR.NAB.MEM-0003 R4, R7: a meeting keeps its recording and proposals beside the note
+  const meetingId = n?.level === "meeting" ? n.itemId : "";
+  const meeting = useQuery({
+    queryKey: ["comm", "meeting", meetingId], enabled: Boolean(meetingId), retry: false,
+    queryFn: () => api.get<Meeting>(`/api/v1/comm/meetings/${meetingId}`),
+  });
+  const audio = useRef<HTMLAudioElement>(null);
+  // a link to a moment opens the recording at that second — on a fresh page and on another moment of the same note
+  useEffect(() => {
+    const a = audio.current;
+    if (!a || !meetingId || audioAt == null) return;
+    const play = () => { a.currentTime = audioAt; void a.play().catch(() => { /* the browser may want a click first */ }); };
+    if (a.readyState >= 1) play();
+    else a.addEventListener("loadedmetadata", play, { once: true });
+    return () => a.removeEventListener("loadedmetadata", play);
+  }, [meetingId, audioAt]);
+  const seek = (second: number) => {
+    const a = audio.current;
+    if (!a) return;
+    a.currentTime = second;
+    void a.play().catch(() => { /* the browser may want a click first */ });
+  };
+  const audioUrl = meetingId ? apiUrl(`/api/v1/comm/meetings/${meetingId}/audio`) : "";
   return (
     <aside className="panel note-panel" aria-label={t("comm.note.aria")}>
       {note.error && <><div className="err-text">{errorText(t, note.error)}</div><button className="btn sm" onClick={onClose}>{t("common.close")}</button></>}
@@ -294,7 +475,12 @@ function NotePanel({ id, onClose, onTag }: { id: string; onClose: () => void; on
             <div className="grow">
               {edit ? <input className="inp" value={edit.title} maxLength={200} onChange={(e) => setEdit({ ...edit, title: e.target.value })} aria-label={t("comm.note.title")} />
                 : <h4>{n.title}</h4>}
-              <div className="small muted"><LevelChip level={n.level} />{notePeriod(n, lng)} · {t("comm.days", { count: n.days })}, {t("comm.note.messages", { count: n.messageCount })}</div>
+              <div className="small muted">
+                <LevelChip level={n.level} />{notePeriod(n, lng)}
+                {n.level === "meeting"
+                  ? meeting.data && <> · {durationText(meeting.data.durationSeconds)}</>
+                  : <> · {t("comm.days", { count: n.days })}, {t("comm.note.messages", { count: n.messageCount })}</>}
+              </div>
               <div className="small muted"><Icon name={sourceIcon(n.source)} size={13} /> {sourceName(t, n.source)} · {noteWhen(n.lastAt, n.timePrecision, lng)}</div>
               {n.compactedFrom != null && n.compactedAt && (
                 <div className="small muted">{t("comm.note.compacted", { count: n.compactedFrom, date: noteWhen(n.compactedAt, "day", lng) })}</div>
@@ -304,6 +490,13 @@ function NotePanel({ id, onClose, onTag }: { id: string; onClose: () => void; on
             <button className="iconbtn" onClick={() => setDeleting(true)} aria-label={t("common.delete")}><Icon name="trash" size={16} /></button>
             <button className="iconbtn" onClick={onClose} aria-label={t("common.close")}><Icon name="x" size={16} /></button>
           </div>
+
+          {n.level === "meeting" && meeting.data && (
+            <div className="meeting-player">
+              <audio ref={audio} className="meeting-audio" controls preload="metadata" src={audioUrl} />
+              <a className="small" href={audioUrl} target="_blank" rel="noreferrer">{t("comm.meetings.openAudio")} <Icon name="ext" size={11} /></a>
+            </div>
+          )}
 
           <div className="lab">{t("comm.note.tags")}</div>
           <div className="tgs">
@@ -335,25 +528,32 @@ function NotePanel({ id, onClose, onTag }: { id: string; onClose: () => void; on
             <div className="added" key={a.at}><div className="small muted">{t("comm.note.appended")} · {noteWhen(a.at, "minute", lng)}</div>{a.text}</div>
           ))}
 
+          {n.level === "meeting" && meeting.data && <MeetingProposals meeting={meeting.data} onSeek={seek} />}
+
           {(n.commitments?.length ?? 0) > 0 && <><div className="lab">{t("comm.tabs.commitments")}</div>{n.commitments!.map((c) => <CommitmentRow key={c.id} c={c} layout="compact" />)}</>}
 
-          <div className="lab">{t("comm.note.sources")}</div>
-          {n.sourceUrl && (
-            <div className="srcl">
-              <Icon name={sourceIcon(n.source)} size={14} />
-              <span><b>{n.source === "mail" ? t("comm.note.openThread") : t("comm.note.openChat")}</b></span>
-              <a href={n.sourceUrl} target="_blank" rel="noreferrer"><Icon name="ext" size={12} /></a>
-            </div>
-          )}
-          {(allSources ? n.messages! : keyMessages(n)).map((m) => (
-            <div className="srcl" key={m.id}>
-              <Icon name={sourceIcon(n.source)} size={14} />
-              <span>{m.author || "—"}{m.sentAt ? ` · ${noteWhen(m.sentAt, n.timePrecision, lng)}` : ""}</span>
-              {m.url && <a href={m.url} target="_blank" rel="noreferrer">{t("comm.note.open")} <Icon name="ext" size={12} /></a>}
-            </div>
-          ))}
-          {!allSources && n.messages!.length > keyMessages(n).length && (
-            <button type="button" className="linkish" onClick={() => setAllSources(true)}>{t("comm.note.allMessages", { count: n.messages!.length })}</button>
+          {/* FTR.NAB.MEM-0003 R4: a meeting has a recording and a summary, not messages */}
+          {n.level !== "meeting" && (
+            <>
+              <div className="lab">{t("comm.note.sources")}</div>
+              {n.sourceUrl && (
+                <div className="srcl">
+                  <Icon name={sourceIcon(n.source)} size={14} />
+                  <span><b>{n.source === "mail" ? t("comm.note.openThread") : t("comm.note.openChat")}</b></span>
+                  <a href={n.sourceUrl} target="_blank" rel="noreferrer"><Icon name="ext" size={12} /></a>
+                </div>
+              )}
+              {(allSources ? n.messages! : keyMessages(n)).map((m) => (
+                <div className="srcl" key={m.id}>
+                  <Icon name={sourceIcon(n.source)} size={14} />
+                  <span>{m.author || "—"}{m.sentAt ? ` · ${noteWhen(m.sentAt, n.timePrecision, lng)}` : ""}</span>
+                  {m.url && <a href={m.url} target="_blank" rel="noreferrer">{t("comm.note.open")} <Icon name="ext" size={12} /></a>}
+                </div>
+              ))}
+              {!allSources && n.messages!.length > keyMessages(n).length && (
+                <button type="button" className="linkish" onClick={() => setAllSources(true)}>{t("comm.note.allMessages", { count: n.messages!.length })}</button>
+              )}
+            </>
           )}
         </>
       )}
@@ -362,9 +562,122 @@ function NotePanel({ id, onClose, onTag }: { id: string; onClose: () => void; on
           <button className="btn ghost" onClick={() => setDeleting(false)}>{t("common.cancel")}</button>
           <button className="btn danger" disabled={del.isPending} onClick={() => del.mutate()}>{t("common.delete")}</button>
         </>}>
-          <p style={{ marginTop: 0 }}>{t("comm.note.deleteText")}</p>
+          <p style={{ marginTop: 0 }}>{t(meeting.data ? "comm.meetings.note.deleteText" : "comm.note.deleteText")}</p>
         </Modal>
       )}
     </aside>
+  );
+}
+
+/** The proposals of a meeting (FTR.NAB.MEM-0003 R5, design §3.4): the model found them, the user says who owes
+ * what and by when. The direction «subordinate» is not a choice here — the server derives it from the settings
+ * of the collection; the card only hints that the chosen person is a subordinate. */
+function MeetingProposals({ meeting, onSeek }: { meeting: Meeting; onSeek: (second: number) => void }) {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const toast = useToast();
+  const [drafts, setDrafts] = useState<ProposalDraft[]>([]);
+  const [skipped, setSkipped] = useState<Set<number>>(new Set());
+  const open = meeting.proposals.filter((p) => !p.saved && !p.skipped);
+  useEffect(() => { setDrafts(open.map(proposalDraft)); setSkipped(new Set()); }, [meeting]);
+  const save = useMutation({
+    mutationFn: () => api.post<Meeting>(`/api/v1/comm/meetings/${meeting.id}/commitments`, confirmPayload(drafts)),
+    onSuccess: (m) => {
+      qc.setQueryData(["comm", "meeting", meeting.id], m);
+      qc.invalidateQueries({ queryKey: ["commitments"] });
+      // the note keeps the saved commitments; the meeting itself is not re-read, or an older answer replaces the marks
+      qc.invalidateQueries({ queryKey: ["comm", "note"] });
+      toast({ kind: "ok", title: t("comm.meetings.proposal.savedCount", { count: m.proposals.filter((p) => p.saved).length }) });
+    },
+    onError: (e) => toast({ kind: "error", title: errorText(t, e) }),
+  });
+  const update = (index: number, patch: Partial<ProposalDraft>) =>
+    setDrafts((all) => all.map((d) => (d.index === index ? { ...d, ...patch } : d)));
+  const chosen = drafts.filter((d) => d.selected && d.text.trim()).length;
+  if (meeting.proposals.length === 0) return null;
+  return (
+    <div className="meeting-props">
+      <div className="lab">{t("comm.meetings.proposals")}</div>
+      {meeting.proposals.map((p) => {
+        if (p.saved) {
+          return (
+            <div className="meeting-prop saved" key={p.index}>
+              <span className="dir">{t("comm.meetings.proposal.saved")}</span>
+              <b>{p.text}</b>
+              {p.personName && <span className="auto">{p.personName}</span>}
+            </div>
+          );
+        }
+        if (p.skipped || skipped.has(p.index)) {
+          return (
+            <div className="meeting-prop skipped" key={p.index}>
+              <span className="dir">{t("comm.meetings.proposal.skipped")}</span>
+              <b>{p.text}</b>
+            </div>
+          );
+        }
+        const d = drafts.find((x) => x.index === p.index) ?? proposalDraft(p);
+        return (
+          <div className="meeting-prop" key={p.index}>
+            <div className="meeting-prop-h">
+              <input type="checkbox" checked={d.selected} aria-label={t("comm.meetings.proposal.take")}
+                onChange={(e) => update(p.index, { selected: e.target.checked })} />
+              <input className="inp grow" value={d.text} maxLength={500} aria-label={t("comm.meetings.proposal.text")}
+                onChange={(e) => update(p.index, { text: e.target.value })} />
+            </div>
+            <div className="mini-seg"><button className={d.owe === "mine" ? "on" : ""} aria-pressed={d.owe === "mine"} onClick={() => update(p.index, { owe: "mine" })}>{t("comm.meetings.proposal.mine")}</button>
+              <button className={d.owe === "person" ? "on" : ""} aria-pressed={d.owe === "person"} onClick={() => update(p.index, { owe: "person" })}>{t("comm.meetings.proposal.person")}</button></div>
+            {d.owe === "person" && (
+              <div className="meeting-prop-row">
+                <PersonField value={d.personName} onPick={(personId, personName) => update(p.index, { personId, personName })} />
+                {(d.personId || d.personName) && (
+                  <span className="chip">{d.personName || t("comm.person")}
+                    <button type="button" className="tg-x" aria-label={t("common.remove")}
+                      onClick={() => update(p.index, { personId: "", personName: "" })}><Icon name="x" size={11} /></button>
+                  </span>
+                )}
+              </div>
+            )}
+            <div className="meeting-prop-row">
+              <label className="small muted">{t("comm.cm.due")}
+                <input type="date" className="inp due-inp" value={d.due} onChange={(e) => update(p.index, { due: e.target.value })} />
+              </label>
+              {p.at != null && (
+                <button type="button" className="linkish" onClick={() => onSeek(p.at!)} title={t("comm.meetings.proposal.moment")}>
+                  {t("comm.meetings.proposal.moment")} · {durationText(p.at)}
+                </button>
+              )}
+            </div>
+            {d.owe === "person" && p.subordinate && p.personName && (
+              <span className="small muted">{t("comm.meetings.proposal.subordinate", { name: p.personName })}</span>
+            )}
+          </div>
+        );
+      })}
+      {open.some((p) => !skipped.has(p.index)) && (
+        <div className="meeting-prop-actions">
+          <button className="btn primary sm" disabled={chosen === 0 || save.isPending} onClick={() => save.mutate()}>{t("comm.meetings.proposal.saveSelected")}</button>
+          <button className="btn ghost sm" onClick={() => setSkipped(new Set(open.map((p) => p.index)))}>{t("comm.meetings.proposal.skip")}</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** The person of a proposal: a search of the memory of communications, and a name the memory does not know yet —
+ * the API creates the person without an email (FTR.NAB.MEM-0003 R6). */
+function PersonField({ value, onPick }: { value: string; onPick: (id: string, name: string) => void }) {
+  const { t } = useTranslation();
+  const load = async (q: string, signal: AbortSignal): Promise<ComboItem[]> => {
+    const r = await request<List<CommTag>>("GET", `/api/v1/comm/people${qs({ q, limit: 8 })}`, undefined, { signal });
+    const items: ComboItem[] = r.items.map((p) => ({ id: p.id, label: p.label, hint: p.email, group: "person", icon: "user" as const }));
+    const name = q.trim();
+    if (name) items.push({ id: `new:${name}`, label: t("comm.meetings.addPerson", { name }), group: "new", icon: "plus" });
+    return items;
+  };
+  return (
+    <Combobox ariaLabel={t("comm.meetings.proposal.person")} placeholder={value || t("comm.meetings.proposal.person")}
+      groups={[{ id: "person", label: t("comm.people") }, { id: "new", label: t("comm.meetings.proposal.newPerson") }]}
+      load={load} onSelect={(item) => (item.id.startsWith("new:") ? onPick("", item.id.slice(4)) : onPick(item.id, item.label))} />
   );
 }

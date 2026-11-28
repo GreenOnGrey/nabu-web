@@ -160,7 +160,9 @@ const userAccess = { admin: false, groups: [{ id: "g-sales", name: "Продаж
   defaultModel: { connectionId: "c1", model: "sonnet", source: "group", groupId: "g-sales" },
   channels: [{ kind: "telegram", via: ["g-sales"] }],
   catalogItems: [{ id: "a1", type: "mcp", title: "GitHub", mode: "personal", via: ["g-sales"] }] };
-const commState = { allowed: false, available: false, consentAt: null, retentionMonths: 3, retentionDays: 90, compact: { lastAt: null }, semantic: false, sources: [], collect: { status: "off", pauseKind: null, nextRunAt: null, backfill: null, budgetUsedPct: 0 }, counts: { notes: 0, openCommitments: 0 } };
+const commState = { allowed: false, available: false, consentAt: null, retentionMonths: 3, retentionDays: 90, compact: { lastAt: null }, semantic: false, sources: [],
+  subordinates: { enabled: false, count: 0 }, meetings: { enabled: false, active: 0, queued: 0 },
+  collect: { status: "off", pauseKind: null, nextRunAt: null, backfill: null, budgetUsedPct: 0 }, counts: { notes: 0, openCommitments: 0 } };
 
 // A service client with an address: the edit and the delete dialogs open from its card (FTR.NAB.CMN-0001 SVC-10, SVC-11).
 const clients = [
@@ -229,7 +231,9 @@ const userGroups = [
 const members = [{ id: "u1", email: "ada@example.com", name: "Ада Лавлейс" }, { id: "u2", email: "alan@example.com", name: "Алан Тьюринг" }];
 
 // FTR.NAB.CMN-0003 R19: the memory of communications on, and the graph of its people and topics.
-const commOn = { ...commState, allowed: true, available: true, consentAt: T("09:00", "01"), compact: { lastAt: T("03:10", "16") }, collect: { ...commState.collect, status: "active" }, counts: { notes: 42, openCommitments: 3 } };
+const commOn = { ...commState, allowed: true, available: true, consentAt: T("09:00", "01"), compact: { lastAt: T("03:10", "16") },
+  subordinates: { enabled: true, count: 2 }, meetings: { enabled: true, active: 2, queued: 2 },
+  collect: { ...commState.collect, status: "active" }, counts: { notes: 42, openCommitments: 3 } };
 // FTR.NAB.ADM-0001 R8: the source of the collection with its muted groups (mock-muted-groups: one returned or none)
 const vkSource = { itemId: "vk-1", source: "vkteams", title: "VK Teams", connected: true, enabled: true };
 const tag = (id, kind, label, notes, links) => ({ id, kind, label, notes, links, days: notes });
@@ -253,8 +257,18 @@ const commitments = [
   commitment("c3", "Прислать смету по релизу", "mine", "2026-10-16", { person: cmPerson("p2"), origin: "chat", noteId: null, noteTitle: "",
     conversationId: "main", basisUrl: "" }),
   commitment("c4", "Вернуть правки по договору", "theirs", null, { person: cmPerson("p3") }),
+  // FTR.NAB.MEM-0002 R5: the fourth direction — what a chosen subordinate owes
+  commitment("c5", "Прислать смету клиенту", "subordinate", "2026-10-12", { person: cmPerson("p1"), topics: [cmTopic("t1")] }),
 ];
+const personEmail = { p1: "anna@example.com", p2: "ivan@example.com", p3: "" };
 const commTags = (kind) => ({ items: commGraph.nodes.filter((n) => n.kind === kind).map(({ id, kind: k, label, notes, days }) => ({ id, kind: k, label, notes, days })) });
+const people = (q, hasEmail) => {
+  const fold = (s) => s.toLowerCase().replaceAll("ё", "е");
+  return commTags("person").items
+    .map((p) => ({ ...p, email: personEmail[p.id] ?? "" }))
+    .filter((p) => !hasEmail || p.email !== "")
+    .filter((p) => !q || fold(p.label).includes(fold(q)) || fold(p.email).includes(fold(q)));
+};
 
 // FTR.NAB.MEM-0001 R1, R17, R18 (design §3.1, §3.2): the records of four levels, one of them compacted.
 const note = (id, level, title, from, to, days, messages, extra = {}) => ({ id, title, excerpt: "Обсудили сроки и договорились о следующем шаге.",
@@ -262,11 +276,35 @@ const note = (id, level, title, from, to, days, messages, extra = {}) => ({ id, 
   people: [cmPerson("p1")], topics: [cmTopic("t1")], openCommitments: 1, userEdited: false, level, periodFrom: from, periodTo: to, days,
   sourceUrl: "https://mail.example/thread/1", compactedFrom: null, compactedAt: null, ...extra });
 const commNotes = [
+  // FTR.NAB.MEM-0003 R4: a meeting is a record of the same table, with the level «Meeting»
+  note("n5", "meeting", "Согласование релиза 2.3", "2026-10-14", "2026-10-14", 1, 0, { source: "meeting", itemId: "mt4", openCommitments: 0, people: [cmPerson("p1"), cmPerson("p2")] }),
   note("n1", "day", "Перенос выпуска 2.4", "2026-10-14", "2026-10-14", 1, 8),
   note("n2", "week", "Неделя 10–16 октября", "2026-10-10", "2026-10-16", 7, 42, { compactedFrom: 5, compactedAt: T("03:10", "17") }),
   note("n3", "month", "Октябрь 2026", "2026-10-01", "2026-10-31", 31, 180, { compactedFrom: 4, compactedAt: T("03:10", "18") }),
   note("n4", "thread", "Смета по релизу", "2026-10-03", "2026-10-19", 9, 64, { compactedFrom: 2, compactedAt: T("03:10", "19") }),
 ];
+// FTR.NAB.MEM-0003 R2, R5: the queue, the failed recording and a ready one with proposals.
+const meeting = (id, title, status, extra = {}) => ({ id, title, status, position: 0, meetingAt: T("10:00", "14"), queuedAt: T("11:00", "14"),
+  startedAt: status === "queued" ? null : T("11:05", "14"), finishedAt: status === "ready" ? T("11:50", "14") : null, durationSeconds: 2700,
+  language: "ru", audioSize: 42000000, audioMime: "audio/mp4", engine: "whisper", model: "large-v3-turbo", errorClass: null, noteId: null,
+  proposals: [], costUsd: 0.12, createdAt: T("11:00", "14"), ...extra });
+const meetings = [
+  meeting("mt1", "Планёрка по релизу 2.3", "transcribing", { startedAt: T("11:05", "14") }),
+  meeting("mt2", "Интервью с клиентом", "queued", { position: 2, startedAt: null, durationSeconds: 0 }),
+  meeting("mt3", "Созвон по договору", "failed", { errorClass: "model", startedAt: null, durationSeconds: 0 }),
+  meeting("mt4", "Согласование релиза 2.3", "ready", { noteId: "n5", finishedAt: T("11:50", "14") }),
+];
+const meetingProposals = [
+  { index: 0, text: "Прислать смету до пятницы", owe: "person", personName: "Анна Петрова", personEmail: "anna@example.com", subordinate: true, due: "2026-11-20", at: 754, saved: false, skipped: false },
+  { index: 1, text: "Согласовать договор с юристами", owe: "mine", personName: "", due: null, at: 1270, saved: false, skipped: false },
+];
+const meetingDetail = (id) => {
+  const m = meetings.find((x) => x.id === id) ?? meetings[3];
+  if (m.status !== "ready") return m;
+  return { ...m, proposals: meetingProposals };
+};
+// the confirmed proposals of the note: the POST of the form saves them (FTR.NAB.MEM-0003 R5)
+const meetingSaved = { ...meetings[3], proposals: meetingProposals.map((p) => ({ ...p, saved: true })) };
 const commNote = (id) => {
   const n = commNotes.find((x) => x.id === id) ?? commNotes[1];
   const msgs = Array.from({ length: Math.min(n.messageCount, 6) }, (_, k) => ({ id: `m${k}`, author: k % 2 ? "ada@example.com" : "Иван Соколов",
@@ -278,24 +316,26 @@ const commNote = (id) => {
 // The numbers are invented; the day of the month drives them so two builds show the same picture.
 const usageDay = (i) => ({ day: `2026-10-${String(i).padStart(2, "0")}`, costCollect: Math.round((8 + (i % 5) * 3) * 10) / 10,
   costCompact: Math.round((2 + (i % 3) * 4) * 10) / 10, messages: 120 + ((i * 37) % 260), created: 3 + ((i * 7) % 11),
-  levels: { day: 2 + ((i * 5) % 13), week: i % 4, month: i % 3 === 0 ? 1 : 0, thread: i % 5 === 0 ? 1 : 0 } });
+  levels: { day: 2 + ((i * 5) % 13), week: i % 4, month: i % 3 === 0 ? 1 : 0, thread: i % 5 === 0 ? 1 : 0, meeting: i % 6 === 0 ? 1 : 0 },
+  meetings: { records: i % 4 === 0 ? 2 : i % 3 === 0 ? 1 : 0, minutes: i % 4 === 0 ? 90 : i % 3 === 0 ? 35 : 0 } });
 const commUsageDays = Array.from({ length: 30 }, (_, k) => usageDay(k + 1));
 const usageRow = (email, notes, levels, runs, costCollect, costCompact, extra = {}) => ({ userId: email, email, notes, levels, runs,
   lastCollect: { at: T("09:00", "20"), outcome: "ok" }, costUsd: costCollect + costCompact, costCollect, costCompact, limitUsedPct: 0,
-  lastCompactAt: T("03:10", "18"), compactBroken: false, openCommitments: 2, ...extra });
+  lastCompactAt: T("03:10", "18"), compactBroken: false, openCommitments: 2, meetings: 0, meetingMinutes: 0, ...extra });
 const commUsage = {
   month: "2026-10", monthlyLimitUsd: 6, enabledUsers: 12, activeUsers: 7, notes: 4312, costUsd: 18.4,
-  cost: { collect: 14.1, compact: 4.3 },
+  cost: { collect: 14.1, compact: 4.3, meetings: 1.84 },
+  meetings: { count: 18, minutes: 580, costUsd: 1.84, failed: 2 },
   compaction: { charsIn: 980000, charsOut: 233333, ratio: 4.2, ok: 1204, failed: 3, lastNightAt: T("03:10", "20"), brokenUsers: 1 },
-  levels: { day: 3500, week: 500, month: 240, thread: 72 },
+  levels: { day: 3500, week: 500, month: 240, thread: 72, meeting: 18 },
   commitments: { open: 17, closedInMonth: 42, overdue: 5 },
   collect: { outcomes: { ok: 210, busy: 12, rate_limited: 4, source_access: 1, timeout: 0, error: 2 },
     messagesBySource: [{ itemId: "i1", source: "mail", title: "ada@example.com", messages: 3420 },
       { itemId: "i2", source: "vkteams", title: "VK Teams", messages: 890 }] },
-  items: [usageRow("ada@example.com", 2104, { day: 1700, week: 260, month: 120, thread: 24 }, 168, 3.42, 1.1, { limitUsedPct: 75, openCommitments: 6 }),
-    usageRow("alan@example.com", 980, { day: 800, week: 120, month: 50, thread: 10 }, 92, 1.9, 0.6, { limitUsedPct: 42 }),
-    usageRow("grace@example.com", 640, { day: 520, week: 80, month: 32, thread: 8 }, 61, 1.2, 0.4, { limitUsedPct: 27, openCommitments: 1 }),
-    usageRow("linus@example.com", 588, { day: 480, week: 40, month: 38, thread: 30 }, 55, 0.9, 0.3,
+  items: [usageRow("ada@example.com", 2104, { day: 1700, week: 260, month: 120, thread: 24, meeting: 6 }, 168, 3.42, 1.1, { limitUsedPct: 75, openCommitments: 6, meetings: 6, meetingMinutes: 240 }),
+    usageRow("alan@example.com", 980, { day: 800, week: 120, month: 50, thread: 10, meeting: 3 }, 92, 1.9, 0.6, { limitUsedPct: 42, meetings: 3, meetingMinutes: 120 }),
+    usageRow("grace@example.com", 640, { day: 520, week: 80, month: 32, thread: 8, meeting: 1 }, 61, 1.2, 0.4, { limitUsedPct: 27, openCommitments: 1, meetings: 1, meetingMinutes: 45 }),
+    usageRow("linus@example.com", 588, { day: 480, week: 40, month: 38, thread: 30, meeting: 0 }, 55, 0.9, 0.3,
       { limitUsedPct: 20, lastCompactAt: null, compactBroken: true, openCommitments: 0 })],
 };
 
@@ -318,15 +358,26 @@ function api(url, theme, comm, collectModel, mutedGroups) {
   if (p === "/api/v1/catalog") return { items: catalog };
   if (p === "/api/v1/channels") return { items: me().channels };
   if (p === "/api/v1/comm/state") return comm ? { ...commOn, sources: vkOn ? [vkSource] : [] } : commState;
-  if (comm && p === "/api/v1/comm/people") return commTags("person");
+  if (comm && p === "/api/v1/comm/people") {
+    const limit = Number(url.searchParams.get("limit") ?? 0);
+    const items = people(url.searchParams.get("q") ?? "", url.searchParams.get("hasEmail") === "true");
+    return { items: limit > 0 ? items.slice(0, limit) : items };
+  }
   if (comm && p === "/api/v1/comm/topics") return commTags("topic");
+  if (comm && p === "/api/v1/comm/meetings") {
+    const all = url.searchParams.get("status") === "all";
+    return { items: meetings.filter((m) => all || m.status !== "ready" && m.status !== "cancelled") };
+  }
+  if (comm && /^\/api\/v1\/comm\/meetings\/[^/]+$/.test(p)) return meetingDetail(p.split("/").pop());
   if (comm && p === "/api/v1/comm/graph") return commGraph;
   if (comm && p === "/api/v1/comm/notes") return { items: commNotes, nextCursor: null };
   if (comm && /^\/api\/v1\/comm\/notes\/[^/]+$/.test(p)) return commNote(p.split("/").pop());
   if (comm && p === "/api/v1/commitments") {
     const person = url.searchParams.get("person");
     const topic = url.searchParams.get("topic");
+    const directions = (url.searchParams.get("direction") ?? "").split(",").filter(Boolean);
     const items = url.searchParams.get("state") === "closed" ? [] : commitments
+      .filter((c) => directions.length === 0 || directions.includes(c.direction))
       .filter((c) => !person || c.person?.id === person)
       .filter((c) => !topic || c.topics.some((x) => x.id === topic));
     return { items };
@@ -368,7 +419,8 @@ function api(url, theme, comm, collectModel, mutedGroups) {
   // FTR.NAB.CMN-0003 R14: the prepared tasks; the day digest names a channel the user no longer has
   if (p === "/api/v1/memory-tasks") return { items: [
     { kind: "collect", enabled: false, taskId: null, status: "off", pauseKind: null, nextRunAt: null, lastRun: null,
-      settings: { sources: vkOn ? [{ itemId: "vk-1", source: "vkteams" }] : [], interval: "1h", roundTheClock: false, exclusions: { senders: [], folders: [], chats: [] }, includeMuted: mutedGroups === "one" ? ["muted-long"] : [], time: "09:00", channel: "web" } },
+      settings: { sources: vkOn ? [{ itemId: "vk-1", source: "vkteams" }] : [], interval: "1h", roundTheClock: false, exclusions: { senders: [], folders: [], chats: [] }, includeMuted: mutedGroups === "one" ? ["muted-long"] : [],
+        subordinates: { enabled: true, people: [{ id: "p1", email: "anna@example.com", name: "Анна Петрова" }] }, time: "09:00", channel: "web" } },
     { kind: "digest_day", enabled: true, taskId: "t-day", status: "active", pauseKind: null, nextRunAt: T("09:00", "18"), lastRun: null,
       settings: { sources: [], interval: "1h", roundTheClock: false, exclusions: { senders: [], folders: [], chats: [] }, time: "09:00", days: [1, 2, 3, 4, 5], channel: "telegram" } },
     { kind: "digest_week", enabled: true, taskId: "t-week", status: "active", pauseKind: null, nextRunAt: T("09:00", "23"), lastRun: null,
@@ -400,6 +452,11 @@ http.createServer((req, res) => {
     if (url.pathname === "/admin/api/v1/model-connections/discover" && req.method === "POST") {
       res.writeHead(200, { "content-type": "application/json" });
       return res.end(JSON.stringify({ listed: true, models: providerModels }));
+    }
+    // FTR.NAB.MEM-0003 R5: the confirmed proposals of the meeting are marked saved
+    if (req.method === "POST" && /^\/api\/v1\/comm\/meetings\/[^/]+\/commitments$/.test(url.pathname)) {
+      res.writeHead(200, { "content-type": "application/json" });
+      return res.end(JSON.stringify(meetingSaved));
     }
     if (req.method !== "GET") { res.writeHead(204); return res.end(); }
     const att = /^\/api\/v1\/attachments\/([^/]+)$/.exec(url.pathname);

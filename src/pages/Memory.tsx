@@ -71,7 +71,8 @@ export function MemoryPage() {
       {tab === "comm" && (s.consentAt
         ? <CommTab state={s} filter={filter} setFilter={(p) => patch(p as Record<string, string>)} people={people.data?.items ?? []} topics={topics.data?.items ?? []}
             view={sp.get("view") === "graph" ? "graph" : "table"} setView={(v) => patch({ view: v === "graph" ? "graph" : null })}
-            noteId={sp.get("note")} setNote={(id) => patch({ note: id })} />
+            noteId={sp.get("note")} setNote={(id) => patch({ note: id, t: null })}
+            audioAt={Number(sp.get("t")) > 0 ? Number(sp.get("t")) : undefined} />
         : invite)}
       {tab === "commitments" && (s.consentAt ? <CommitmentsTab onTag={openTag} /> : invite)}
       {tab === "tasks" && <MemoryTasksTab state={s} />}
