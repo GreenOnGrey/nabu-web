@@ -142,6 +142,12 @@ export const SCREENS: Screen[] = [
     await page.getByRole("button", { name: /^Аргументы/ }).first().click();
   } },
   { name: "admin-catalog-new", path: "/admin/catalog", act: click("Добавить MCP") },
+  // FTR.NAB.CMN-0001 design §11: the deletion of an item of the catalog waits for the confirmation by name
+  { name: "admin-catalog-delete", path: "/admin/catalog", act: async (page) => {
+    await page.getByRole("button", { name: "Изменить" }).first().click();
+    await page.getByRole("dialog").getByRole("button", { name: "Удалить" }).click();
+    await page.getByRole("dialog").getByText("покинет каталог", { exact: false }).waitFor();
+  } },
   // FTR.NAB.ADM-0001 design §3.1: OAuth MCP of an item, registered
   { name: "admin-catalog-mcp-oauth", path: "/admin/catalog", act: async (page) => {
     await page.getByRole("button", { name: "Изменить" }).nth(1).click();

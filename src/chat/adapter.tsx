@@ -392,15 +392,23 @@ export function useConversation(conv: Conversation, modelWindow = 0): Pick<ChatP
       return { ...o, [d.messageId]: { ...cur, text: (cur.text ?? "") + d.delta, status: "streaming" } };
     });
   });
-  useEvent("tool.step", (d: { messageId: string; conversationId: string; step: ToolStep }) => {
+  useEvent("tool.step", (d: { messageId: string; conversationId: string; step?: ToolStep }) => {
+    // a stub of an event too large for the bus carries no step: the saved message is read again (decision 23)
+    if (!d?.step) {
+      if (d?.conversationId && d.conversationId !== conv.id) return;
+      if (d?.messageId) reread({ id: d.messageId, conversationId: d.conversationId, truncated: true });
+      else void qc.refetchQueries({ queryKey: keys.messages(conv.id) });
+      return;
+    }
     if (d.conversationId !== conv.id) return;
+    const step = d.step;
     setOverrides((o) => {
       const cur = o[d.messageId] ?? raw.find((x) => x.id === d.messageId);
       if (!cur) return o;
-      const steps = (cur.toolSteps ?? []).filter((s) => s.id !== d.step.id);
-      const idx = (cur.toolSteps ?? []).findIndex((s) => s.id === d.step.id);
-      if (idx >= 0) steps.splice(idx, 0, d.step);
-      else steps.push(d.step);
+      const steps = (cur.toolSteps ?? []).filter((s) => s.id !== step.id);
+      const idx = (cur.toolSteps ?? []).findIndex((s) => s.id === step.id);
+      if (idx >= 0) steps.splice(idx, 0, step);
+      else steps.push(step);
       return { ...o, [d.messageId]: { ...cur, toolSteps: steps } };
     });
   });

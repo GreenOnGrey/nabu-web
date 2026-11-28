@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { api, request } from "../../api/client";
+import { api, ApiError, request } from "../../api/client";
 import type { AdminCatalogItem } from "../../api/types";
 import { errorText } from "../../lib/errors";
 import { dateTime } from "../../lib/format";
@@ -17,6 +17,7 @@ export function CatalogAdmin() {
   const qc = useQueryClient();
   const toast = useToast();
   const [editing, setEditing] = useState<AdminCatalogItem | "mcp" | "skill" | null>(null);
+  const [deleting, setDeleting] = useState<AdminCatalogItem | null>(null);
   const list = useQuery({ queryKey: ["admin", "catalog"], queryFn: () => api.get<{ items: AdminCatalogItem[] }>("/admin/api/v1/catalog") });
   const inv = () => qc.invalidateQueries({ queryKey: ["admin", "catalog"] });
   // the row shows the check going on, the toast its result (design §11)
@@ -31,6 +32,25 @@ export function CatalogAdmin() {
     onSuccess: inv,
     onError: (e) => toast({ kind: "error", title: errorText(t, e) }),
   });
+  // FTR.NAB.CMN-0001 R11, design §11: an item that is no longer needed leaves the catalog with its connections
+  // and grants; the deletion waits for the confirmation of the item by name.
+  const remove = useMutation({
+    mutationFn: (it: AdminCatalogItem) => api.del(`/admin/api/v1/catalog/${it.id}`),
+    onSuccess: (_r, it) => {
+      setDeleting(null);
+      setEditing(null);
+      inv();
+      toast({ kind: "ok", title: t("admin.catalog.deleted", { name: itemLabel(it) }) });
+    },
+    onError: (e) => toast({ kind: "error", title: errorText(t, e) }),
+  });
+  // a duplicate name names an item that may have been created after the list was read: the list is read again
+  // before the form opens it (FTR.NAB.CMN-0001 R11, design §11)
+  const openExisting = async (id: string) => {
+    const items = list.data?.items ?? (await list.refetch()).data?.items ?? [];
+    const it = items.find((x) => x.id === id);
+    if (it) setEditing(it);
+  };
   return (
     <>
       <div className="row" style={{ justifyContent: "space-between" }}>
@@ -66,7 +86,19 @@ export function CatalogAdmin() {
           </tbody>
         </table>
       </div>
-      {editing && <EditItem item={typeof editing === "string" ? null : editing} type={typeof editing === "string" ? editing : editing.type} onClose={() => setEditing(null)} />}
+      {editing && <EditItem key={typeof editing === "string" ? editing : editing.id} item={typeof editing === "string" ? null : editing}
+        type={typeof editing === "string" ? editing : editing.type} onClose={() => setEditing(null)}
+        onDelete={(it) => setDeleting(it)} onExisting={(id) => { void openExisting(id); }} />}
+      {deleting && (
+        <Modal title={t("admin.catalog.deleteTitle", { name: itemLabel(deleting) })} onClose={() => setDeleting(null)} footer={<>
+          <button className="btn ghost" onClick={() => setDeleting(null)}>{t("common.cancel")}</button>
+          <button className="btn danger" disabled={remove.isPending} onClick={() => remove.mutate(deleting)}>{t("common.delete")}</button>
+        </>}>
+          <p style={{ marginTop: 0 }}>{t("admin.catalog.deleteText", { name: itemLabel(deleting) })}</p>
+          <p className="small muted" style={{ marginBottom: 0 }}>{t("admin.catalog.deleteWarning")}</p>
+          {remove.error && <div className="err-text">{errorText(t, remove.error)}</div>}
+        </Modal>
+      )}
     </>
   );
 }
@@ -78,6 +110,11 @@ function ActButton({ busy, label, busyLabel, onClick }: { busy: boolean; label: 
       {busy ? <><span className="spin" aria-hidden="true" />{busyLabel}</> : label}
     </button>
   );
+}
+
+/** The name the administrator reads: the title, else the name of the item. */
+function itemLabel(it: AdminCatalogItem): string {
+  return it.title || it.name;
 }
 
 /** "5 of 12 tools", or "12 tools" when the agent sees all of them (UI-05). */
@@ -93,7 +130,8 @@ function initialChoice(item: AdminCatalogItem | null): ToolChoice {
   return { allowed, fileArgs: item.fileArgs ?? [], resultArgs: item.resultArgs ?? [], spaceOnly: item.spaceOnlyTools ?? [] };
 }
 
-function EditItem({ item: initial, type, onClose }: { item: AdminCatalogItem | null; type: "mcp" | "skill"; onClose: () => void }) {
+function EditItem({ item: initial, type, onClose, onDelete, onExisting }: { item: AdminCatalogItem | null; type: "mcp" | "skill"; onClose: () => void;
+  onDelete: (it: AdminCatalogItem) => void; onExisting: (id: string) => void }) {
   const { t } = useTranslation();
   // the item as the server last returned it: "Save and check" and "Check" refresh it in the form
   const [item, setItem] = useState<AdminCatalogItem | null>(initial);
@@ -142,6 +180,10 @@ function EditItem({ item: initial, type, onClose }: { item: AdminCatalogItem | n
       }
       const saved = item ? await api.patch<AdminCatalogItem>(`/admin/api/v1/catalog/${item.id}`, body)
         : await api.post<AdminCatalogItem>("/admin/api/v1/catalog", body);
+      // the item exists from now on: a retry of "Save and check" after a failed check updates it instead of
+      // creating a second one (FTR.NAB.CMN-0001 R11, design §11; the 409 name_taken of a duplicate told the
+      // administrator "exists" about the item created by the very same form)
+      if (!item) setItem(saved);
       const f = fileRef.current?.files?.[0];
       if (f && srcKind === "upload") await request("POST", `/admin/api/v1/catalog/${saved.id}/upload`, f);
       return saved;
@@ -149,6 +191,13 @@ function EditItem({ item: initial, type, onClose }: { item: AdminCatalogItem | n
   // the save registers a client when there is none yet or the address changed (FTR.NAB.ADM-0001 tech §3.1)
   const registers = type === "mcp" && mode === "personal" && authKind === "mcp_oauth"
     && (item?.personalAuth?.kind !== "mcp_oauth" || !item.personalAuth.clientId || item.source.url !== url);
+  // a duplicate name is the item that is already there (a retry of the form of a create): the form opens it
+  // instead of a second create (FTR.NAB.CMN-0001 R11, design §11)
+  const openExisting = (e: Error) => {
+    if (e instanceof ApiError && e.code === "name_taken" && typeof e.details.id === "string") {
+      onExisting(String(e.details.id));
+    }
+  };
   const save = useMutation({
     mutationFn: toSave,
     onSuccess: (saved) => {
@@ -159,6 +208,7 @@ function EditItem({ item: initial, type, onClose }: { item: AdminCatalogItem | n
         setTools((v) => ({ ...v, choice: initialChoice(saved), readOnly: saved.readOnly }));
       } else onClose();
     },
+    onError: openExisting,
   });
   // "Check" and "Save and check" keep the form open with the tools of the check
   const check = useMutation({
@@ -171,9 +221,11 @@ function EditItem({ item: initial, type, onClose }: { item: AdminCatalogItem | n
       setItem(checked);
       setTools((v) => ({ ...v, choice: initialChoice(checked), readOnly: checked.readOnly }));
     },
+    onError: openExisting,
   });
   return (
     <Modal wide title={item ? item.title || item.name : type === "mcp" ? t("admin.catalog.addMcp") : t("admin.catalog.addSkill")} onClose={onClose} footer={<>
+      {item && <button className="btn danger" onClick={() => onDelete(item)}>{t("common.delete")}</button>}
       <button className="btn ghost" onClick={onClose}>{t("common.cancel")}</button>
       <button className="btn primary" disabled={!name || save.isPending || (choice.fileArgs.length > 0 && fileMaxBytes === null)
         || (choice.resultArgs.length > 0 && resultMaxBytes === null)} onClick={() => save.mutate()}>

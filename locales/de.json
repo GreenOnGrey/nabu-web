@@ -558,6 +558,10 @@
       "checkFailed": "{name}: {reason}",
       "synced": "{name} synchronisiert · {count, plural, one {# Skill} other {# Skills}}",
       "syncing": "Wird synchronisiert…",
+      "deleteTitle": "{name} löschen?",
+      "deleteText": "{name} verlässt den Katalog. Die Verbindungen der Nutzer, die Freigaben und die Werkzeuge gehen mit: der Agent sieht sie sofort nicht mehr.",
+      "deleteWarning": "Das lässt sich nicht rückgängig machen. Ein nicht mehr benötigter Eintrag wird gelöscht; ein nur ausgeschalteter wird zurückgezogen.",
+      "deleted": "{name} gelöscht",
       "mcpOAuth": {
         "hint": "Nabu findet den Autorisierungsserver und registriert seinen Client selbst.",
         "pending": "Der Client wird beim Speichern registriert",
