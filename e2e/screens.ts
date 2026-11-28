@@ -76,7 +76,7 @@ export const SCREENS: Screen[] = [
   } },
   // FTR.NAB.MEM-0002 R3, design §3.1: the block of the chosen subordinates in the card of the collection
   { name: "memory-tasks-subordinates", path: "/memory?tab=tasks", comm: true, mutedGroups: "none", act: async (page) => {
-    if (!(await page.locator(".tcard").first().getByText("anna@example.com").count())) throw new Error("MEM-0002 R3: the chosen subordinate is not in the card");
+    if (!(await page.locator(".tcard").first().getByText("anna@example.com").count())) throw new Error("the chosen subordinate is not in the card");
   } },
   // FTR.NAB.MEM-0001 design §3.1: the table with the level of a record, its period and its volume
   { name: "memory-comm", path: "/memory?tab=comm", comm: true },
@@ -119,7 +119,7 @@ export const SCREENS: Screen[] = [
     // the choice outlives a reload (design §3.3)
     await page.reload();
     await page.waitForLoadState("networkidle");
-    if ((await page.getByRole("switch", { name: "Подчинённые" }).getAttribute("aria-checked")) !== "true") throw new Error("MEM-0002 R5: the filter is not remembered");
+    if ((await page.getByRole("switch", { name: "Подчинённые" }).getAttribute("aria-checked")) !== "true") throw new Error("the filter is not remembered");
     await page.getByText("Прислать смету клиенту").waitFor();
   } },
   { name: "memory-commitments-filter", path: "/memory?tab=commitments", comm: true, act: async (page) => {
@@ -155,9 +155,9 @@ export const SCREENS: Screen[] = [
   { name: "admin-comm-stats", path: "/admin/comm?tab=stats", comm: true },
   // FTR.NAB.MEM-0003 R8, design §3.6: the fourth chart «Compacted voice recordings» under the levels
   { name: "admin-comm-stats-meetings", path: "/admin/comm?tab=stats", comm: true, act: async (page) => {
-    if ((await page.locator(".nb-use-card").count()) !== 4) throw new Error("MEM-0003 R8: the fourth block of the usage is not in place");
-    if ((await page.getByRole("columnheader", { name: "Встречи" }).count()) !== 1) throw new Error("MEM-0003 R8: the column of meetings is not in the table");
-    if ((await page.getByRole("columnheader", { name: "Минуты" }).count()) !== 1) throw new Error("MEM-0003 R8: the column of minutes is not in the table");
+    if ((await page.locator(".nb-use-card").count()) !== 4) throw new Error("the fourth block of the usage is not in place");
+    if ((await page.getByRole("columnheader", { name: "Встречи" }).count()) !== 1) throw new Error("the column of meetings is not in the table");
+    if ((await page.getByRole("columnheader", { name: "Минуты" }).count()) !== 1) throw new Error("the column of minutes is not in the table");
     await page.getByText("Сжатые записи голосовых сообщений").scrollIntoViewIfNeeded();
   } },
   { name: "admin-comm-thinking", path: "/admin/comm", act: async (page) => { await page.getByText("Отключать размышление явно").scrollIntoViewIfNeeded(); } },
