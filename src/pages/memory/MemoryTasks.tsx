@@ -237,8 +237,10 @@ function SubordinatesBlock({ value, disabled, error, onChange }: {
               <span className="chips subordinates-chips">
                 {chosen.map((p) => (
                   <span className="chip subordinates-chip" key={p.id}>
-                    {subordinateLabel(p)}
-                    {p.email ? <span className="small muted"> · {p.email}</span> : <span className="small err-t"> · {t("comm.tasks.subordinates.needsEmail")}</span>}
+                    <span className="subordinates-who">
+                      <span className="subordinates-name">{subordinateLabel(p)}</span>
+                      {p.email ? <span className="small muted subordinates-email">{p.email}</span> : <span className="small err-t">{t("comm.tasks.subordinates.needsEmail")}</span>}
+                    </span>
                     <button type="button" className="tg-x" disabled={disabled} aria-label={t("comm.tasks.subordinates.remove")}
                       onClick={() => change(value.enabled, chosen.filter((x) => x.id !== p.id))}><Icon name="x" size={11} /></button>
                   </span>

@@ -49,8 +49,10 @@ export const SCREENS: Screen[] = [
   { name: "sections", path: "/", only: "phone", act: click("Разделы") },
   // FTR.NAB.CMN-0005 design §4: in the administration the burger holds its sections
   { name: "admin-sections", path: "/admin/audit", only: "phone", act: click("Администрирование") },
+  // FTR.NAB.CMN-0003 design §2: the first visit opens «Коммуникации»; the facts are a tab of their own
   { name: "memory", path: "/memory" },
-  { name: "memory-add", path: "/memory", act: async (page) => { await page.getByRole("button", { name: "Добавить запись" }).click(); } },
+  { name: "memory-facts", path: "/memory?tab=facts" },
+  { name: "memory-add", path: "/memory?tab=facts", act: async (page) => { await page.getByRole("button", { name: "Добавить запись" }).click(); } },
   // FTR.NAB.CMN-0003 design §3.1: the digest of a week names a channel the user has lost
   { name: "memory-tasks", path: "/memory?tab=tasks", comm: true }, // FTR.NAB.CMN-0003 qa TASK-21
   // FTR.NAB.ADM-0001 design §3.2: the search of the muted groups stands in place; a long name is cut, not laid out
@@ -110,16 +112,8 @@ export const SCREENS: Screen[] = [
   } },
   // FTR.NAB.CMN-0003 qa UI-12: a commitment from the chat with the link to its conversation
   { name: "memory-commitments", path: "/memory?tab=commitments", comm: true },
-  // FTR.NAB.CMN-0003 design §3.6: one field of the person or the topic, as on the communications; a pick of one kind
-  // FTR.NAB.MEM-0002 R5, design §3.3: the filter of the chat panel remembers itself; the list gains the subordinates
+  // FTR.NAB.MEM-0002 R3, R5: the chat panel shows what the chosen subordinates owe without a filter of its own
   { name: "chat-commitments-subordinates", path: "/", comm: true, only: "desktop", act: async (page) => {
-    const toggle = page.getByRole("switch", { name: "Подчинённые" });
-    await toggle.click();
-    await page.getByText("Прислать смету клиенту").waitFor();
-    // the choice outlives a reload (design §3.3)
-    await page.reload();
-    await page.waitForLoadState("networkidle");
-    if ((await page.getByRole("switch", { name: "Подчинённые" }).getAttribute("aria-checked")) !== "true") throw new Error("the filter is not remembered");
     await page.getByText("Прислать смету клиенту").waitFor();
   } },
   { name: "memory-commitments-filter", path: "/memory?tab=commitments", comm: true, act: async (page) => {
