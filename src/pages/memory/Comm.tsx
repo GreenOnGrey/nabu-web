@@ -297,12 +297,12 @@ function MeetingUpload({ onClose, onDone }: { onClose: () => void; onDone: () =>
       <label className="field">{t("comm.meetings.field.title")}
         <input className="inp" value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} />
       </label>
-      <div className="row" style={{ gap: 10 }}>
-        <label className="field grow">{t("comm.meetings.field.time")}
-          <input className="inp" type="datetime-local" value={at} onChange={(e) => setAt(e.target.value)} />
+      <div className="row meeting-when" style={{ gap: 10 }}>
+        <label className="field grow meeting-when-field meeting-when-date">{t("comm.meetings.field.time")}
+          <input className="inp meeting-when-input" type="datetime-local" value={at} onChange={(e) => setAt(e.target.value)} />
         </label>
-        <label className="field">{t("comm.meetings.field.language")}
-          <select className="sel" value={language} onChange={(e) => setLanguage(e.target.value)}>
+        <label className="field meeting-when-field meeting-when-lang">{t("comm.meetings.field.language")}
+          <select className="sel meeting-when-select" value={language} onChange={(e) => setLanguage(e.target.value)}>
             {(["ru", "en", "auto"] as const).map((l) => <option key={l} value={l}>{t(`comm.meetings.language.${l}`)}</option>)}
           </select>
         </label>
