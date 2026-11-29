@@ -86,10 +86,17 @@ async function raw(path: string): Promise<Response> {
 }
 
 /** The upload with the share of its body, 0..1: `fetch` follows the answer, not the sending, so the body goes by
- * `XMLHttpRequest` (FTR.NAB.CMN-0005 design §6.5). The headers and the error are those of `request`. */
-function uploadWithProgress<T>(path: string, form: FormData, onProgress: (share: number) => void): Promise<T> {
+ * `XMLHttpRequest` (FTR.NAB.CMN-0005 design §6.5). The headers and the error are those of `request`. A `signal`
+ * stops the body: an upload the user dropped leaves nothing behind on the server (FTR.NAB.MEM-0003 design §3.1). */
+function uploadWithProgress<T>(path: string, form: FormData, onProgress: (share: number) => void, signal?: AbortSignal): Promise<T> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
+    let settled = false;
+    const cancelled = () => {
+      if (settled) return;
+      settled = true;
+      reject(Object.assign(new Error("cancelled"), { name: "AbortError" }));
+    };
     xhr.open("POST", apiUrl(path));
     xhr.withCredentials = true;
     xhr.setRequestHeader("Accept", "application/json");
@@ -98,12 +105,25 @@ function uploadWithProgress<T>(path: string, form: FormData, onProgress: (share:
       if (e.lengthComputable && e.total > 0) onProgress(e.loaded / e.total);
     });
     xhr.addEventListener("load", () => {
+      if (settled) return;
+      settled = true;
       const data = xhr.responseText ? safeJSON(xhr.responseText) : undefined;
       if (xhr.status >= 200 && xhr.status < 300) resolve(data as T);
       else reject(apiError(xhr, data));
     });
-    // nothing cancels an upload (design §6.5): a body that failed is the only other outcome
-    xhr.addEventListener("error", () => reject(networkError()));
+    xhr.addEventListener("error", () => {
+      if (settled) return;
+      settled = true;
+      reject(networkError());
+    });
+    xhr.addEventListener("abort", cancelled);
+    if (signal) {
+      if (signal.aborted) {
+        xhr.abort();
+        return;
+      }
+      signal.addEventListener("abort", () => { xhr.abort(); cancelled(); }, { once: true });
+    }
     xhr.send(form);
   });
 }
@@ -114,9 +134,10 @@ export const api = {
   put: <T>(path: string, body?: Body) => request<T>("PUT", path, body ?? {}),
   patch: <T>(path: string, body?: Body) => request<T>("PATCH", path, body ?? {}),
   del: <T>(path: string, body?: Body) => request<T>("DELETE", path, body),
-  /** Without `onProgress` the body goes by `fetch`; with it, by `XMLHttpRequest`, which follows the sending. */
-  upload: <T>(path: string, form: FormData, onProgress?: (share: number) => void) =>
-    onProgress ? uploadWithProgress<T>(path, form, onProgress) : request<T>("POST", path, form),
+  /** Without `onProgress` the body goes by `fetch`; with it, by `XMLHttpRequest`, which follows the sending. The
+   *  `signal` stops either of them. */
+  upload: <T>(path: string, form: FormData, onProgress?: (share: number) => void, signal?: AbortSignal) =>
+    onProgress ? uploadWithProgress<T>(path, form, onProgress, signal) : request<T>("POST", path, form, signal ? { signal } : undefined),
   blob,
   raw,
 };
