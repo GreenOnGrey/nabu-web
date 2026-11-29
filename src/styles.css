@@ -431,11 +431,12 @@ table.comm-t td:nth-child(1),table.comm-t td:nth-child(2){display:inline-block;w
 .meeting-prop-h{display:flex;align-items:center;gap:8px}
 .meeting-prop-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .meeting-prop-row .due-inp{width:150px}
-.meeting-when{align-items:flex-start}
-.meeting-when-field{margin-bottom:0}
-.meeting-when-date{flex:1 1 220px;min-width:0}
-.meeting-when-lang{flex:0 0 170px;min-width:0}
-.meeting-when-input,.meeting-when-select{height:38px;box-sizing:border-box}
+.row.meeting-when{align-items:flex-start}
+.meeting-when .meeting-when-field{margin-bottom:0}
+.meeting-when .meeting-when-date{flex:1 1 220px;min-width:0}
+.meeting-when .meeting-when-lang{flex:0 0 170px;min-width:0}
+.meeting-when .meeting-when-input,.meeting-when .meeting-when-select{height:38px;box-sizing:border-box;padding-top:0;padding-bottom:0}
+.meeting-when .meeting-when-select{display:block;width:100%;max-width:none}
 .meeting-prop-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .subordinates-field{border:0;padding:0;margin:0;min-width:0}
 .subordinates-switch{white-space:normal;overflow-wrap:anywhere}
