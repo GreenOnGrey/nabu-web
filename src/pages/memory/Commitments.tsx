@@ -162,10 +162,12 @@ export function CommitmentRow({ c, onTag, layout = "full", chatPath = (id) => `/
 /** The Commitments tab (design §3.6): by due day, with the direction and the
  * state as segments and one field of the person or the topic — the field of the
  * Communications tab (design §3.4): a choice of one kind replaces the other. */
-export function CommitmentsTab({ onTag }: { onTag: (tag: CommTag) => void }) {
+export function CommitmentsTab({ onTag, subordinates }: { onTag: (tag: CommTag) => void; subordinates: boolean }) {
   const { t } = useTranslation();
   const [direction, setDirection] = useState<CommitmentDirection>("");
   const [state, setState] = useState<"open" | "closed">("open");
+  // FTR.NAB.MEM-0002 R3: nothing is owed by the subordinates while the block is off, so its filter is not offered
+  const directions = subordinates ? COMMITMENT_DIRECTIONS : COMMITMENT_DIRECTIONS.filter((d) => d !== "subordinate");
   // the picked filter keeps its own label: the list of the field is the last eight of the source, not the whole set
   const [filter, setFilter] = useState<Pick<CommTag, "id" | "kind" | "label"> | null>(null);
   const list = useCommitments(commitmentsQuery(direction, state, filter));
@@ -177,7 +179,7 @@ export function CommitmentsTab({ onTag }: { onTag: (tag: CommTag) => void }) {
     <>
       <div className="ctlrow" style={{ marginBottom: 12 }}>
         <div className="mini-seg">
-          {COMMITMENT_DIRECTIONS.map((d) => (
+          {directions.map((d) => (
             <button key={d || "all"} className={direction === d ? "on" : ""} aria-pressed={direction === d} onClick={() => setDirection(d)}>{t(`comm.cm.filter.${d || "all"}`)}</button>
           ))}
         </div>

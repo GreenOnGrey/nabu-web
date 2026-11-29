@@ -13,7 +13,7 @@ import { CommTab, type CommFilter } from "./memory/Comm";
 import { CommitmentsTab } from "./memory/Commitments";
 import { MemoryTasksTab } from "./memory/MemoryTasks";
 
-const TABS = ["facts", "comm", "commitments", "tasks"] as const;
+const TABS = ["comm", "commitments", "facts", "tasks"] as const;
 type Tab = (typeof TABS)[number];
 
 /** Memory (FTR.NAB.CMN-0001 R6; FTR.NAB.CMN-0003 R18, design §2): the facts
@@ -33,7 +33,7 @@ export function MemoryPage() {
   const topics = useQuery({ queryKey: keys.commTags("topic"), enabled: on, queryFn: () => api.get<{ items: CommTag[] }>("/api/v1/comm/topics") });
   const raw = sp.get("tab") as Tab | null;
   const tabs = TABS.filter((x) => x !== "tasks" || allowed); // nothing can be switched on while it is off
-  const tab: Tab = available && raw && tabs.includes(raw) ? raw : "facts";
+  const tab: Tab = available && raw && tabs.includes(raw) ? raw : "comm";
   const patch = (values: Record<string, string | null>) => {
     const next = new URLSearchParams(sp);
     for (const [k, v] of Object.entries(values)) {
@@ -60,7 +60,7 @@ export function MemoryPage() {
       <p className="lead">{t("comm.lead")}</p>
       <div className="mtabs" role="tablist">
         {tabs.map((x) => (
-          <button key={x} role="tab" aria-selected={tab === x} className={`${tab === x ? "on" : ""}${x === "tasks" ? " end" : ""}`} onClick={() => patch({ tab: x === "facts" ? null : x })}>
+          <button key={x} role="tab" aria-selected={tab === x} className={`${tab === x ? "on" : ""}${x === "tasks" ? " end" : ""}`} onClick={() => patch({ tab: x === "comm" ? null : x })}>
             {t(`comm.tabs.${x}`)}
             {x === "comm" && s.counts.notes > 0 && <span className="n">{s.counts.notes}</span>}
             {x === "commitments" && s.counts.openCommitments > 0 && <span className="n">{s.counts.openCommitments}</span>}
@@ -74,7 +74,7 @@ export function MemoryPage() {
             noteId={sp.get("note")} setNote={(id) => patch({ note: id, t: null })}
             audioAt={Number(sp.get("t")) > 0 ? Number(sp.get("t")) : undefined} />
         : invite)}
-      {tab === "commitments" && (s.consentAt ? <CommitmentsTab onTag={openTag} /> : invite)}
+      {tab === "commitments" && (s.consentAt ? <CommitmentsTab onTag={openTag} subordinates={s.subordinates.enabled} /> : invite)}
       {tab === "tasks" && <MemoryTasksTab state={s} />}
     </div>
   );
