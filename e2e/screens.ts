@@ -156,9 +156,9 @@ export const SCREENS: Screen[] = [
   // FTR.NAB.MEM-0003 R8, design §3.6: the fourth chart «Compacted voice recordings» under the levels
   { name: "admin-comm-stats-meetings", path: "/admin/comm?tab=stats", comm: true, act: async (page) => {
     if ((await page.locator(".nb-use-card").count()) !== 4) throw new Error("the fourth block of the usage is not in place");
-    if ((await page.getByRole("columnheader", { name: "Встречи" }).count()) !== 1) throw new Error("the column of meetings is not in the table");
-    if ((await page.getByRole("columnheader", { name: "Минуты" }).count()) !== 1) throw new Error("the column of minutes is not in the table");
-    await page.getByText("Сжатые записи голосовых сообщений").scrollIntoViewIfNeeded();
+    if ((await page.locator(".nb-use-users").getByRole("columnheader", { name: "Встречи" }).count()) !== 1) throw new Error("the column of meetings is not in the table");
+    if ((await page.locator(".nb-use-users").getByRole("columnheader", { name: "Минуты" }).count()) !== 1) throw new Error("the column of minutes is not in the table");
+    await page.locator(".lab", { hasText: "Сжатые записи голосовых сообщений" }).scrollIntoViewIfNeeded();
   } },
   { name: "admin-comm-thinking", path: "/admin/comm", act: async (page) => { await page.getByText("Отключать размышление явно").scrollIntoViewIfNeeded(); } },
   // UI-13: a DeepSeek model of the collection gets the hint instead of the switch
