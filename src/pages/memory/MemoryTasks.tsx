@@ -2,15 +2,16 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { api } from "../../api/client";
+import { api, ApiError, qs, request } from "../../api/client";
 import { keys } from "../../api/queries";
-import type { CollectSettings, CommState, DigestSettings, MemoryTask, MyChannel } from "../../api/types";
+import type { CollectSettings, CommState, CommTag, DigestSettings, List, MemoryTask, MyChannel, Subordinate } from "../../api/types";
 import { errorText } from "../../lib/errors";
 import { intlLocale } from "../../lib/i18n";
 import { dateTime } from "../../lib/format";
-import { Icon, Modal, Select, Switch, useToast } from "@green-on-grey/ui-kit";
+import { Combobox, Icon, Modal, Select, Switch, useToast, type ComboItem } from "@green-on-grey/ui-kit";
 import { noteWhen, sourceTitle } from "./tags";
 import { digestChannels } from "./digest";
+import { SUBORDINATE_LIMIT, addSubordinate, cleanSubordinates, subordinateLabel } from "./subordinates";
 
 const INTERVALS = ["15m", "1h", "4h", "1d"] as const;
 const DAYS = [1, 2, 3, 4, 5, 6, 7] as const;
@@ -61,7 +62,8 @@ export function MemoryTasksTab({ state }: { state: CommState }) {
             {connected.length === 0 ? (
               <div className="nbar amber" style={{ marginBottom: 0 }}><Icon name="plug" /><span className="grow">{t("comm.tasks.collect.noSource")}</span><Link className="btn sm" to="/connections">{t("nav.connections")}</Link></div>
             ) : (
-              <CollectSettingsForm state={state} value={collect.settings} disabled={patch.isPending} onChange={(settings) => set("collect")({ settings })} />
+              <CollectSettingsForm state={state} value={collect.settings} disabled={patch.isPending} error={patch.error}
+                onChange={(settings) => set("collect")({ settings })} />
             )}
             {collect.enabled && state.collect.budgetUsedPct > 0 && (
               <div className="kvrow"><span className="muted">{t("comm.tasks.collect.budget")}</span>
@@ -158,8 +160,8 @@ function DigestFields({ value, myChannels, disabled, onChange }: {
   );
 }
 
-function CollectSettingsForm({ state, value, disabled, onChange }: {
-  state: CommState; value: CollectSettings; disabled: boolean; onChange: (s: Partial<CollectSettings>) => void;
+function CollectSettingsForm({ state, value, disabled, error, onChange }: {
+  state: CommState; value: CollectSettings; disabled: boolean; error?: unknown; onChange: (s: Partial<CollectSettings>) => void;
 }) {
   const { t } = useTranslation();
   const has = (itemId: string, source: string) => value.sources.some((s) => s.itemId === itemId && s.source === source);
@@ -182,12 +184,80 @@ function CollectSettingsForm({ state, value, disabled, onChange }: {
       <div className="kvrow"><span className="muted">{t("comm.tasks.hours")}</span>
         <Switch on={value.roundTheClock} disabled={disabled} onChange={(on) => onChange({ roundTheClock: on })} label={t("comm.tasks.roundTheClock")} /></div>
       <Exclusions value={value.exclusions} disabled={disabled} onChange={(exclusions) => onChange({ exclusions })} />
+      {/* FTR.NAB.MEM-0002 R3, design §3.1: the block of subordinates after the exclusions */}
+      <SubordinatesBlock value={value.subordinates ?? { enabled: false, people: [] }} disabled={disabled} error={error}
+        onChange={(subordinates) => onChange({ subordinates })} />
       {/* one list of returned groups: a chat of VK Teams is the same whatever item reads it */}
       {value.sources.find((s) => s.source === "vkteams") && (
         <MutedGroups itemId={value.sources.find((s) => s.source === "vkteams")!.itemId} value={value.includeMuted ?? []} disabled={disabled}
           onChange={(includeMuted) => onChange({ includeMuted })} />
       )}
     </>
+  );
+}
+
+/** The block «Commitments of subordinates» (FTR.NAB.MEM-0002 R3, design §3.1): a switch and up to 20 people with an
+ * email from the memory of communications. Only people with an email are offered: the collector matches the
+ * participants of a letter by address. A person removed or the block switched off stops new commitments of the
+ * subordinates; the already collected ones stay. */
+function SubordinatesBlock({ value, disabled, error, onChange }: {
+  value: { enabled: boolean; people: Subordinate[] }; disabled: boolean; error?: unknown;
+  onChange: (v: { enabled: boolean; people: Subordinate[] }) => void;
+}) {
+  const { t } = useTranslation();
+  const chosen = value.people ?? [];
+  const full = chosen.length >= SUBORDINATE_LIMIT;
+  // whether the memory knows any person with an email: the empty state before the field, not after a search
+  const any = useQuery({
+    queryKey: ["comm", "people", "subordinates", "any"],
+    enabled: value.enabled && chosen.length === 0,
+    queryFn: () => api.get<List<CommTag>>("/api/v1/comm/people?hasEmail=true&limit=1"),
+    staleTime: 60_000,
+  });
+  const known = any.data ? any.data.items.length > 0 : true;
+  const load = async (q: string, signal: AbortSignal): Promise<ComboItem[]> => {
+    const r = await request<List<CommTag>>("GET", `/api/v1/comm/people${qs({ q, limit: 8, hasEmail: true })}`, undefined, { signal });
+    return r.items
+      .filter((p) => !chosen.some((c) => c.id === p.id))
+      .map((p) => ({ id: p.id, label: p.label, hint: p.email, group: "person", icon: "user" as const }));
+  };
+  // a change is forward only: what is already collected for a removed person stays, and a person without an email
+  // is never sent — the API rejects the list with invalid_subordinate (design §3.1)
+  const change = (enabled: boolean, people: Subordinate[]) => onChange({ enabled, people: cleanSubordinates(people) });
+  const bad = error instanceof ApiError && error.code === "invalid_subordinate" ? error : null;
+  return (
+    <div className="kvrow top"><span className="muted">{t("comm.tasks.subordinates.title")}</span>
+      <span className="stack">
+        <Switch on={value.enabled} disabled={disabled} onChange={(on) => change(on, chosen)}
+          label={<span className="subordinates-switch">{t("comm.tasks.subordinates.switch")}</span>} />
+        {value.enabled && (
+          <>
+            {chosen.length === 0 && <span className="small muted">{t("comm.tasks.subordinates.empty")}</span>}
+            {chosen.length > 0 && (
+              <span className="chips subordinates-chips">
+                {chosen.map((p) => (
+                  <span className="chip subordinates-chip" key={p.id}>
+                    {subordinateLabel(p)}
+                    {p.email ? <span className="small muted"> · {p.email}</span> : <span className="small err-t"> · {t("comm.tasks.subordinates.needsEmail")}</span>}
+                    <button type="button" className="tg-x" disabled={disabled} aria-label={t("comm.tasks.subordinates.remove")}
+                      onClick={() => change(value.enabled, chosen.filter((x) => x.id !== p.id))}><Icon name="x" size={11} /></button>
+                  </span>
+                ))}
+              </span>
+            )}
+            {!full && known && (
+              <fieldset disabled={disabled} className="subordinates-field">
+                <Combobox ariaLabel={t("comm.tasks.subordinates.add")} placeholder={t("comm.tasks.subordinates.add")}
+                  groups={[{ id: "person", label: t("comm.people") }]} load={load}
+                  onSelect={(item) => change(value.enabled, addSubordinate(chosen, { id: item.id, email: item.hint ?? "", name: item.label }))} />
+              </fieldset>
+            )}
+            <span className="small muted">{full ? t("comm.tasks.subordinates.limit") : t("comm.tasks.subordinates.hint")}</span>
+            {!known && <span className="small muted">{t("comm.tasks.subordinates.none")}</span>}
+            {bad && <span className="small err-t">{errorText(t, bad)}</span>}
+          </>
+        )}
+      </span></div>
   );
 }
 

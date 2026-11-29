@@ -69,8 +69,39 @@ export const SCREENS: Screen[] = [
     const remove = await page.locator(".tcard").first().getByRole("button", { name: "Убрать", exact: true }).count();
     if (remove > 0) throw new Error("a returned group is in place");
   } },
+  // FTR.NAB.MEM-0002 R5, design §3.2: the fourth segment of the direction and the row of a subordinate
+  { name: "memory-commitments-subordinate", path: "/memory?tab=commitments", comm: true, act: async (page) => {
+    await page.getByRole("button", { name: "Должны подчинённые", exact: true }).click();
+    await page.getByText("Прислать смету клиенту").waitFor();
+  } },
+  // FTR.NAB.MEM-0002 R3, design §3.1: the block of the chosen subordinates in the card of the collection
+  { name: "memory-tasks-subordinates", path: "/memory?tab=tasks", comm: true, mutedGroups: "none", act: async (page) => {
+    if (!(await page.locator(".tcard").first().getByText("anna@example.com").count())) throw new Error("the chosen subordinate is not in the card");
+  } },
   // FTR.NAB.MEM-0001 design §3.1: the table with the level of a record, its period and its volume
   { name: "memory-comm", path: "/memory?tab=comm", comm: true },
+  // FTR.NAB.MEM-0003 R4, R7: the note of a meeting with the native player and the proposals
+  { name: "memory-comm-meeting", path: "/memory?tab=comm", comm: true, act: async (page) => {
+    await page.getByRole("button", { name: /Согласование релиза 2.3/ }).click();
+    await page.locator(".note-panel audio").waitFor();
+  } },
+  // FTR.NAB.MEM-0003 R5, design §3.4: the cards of the proposals — who owes, the person, the due date, the moment
+  { name: "memory-comm-meeting-proposals", path: "/memory?tab=comm", comm: true, act: async (page) => {
+    await page.getByRole("button", { name: /Согласование релиза 2.3/ }).click();
+    await page.locator(".meeting-props").scrollIntoViewIfNeeded();
+  } },
+  // FTR.NAB.MEM-0003 R5: the confirmed proposals stay in the note as saved
+  { name: "memory-comm-meeting-saved", path: "/memory?tab=comm", comm: true, act: async (page) => {
+    await page.getByRole("button", { name: /Согласование релиза 2.3/ }).click();
+    await page.getByRole("button", { name: "Сохранить выбранные" }).click();
+    await page.getByText("сохранено", { exact: true }).first().waitFor();
+  } },
+  // FTR.NAB.MEM-0003 R1, design §3.1: the form rejects a file that is not audio before the upload
+  { name: "memory-comm-upload", path: "/memory?tab=comm", comm: true, act: async (page) => {
+    await page.getByRole("button", { name: "Загрузить встречу" }).click();
+    await page.locator('input[type="file"]').setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("x") });
+    await page.getByText("Это не аудио").waitFor();
+  } },
   // FTR.NAB.CMN-0003 R19: the graph of people and topics, at rest and with a pinned person
   { name: "memory-graph", path: "/memory?tab=comm&view=graph", comm: true },
   { name: "memory-graph-pinned", path: "/memory?tab=comm&view=graph", comm: true, act: async (page) => {
@@ -80,6 +111,17 @@ export const SCREENS: Screen[] = [
   // FTR.NAB.CMN-0003 qa UI-12: a commitment from the chat with the link to its conversation
   { name: "memory-commitments", path: "/memory?tab=commitments", comm: true },
   // FTR.NAB.CMN-0003 design §3.6: one field of the person or the topic, as on the communications; a pick of one kind
+  // FTR.NAB.MEM-0002 R5, design §3.3: the filter of the chat panel remembers itself; the list gains the subordinates
+  { name: "chat-commitments-subordinates", path: "/", comm: true, only: "desktop", act: async (page) => {
+    const toggle = page.getByRole("switch", { name: "Подчинённые" });
+    await toggle.click();
+    await page.getByText("Прислать смету клиенту").waitFor();
+    // the choice outlives a reload (design §3.3)
+    await page.reload();
+    await page.waitForLoadState("networkidle");
+    if ((await page.getByRole("switch", { name: "Подчинённые" }).getAttribute("aria-checked")) !== "true") throw new Error("the filter is not remembered");
+    await page.getByText("Прислать смету клиенту").waitFor();
+  } },
   { name: "memory-commitments-filter", path: "/memory?tab=commitments", comm: true, act: async (page) => {
     const field = page.getByRole("combobox", { name: "Человек или тема" });
     await field.click();
@@ -111,6 +153,13 @@ export const SCREENS: Screen[] = [
   // FTR.NAB.CMN-0003 qa UI-13: the explicit thinking off of the model of the collection, under the block «Сбор»
   // FTR.NAB.MEM-0001 design §3.7: the usage of the memory of communications is a tab of its own
   { name: "admin-comm-stats", path: "/admin/comm?tab=stats", comm: true },
+  // FTR.NAB.MEM-0003 R8, design §3.6: the fourth chart «Compacted voice recordings» under the levels
+  { name: "admin-comm-stats-meetings", path: "/admin/comm?tab=stats", comm: true, act: async (page) => {
+    if ((await page.locator(".nb-use-card").count()) !== 4) throw new Error("the fourth block of the usage is not in place");
+    if ((await page.locator(".nb-use-users").getByRole("columnheader", { name: "Встречи" }).count()) !== 1) throw new Error("the column of meetings is not in the table");
+    if ((await page.locator(".nb-use-users").getByRole("columnheader", { name: "Минуты" }).count()) !== 1) throw new Error("the column of minutes is not in the table");
+    await page.locator(".lab", { hasText: "Сжатые записи голосовых сообщений" }).scrollIntoViewIfNeeded();
+  } },
   { name: "admin-comm-thinking", path: "/admin/comm", act: async (page) => { await page.getByText("Отключать размышление явно").scrollIntoViewIfNeeded(); } },
   // UI-13: a DeepSeek model of the collection gets the hint instead of the switch
   { name: "admin-comm-thinking-deepseek", path: "/admin/comm", collectModel: "deepseek",

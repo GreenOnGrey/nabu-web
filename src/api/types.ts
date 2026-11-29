@@ -266,7 +266,8 @@ export interface CommMessage {
 export interface Commitment {
   id: string;
   text: string;
-  direction: "mine" | "theirs";
+  /** FTR.NAB.MEM-0002 R4: what the user owes, what is owed to the user, what the chosen subordinates owe */
+  direction: "mine" | "theirs" | "subordinate";
   person: CommTag | null;
   topics: CommTag[];
   due: string | null;
@@ -274,8 +275,9 @@ export interface Commitment {
   state: "open" | "done" | "cancelled";
   closedBy: "user" | "agent" | "collector" | null;
   closedAt: string | null;
-  /** chat — created by the personal agent in a conversation (FTR.NAB.CMN-0003 R11, tech decision 57) */
-  origin: "collected" | "chat";
+  /** chat — created by the personal agent in a conversation (FTR.NAB.CMN-0003 R11, tech decision 57);
+   * meeting — confirmed from the proposals of a meeting (FTR.NAB.MEM-0003 R5) */
+  origin: "collected" | "chat" | "meeting";
   /** null for a commitment from the chat that the collector has not linked to a thread yet */
   noteId: string | null;
   noteTitle: string;
@@ -290,6 +292,8 @@ export interface CommNote {
   title: string;
   excerpt: string;
   source: string;
+  /** the item of the source; for a meeting — the id of the recording (FTR.NAB.MEM-0003 R4) */
+  itemId: string;
   firstAt: string;
   lastAt: string;
   timePrecision: "minute" | "day";
@@ -298,8 +302,8 @@ export interface CommNote {
   topics: CommTag[];
   openCommitments: number;
   userEdited: boolean;
-  /** the level of the record and its period (FTR.NAB.MEM-0001 R1, R17) */
-  level: "day" | "week" | "month" | "thread";
+  /** the level of the record and its period (FTR.NAB.MEM-0001 R1, R17; FTR.NAB.MEM-0003 R4) */
+  level: "day" | "week" | "month" | "thread" | "meeting";
   periodFrom: string;
   periodTo: string;
   /** the days of communication of the record */
@@ -344,6 +348,10 @@ export interface CommState {
   compact: { lastAt: string | null };
   semantic: boolean;
   sources: CommSource[];
+  /** the block of the collection settings (FTR.NAB.MEM-0002 R3): off or on and how many people are chosen */
+  subordinates: { enabled: boolean; count: number };
+  /** the recordings of meetings: available now and how many are in the queue (FTR.NAB.MEM-0003 R1, R2) */
+  meetings: { enabled: boolean; active: number; queued: number };
   collect: {
     status: "off" | "active" | "paused";
     pauseKind: Task["pauseKind"];
@@ -361,6 +369,20 @@ export interface CollectSettings {
   exclusions: { senders: string[]; folders: string[]; chats: string[] };
   /** FTR.NAB.ADM-0001 R8: the muted groups of VK Teams collected all the same. */
   includeMuted?: string[];
+  /** FTR.NAB.MEM-0002 R3: the people whose promises the collection reports as «subordinates». */
+  subordinates: Subordinates;
+}
+
+/** The block «Commitments of subordinates»: a switch and up to 20 people with an email. */
+export interface Subordinates {
+  enabled: boolean;
+  people: Subordinate[];
+}
+
+export interface Subordinate {
+  id: string;
+  email: string;
+  name?: string;
 }
 
 export interface DigestSettings {
@@ -387,8 +409,8 @@ export interface DigestCard {
   items: {
     commitmentId: string;
     text: string;
-    direction: "mine" | "theirs";
-    group: "overdue" | "due" | "theirs" | "undated";
+    direction: "mine" | "theirs" | "subordinate";
+    group: "overdue" | "due" | "theirs" | "undated" | "subordinate";
     person: CommTag | null;
     topics: CommTag[];
     due: string | null;
@@ -423,8 +445,8 @@ export interface CommAdminSettings {
   semantic: boolean;
 }
 
-/** The records of a user by level (FTR.NAB.MEM-0001 R25). */
-export interface CommLevels { day: number; week: number; month: number; thread: number }
+/** The records of a user by level (FTR.NAB.MEM-0001 R25; FTR.NAB.MEM-0003 R8). */
+export interface CommLevels { day: number; week: number; month: number; thread: number; meeting: number }
 
 /** A month of the memory of communications in the administration (FTR.NAB.MEM-0001 R25, R26, tech §4). */
 export interface CommUsage {
@@ -434,7 +456,9 @@ export interface CommUsage {
   activeUsers: number;
   notes: number;
   costUsd: number;
-  cost: { collect: number; compact: number };
+  cost: { collect: number; compact: number; meetings: number };
+  /** FTR.NAB.MEM-0003 R8: the recordings of meetings of the month, numbers only */
+  meetings: { count: number; minutes: number; costUsd: number; failed: number };
   compaction: {
     charsIn: number;
     charsOut: number;
@@ -468,9 +492,12 @@ export interface CommUsageRow {
   lastCompactAt: string | null;
   compactBroken: boolean;
   openCommitments: number;
+  /** FTR.NAB.MEM-0003 R8: the recordings of meetings of the user and their minutes */
+  meetings: number;
+  meetingMinutes: number;
 }
 
-/** A day of the charts of the usage (FTR.NAB.MEM-0001 R26). */
+/** A day of the charts of the usage (FTR.NAB.MEM-0001 R26; FTR.NAB.MEM-0003 R8). */
 export interface CommUsageDay {
   day: string;
   costCollect: number;
@@ -478,6 +505,56 @@ export interface CommUsageDay {
   messages: number;
   created: number;
   levels: CommLevels;
+  meetings: { records: number; minutes: number };
+}
+
+/** A recording of a meeting (FTR.NAB.MEM-0003 tech §3). */
+export interface Meeting {
+  id: string;
+  title: string;
+  status: "queued" | "transcribing" | "summarizing" | "ready" | "failed" | "cancelled";
+  position: number;
+  meetingAt: string;
+  queuedAt: string;
+  startedAt?: string;
+  finishedAt?: string;
+  durationSeconds: number;
+  language: string;
+  audioSize: number;
+  audioMime: string;
+  engine?: string;
+  model?: string;
+  errorClass?: string;
+  noteId?: string | null;
+  proposals: MeetingProposal[];
+  costUsd: number;
+  createdAt: string;
+}
+
+/** A commitment the model found in a meeting; saved only after the user confirms it (FTR.NAB.MEM-0003 R5). */
+export interface MeetingProposal {
+  index: number;
+  text: string;
+  owe: "mine" | "person";
+  personName?: string;
+  personEmail?: string | null;
+  /** the person is among the chosen subordinates: the server saves the direction itself */
+  subordinate?: boolean;
+  due?: string | null;
+  /** the second of the recording */
+  at?: number;
+  saved: boolean;
+  skipped: boolean;
+}
+
+/** One confirmed proposal of a meeting (FTR.NAB.MEM-0003 tech §3). */
+export interface MeetingCommitmentItem {
+  proposalIndex: number;
+  text: string;
+  owe: "mine" | "person";
+  personId?: string;
+  personName?: string;
+  due?: string;
 }
 
 export interface TaskRun {

@@ -105,7 +105,9 @@
       "hide": "Contraer",
       "empty": "No hay acuerdos abiertos",
       "all": "Todos los acuerdos",
-      "count": "{count, plural, one {# acuerdo} other {# acuerdos}}"
+      "count": "{count, plural, one {# acuerdo} other {# acuerdos}}",
+      "subordinates": "Subordinados",
+      "subordinatesHint": "Muestra los compromisos de subordinados; la recogida se configura en Memoria."
     },
     "event": {
       "reset": "Contexto restablecido",
@@ -1106,24 +1108,27 @@
         "users": "Usuarios",
         "activeUsers": "{count} activos",
         "records": "Registros",
-        "levelsShort": "D {day} · S {week} · M {month} · H {thread}",
+        "levelsShort": "D {day} · S {week} · M {month} · H {thread} · R {meeting}",
         "compaction": "Unión",
         "ratio": "×{ratio}",
         "ratioHint": "{in} → {out} caracteres",
         "costTitle": "Coste",
-        "costSplit": "Recopilación {collect} · unión {compact}",
+        "costSplit": "Recogida {collect} · compactación {compact} · reuniones {meetings}",
         "broken": "La unión no funciona",
         "brokenFilter": "Mostrar solo estos usuarios",
         "charts": {
           "cost": "Coste, $",
           "volume": "Mensajes y registros",
-          "levels": "Registros por nivel"
+          "levels": "Registros por nivel",
+          "meetings": "Grabaciones de voz compactadas"
         },
         "series": {
           "collect": "Recopilación",
           "compact": "Unión",
           "messages": "Mensajes",
-          "created": "Registros creados"
+          "created": "Registros creados",
+          "meetingRecords": "Registros de reuniones",
+          "meetingMinutes": "Minutos"
         },
         "collectBlock": "Recopilación",
         "outcomes": {
@@ -1152,7 +1157,9 @@
           "costCompact": "Coste de la unión",
           "limit": "Límite",
           "lastCompact": "Última unión",
-          "openCommitments": "Abiertos"
+          "openCommitments": "Abiertos",
+          "meetings": "Reuniones",
+          "meetingMinutes": "Minutos"
         },
         "noData": "No hay datos de este mes",
         "chip": "Solo {email}",
@@ -1164,8 +1171,13 @@
           "failed": "Con error",
           "open": "Abiertos",
           "closed": "Cerrados este mes",
-          "overdue": "Vencidos"
-        }
+          "overdue": "Vencidos",
+          "meetingCount": "Reuniones",
+          "meetingMinutes": "Minutos",
+          "meetingCost": "Coste",
+          "meetingFailed": "Fallidas"
+        },
+        "meetingsBlock": "Reuniones"
       },
       "tabs": {
         "settings": "Ajustes",
@@ -1427,7 +1439,16 @@
     "mcp_oauth_only": "Solo un elemento con OAuth MCP registra su cliente.",
     "source_access": "Sin acceso a la fuente. Vuelva a conectarla en Conexiones.",
     "source_unavailable": "La fuente no respondió.",
-    "invalid_thinking_off": "Forma desconocida de desactivar el razonamiento"
+    "invalid_thinking_off": "Forma desconocida de desactivar el razonamiento",
+    "meeting_too_long": "La grabación es más larga de lo permitido.",
+    "meeting_too_large": "El archivo es más grande de lo permitido.",
+    "meeting_language": "Este idioma no es compatible.",
+    "meeting_no_model": "Un administrador debe elegir el modelo de resumen.",
+    "meeting_not_ready": "La reunión aún no está lista.",
+    "meeting_not_found": "Reunión no encontrada.",
+    "meeting_busy": "Esta reunión ya se está procesando.",
+    "comm_budget": "Se agotó el límite mensual de la memoria.",
+    "invalid_subordinate": "Solo una persona con email puede ser subordinada."
   },
   "comm": {
     "lead": "Lo que el agente sabe de usted y de su correspondencia de trabajo",
@@ -1448,7 +1469,8 @@
       "gmail": "Gmail",
       "vkmail": "VK WorkMail",
       "vkteams": "VK Teams",
-      "mail": "Correo"
+      "mail": "Correo",
+      "meeting": "Reunión"
     },
     "search": "Buscar en las notas",
     "retry": "Reintentar",
@@ -1540,7 +1562,8 @@
         "mine": "Yo debo",
         "theirs": "Me deben",
         "open": "Abiertos",
-        "closed": "Cerrados"
+        "closed": "Cerrados",
+        "subordinate": "Deben los subordinados"
       },
       "group": {
         "overdue": "Vencidos",
@@ -1551,7 +1574,11 @@
         "closed": "Cerrados"
       },
       "fromChat": "del chat",
-      "openChat": "Abrir la conversación"
+      "openChat": "Abrir la conversación",
+      "subordinate": "deben los subordinados",
+      "emptySubordinate": "No hay compromisos abiertos de subordinados",
+      "fromMeeting": "de una reunión",
+      "moment": "momento de la grabación"
     },
     "digest": {
       "day": "No olvidar hoy",
@@ -1666,16 +1693,93 @@
         "error": "No se pudo leer la lista de grupos: vuelva a conectar VK WorkSpace"
       },
       "lastCompact": "Última unión: {date}",
-      "noCompact": "Aún no hubo unión"
+      "noCompact": "Aún no hubo unión",
+      "subordinates": {
+        "title": "Compromisos de subordinados",
+        "switch": "Recoger compromisos de subordinados",
+        "empty": "Todavía no hay nadie elegido. La lista sale de sus comunicaciones.",
+        "hint": "La lista sale de sus comunicaciones. Hasta 20 personas; hace falta un email.",
+        "limit": "Hasta 20 personas.",
+        "none": "Aún no hay personas con email en sus comunicaciones; aparecerán tras la recogida.",
+        "add": "Añadir un subordinado: nombre o email",
+        "needsEmail": "hace falta email",
+        "remove": "Quitar al subordinado"
+      }
     },
     "level": {
       "day": "Día",
       "week": "Semana",
       "month": "Mes",
-      "thread": "Hilo"
+      "thread": "Hilo",
+      "meeting": "Reunión"
     },
     "days": "{count, plural, one {# día} other {# días}}",
-    "filterPersonTopic": "Persona o tema"
+    "filterPersonTopic": "Persona o tema",
+    "meetings": {
+      "upload": "Subir una reunión",
+      "uploadTitle": "Subir una reunión",
+      "uploadAction": "Subir",
+      "chooseFile": "Arrastre un audio aquí o elija un archivo",
+      "limits": "mp3, m4a, wav, ogg, opus · hasta {maxHours} h y {maxMb} MB",
+      "hint": "La grabación va al reconocedor y al modelo. La transcripción no se guarda; el resumen y los compromisos quedan en la memoria.",
+      "field": {
+        "title": "Título",
+        "time": "Fecha y hora",
+        "language": "Idioma"
+      },
+      "language": {
+        "ru": "Ruso",
+        "en": "Inglés",
+        "auto": "Detectar"
+      },
+      "queued": "Reunión en cola",
+      "openAudio": "Abrir la grabación",
+      "retry": "Reintentar",
+      "status": {
+        "queued": "En cola",
+        "transcribing": "Reconociendo",
+        "summarizing": "Preparando el resumen",
+        "ready": "Listo",
+        "failed": "Error",
+        "cancelled": "Cancelado"
+      },
+      "error": {
+        "asr": "el reconocimiento falló",
+        "model": "el modelo no está disponible",
+        "timeout": "se agotó el tiempo",
+        "quota": "no queda espacio",
+        "cancelled": "cancelado"
+      },
+      "fileProblem": {
+        "format": "Esto no es audio. Suba mp3, m4a, wav, ogg u opus.",
+        "size": "El archivo supera {maxMb} MB — elija una grabación de menos de {maxHours} h.",
+        "duration": "La grabación dura más de {maxHours} h — elija una más corta."
+      },
+      "queue": {
+        "summary": "{count, plural, one {# reunión en cola} other {# reuniones en cola}} · se procesa una",
+        "position": "{position} de {total}",
+        "eta": "unos {minutes} min"
+      },
+      "proposals": "Compromisos propuestos",
+      "proposal": {
+        "saved": "guardado",
+        "skipped": "omitido",
+        "take": "Tomar la propuesta",
+        "text": "Texto del compromiso",
+        "mine": "Debo yo",
+        "moment": "momento de la grabación",
+        "saveSelected": "Guardar seleccionados",
+        "skip": "Omitir",
+        "savedCount": "{count, plural, one {# compromiso guardado} other {# compromisos guardados}}",
+        "subordinate": "{name} es un subordinado: el compromiso se guardará como «deben los subordinados».",
+        "newPerson": "Persona nueva",
+        "person": "Debe la persona"
+      },
+      "addPerson": "Añadir «{name}»",
+      "note": {
+        "deleteText": "La nota, su audio y sus compromisos se eliminarán. Se liberará espacio."
+      }
+    }
   },
   "models": {
     "cap": {

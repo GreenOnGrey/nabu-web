@@ -105,7 +105,9 @@
       "hide": "Collapse",
       "empty": "No open commitments",
       "all": "All commitments",
-      "count": "{count, plural, one {# commitment} other {# commitments}}"
+      "count": "{count, plural, one {# commitment} other {# commitments}}",
+      "subordinates": "Subordinates",
+      "subordinatesHint": "Shows the commitments of subordinates; the collection is set in Memory."
     },
     "event": {
       "reset": "Context reset",
@@ -1106,24 +1108,27 @@
         "users": "Users",
         "activeUsers": "{count} active",
         "records": "Records",
-        "levelsShort": "D {day} · W {week} · M {month} · T {thread}",
+        "levelsShort": "D {day} · W {week} · M {month} · T {thread} · Mt {meeting}",
         "compaction": "Compaction",
         "ratio": "×{ratio}",
         "ratioHint": "{in} → {out} characters",
         "costTitle": "Cost",
-        "costSplit": "Collection {collect} · compaction {compact}",
+        "costSplit": "Collect {collect} · compact {compact} · meetings {meetings}",
         "broken": "Compaction broken",
         "brokenFilter": "Show only these users",
         "charts": {
           "cost": "Cost, $",
           "volume": "Messages and records",
-          "levels": "Records by level"
+          "levels": "Records by level",
+          "meetings": "Compacted voice recordings"
         },
         "series": {
           "collect": "Collection",
           "compact": "Compaction",
           "messages": "Messages",
-          "created": "Records created"
+          "created": "Records created",
+          "meetingRecords": "Meeting records",
+          "meetingMinutes": "Minutes"
         },
         "collectBlock": "Collection",
         "outcomes": {
@@ -1152,7 +1157,9 @@
           "costCompact": "Cost of compaction",
           "limit": "Limit",
           "lastCompact": "Last compaction",
-          "openCommitments": "Open"
+          "openCommitments": "Open",
+          "meetings": "Meetings",
+          "meetingMinutes": "Minutes"
         },
         "noData": "No data for this month",
         "chip": "Only {email}",
@@ -1164,8 +1171,13 @@
           "failed": "Failed",
           "open": "Open",
           "closed": "Closed this month",
-          "overdue": "Overdue"
-        }
+          "overdue": "Overdue",
+          "meetingCount": "Meetings",
+          "meetingMinutes": "Minutes",
+          "meetingCost": "Cost",
+          "meetingFailed": "Failed"
+        },
+        "meetingsBlock": "Meetings"
       },
       "tabs": {
         "settings": "Settings",
@@ -1427,7 +1439,16 @@
     "mcp_oauth_only": "Only an item with OAuth MCP registers its client.",
     "source_access": "No access to the source. Connect it again in Connections.",
     "source_unavailable": "The source did not answer.",
-    "invalid_thinking_off": "Unknown way to switch thinking off"
+    "invalid_thinking_off": "Unknown way to switch thinking off",
+    "meeting_too_long": "The recording is longer than allowed.",
+    "meeting_too_large": "The file is larger than allowed.",
+    "meeting_language": "This language is not supported.",
+    "meeting_no_model": "An administrator must choose the summary model.",
+    "meeting_not_ready": "The meeting is not ready yet.",
+    "meeting_not_found": "Meeting not found.",
+    "meeting_busy": "This meeting is already being processed.",
+    "comm_budget": "The monthly limit of the memory is spent.",
+    "invalid_subordinate": "Only a person with an email can be a subordinate."
   },
   "comm": {
     "lead": "What the agent knows about you and your work correspondence",
@@ -1448,7 +1469,8 @@
       "gmail": "Gmail",
       "vkmail": "VK WorkMail",
       "vkteams": "VK Teams",
-      "mail": "Mail"
+      "mail": "Mail",
+      "meeting": "Meeting"
     },
     "search": "Search the notes",
     "retry": "Retry",
@@ -1540,7 +1562,8 @@
         "mine": "I owe",
         "theirs": "Owed to me",
         "open": "Open",
-        "closed": "Closed"
+        "closed": "Closed",
+        "subordinate": "Subordinates owe"
       },
       "group": {
         "overdue": "Overdue",
@@ -1551,7 +1574,11 @@
         "closed": "Closed"
       },
       "fromChat": "from the chat",
-      "openChat": "Open the conversation"
+      "openChat": "Open the conversation",
+      "subordinate": "subordinates owe",
+      "emptySubordinate": "No open commitments of subordinates",
+      "fromMeeting": "from a meeting",
+      "moment": "moment of the recording"
     },
     "digest": {
       "day": "Do not forget today",
@@ -1666,16 +1693,93 @@
         "error": "The list of groups could not be read: connect VK WorkSpace again"
       },
       "lastCompact": "Last compaction: {date}",
-      "noCompact": "No compaction yet"
+      "noCompact": "No compaction yet",
+      "subordinates": {
+        "title": "Commitments of subordinates",
+        "switch": "Collect commitments of subordinates",
+        "empty": "Nobody chosen yet. The list comes from your communications.",
+        "hint": "The list comes from your communications. Up to 20 people; an email is required.",
+        "limit": "Up to 20 people.",
+        "none": "No people with an email in your communications yet; they will appear after a collection.",
+        "add": "Add a subordinate: name or email",
+        "needsEmail": "email required",
+        "remove": "Remove the subordinate"
+      }
     },
     "level": {
       "day": "Day",
       "week": "Week",
       "month": "Month",
-      "thread": "Thread"
+      "thread": "Thread",
+      "meeting": "Meeting"
     },
     "days": "{count, plural, one {# day} other {# days}}",
-    "filterPersonTopic": "Person or topic"
+    "filterPersonTopic": "Person or topic",
+    "meetings": {
+      "upload": "Upload a meeting",
+      "uploadTitle": "Upload a meeting",
+      "uploadAction": "Upload",
+      "chooseFile": "Drop an audio file here or choose a file",
+      "limits": "mp3, m4a, wav, ogg, opus · up to {maxHours} h and {maxMb} MB",
+      "hint": "The recording goes to the recogniser and the model. The transcript is not stored; the summary and commitments stay in the memory.",
+      "field": {
+        "title": "Title",
+        "time": "Date and time",
+        "language": "Language"
+      },
+      "language": {
+        "ru": "Russian",
+        "en": "English",
+        "auto": "Detect"
+      },
+      "queued": "The meeting is queued",
+      "openAudio": "Open the recording",
+      "retry": "Retry",
+      "status": {
+        "queued": "In the queue",
+        "transcribing": "Transcribing",
+        "summarizing": "Preparing the summary",
+        "ready": "Ready",
+        "failed": "Error",
+        "cancelled": "Cancelled"
+      },
+      "error": {
+        "asr": "transcription failed",
+        "model": "the model is unavailable",
+        "timeout": "timed out",
+        "quota": "no space left",
+        "cancelled": "cancelled"
+      },
+      "fileProblem": {
+        "format": "This is not audio. Upload mp3, m4a, wav, ogg or opus.",
+        "size": "The file is larger than {maxMb} MB — choose a recording shorter than {maxHours} h.",
+        "duration": "The recording is longer than {maxHours} h — choose a shorter one."
+      },
+      "queue": {
+        "summary": "{count, plural, one {# meeting in the queue} other {# meetings in the queue}} · one is processed",
+        "position": "{position} of {total}",
+        "eta": "about {minutes} min"
+      },
+      "proposals": "Proposed commitments",
+      "proposal": {
+        "saved": "saved",
+        "skipped": "skipped",
+        "take": "Take the proposal",
+        "text": "Commitment text",
+        "mine": "I owe",
+        "moment": "moment of the recording",
+        "saveSelected": "Save selected",
+        "skip": "Skip",
+        "savedCount": "{count, plural, one {# commitment saved} other {# commitments saved}}",
+        "subordinate": "{name} is a subordinate: the commitment will be saved as «subordinates owe».",
+        "newPerson": "New person",
+        "person": "The person owes"
+      },
+      "addPerson": "Add «{name}»",
+      "note": {
+        "deleteText": "The note, its audio and its commitments will be deleted. The space is freed."
+      }
+    }
   },
   "models": {
     "cap": {
