@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
@@ -10,6 +10,7 @@ import { api, ApiError } from "../api/client";
 import { keys } from "../api/queries";
 import type { Agent, AgentWait, Confirmation, ContextFill, Conversation, List, Message, Skill, Tone, ToolStep } from "../api/types";
 import { useSession } from "../app/session";
+import { openDictation, type Dictation } from "./dictation";
 import { loadOfficePreview } from "./preview";
 import { errorText } from "../lib/errors";
 import { relativeTime } from "../lib/format";
@@ -275,13 +276,13 @@ export function useConversation(conv: Conversation, modelWindow = 0): Pick<ChatP
   "messages" | "loading" | "hasOlder" | "loadingOlder" | "busy" | "confirmations" | "upload"
   | "onSend" | "onLoadOlder" | "onRetry" | "onConfirm" | "onUpload" | "onTranscribe" | "loadAttachment" | "loadPreview"
   | "commands" | "onCommand" | "context" | "onCompact" | "onReset" | "voiceMaxSeconds" | "onPendingChange"
-  | "allowQueue" | "onCancelQueued" | "onStop"> & {
+  | "allowQueue" | "onCancelQueued" | "onStop" | "onVoiceFrame" | "onVoiceStart" | "voiceText" | "onVoiceEnd"> & {
   unarchive: () => void;
   /** Images are attached to the message being written (R11). */
   pendingImages: boolean;
 } {
   const { t, i18n } = useTranslation();
-  const { config } = useSession();
+  const { config, me } = useSession();
   const qc = useQueryClient();
   const toast = useToast();
   const [overrides, setOverrides] = useState<Record<string, Message>>({});
@@ -454,6 +455,32 @@ export function useConversation(conv: Conversation, modelWindow = 0): Pick<ChatP
 
   const context = useContextFill(conv, modelWindow);
   const commands = useCommands(conv);
+  // FTR.NAB.CHAT-0007 R1: live dictation where the recogniser serves the language of the user; otherwise the
+  // microphone records a file, as before. The stream is opened before the sound (R4) and its text is shown
+  // as it comes; the message is never sent by itself (R1)
+  const [voiceText, setVoiceText] = useState("");
+  const voiceStream = useRef<Dictation | null>(null);
+  const stream = config.voiceStream;
+  const dictate = config.voice && !!stream?.enabled && (stream.languages ?? []).includes(me.language);
+  useEffect(() => () => void voiceStream.current?.end("cancel"), []);
+  const voice: Pick<ChatProps, "onVoiceFrame" | "onVoiceStart" | "voiceText" | "onVoiceEnd"> = dictate ? {
+    onVoiceStart: async () => {
+      const d = await openDictation(me.language, {
+        onText: setVoiceText,
+        onError: () => toast({ kind: "error", title: t("chat.dictation.interrupted"), text: t("chat.dictation.interruptedHint") }),
+      }, window.location.origin);
+      voiceStream.current = d;
+      return d !== null;
+    },
+    onVoiceFrame: (frame) => voiceStream.current?.push(frame),
+    voiceText,
+    onVoiceEnd: async (reason) => {
+      const d = voiceStream.current;
+      voiceStream.current = null;
+      setVoiceText("");
+      return d ? await d.end(reason) : null;
+    },
+  } : {};
   // R11: which of the attached files are images
   const [imageIds, setImageIds] = useState<Set<string>>(new Set());
   const [pendingImages, setPendingImages] = useState(false);
@@ -467,7 +494,7 @@ export function useConversation(conv: Conversation, modelWindow = 0): Pick<ChatP
 
   return {
     messages, confirmations, busy, allowQueue: true,
-    ...commands, pendingImages, onPendingChange, context,
+    ...commands, ...voice, pendingImages, onPendingChange, context,
     voiceMaxSeconds: config.voiceMaxSeconds || 300,
     loading: history.isLoading,
     hasOlder: history.hasNextPage,

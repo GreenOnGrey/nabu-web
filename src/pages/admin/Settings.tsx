@@ -7,7 +7,9 @@ import { errorText } from "../../lib/errors";
 import { Icon, Modal, useToast } from "@green-on-grey/ui-kit";
 
 interface Archive { retentionDays: number; willPurge?: number }
-export interface Voice { configured: boolean; ok: boolean; url?: string; error?: string }
+/** The model of live dictation (FTR.NAB.CHAT-0007 R8): absent when the deployment serves none. */
+export interface VoiceStream { configured: boolean; ok: boolean; engine?: string; model?: string; languages?: string[]; error?: string }
+export interface Voice { configured: boolean; ok: boolean; url?: string; error?: string; stream?: VoiceStream }
 
 /** The state of the recognizer in its line (FTR.NAB.CHAT-0001 R22, design §3.5). */
 export function voiceState(v: Voice): { key: string; tone: "ok" | "review" | "none" } {
@@ -68,6 +70,15 @@ export function SettingsAdmin() {
             <span className={`st ${voiceState(voice.data).tone}`}>{t(voiceState(voice.data).key)}</span>
           </div>
           <div className="small t2">{voice.data.url ?? t("admin.settings.voiceHint")}{voice.data.error && <> · {voice.data.error}</>}</div>
+          {/* FTR.NAB.CHAT-0007 R8: live dictation of the site, its engine, its model and its languages */}
+          {voice.data.stream && (
+            <div className="small t2" style={{ marginTop: 6 }}>
+              {voice.data.stream.configured
+                ? t("admin.settings.dictationOn", { engine: voice.data.stream.engine, model: voice.data.stream.model, languages: (voice.data.stream.languages ?? []).join(", ") })
+                : t("admin.settings.dictationOff")}
+              {voice.data.stream.configured && !voice.data.stream.ok && <> · {t("admin.settings.dictationLoading")}</>}
+            </div>
+          )}
         </div>
       )}
       {confirm && (

@@ -116,6 +116,10 @@
       "model": "Model: {name}"
     },
     "voiceMark": "voice",
+    "dictation": {
+      "interrupted": "Dictation interrupted",
+      "interruptedHint": "The connection to the recogniser was lost. The text that appeared stayed in the field."
+    },
     "cmd": {
       "new": "Start with a clean context",
       "compact": "Compact the context"
@@ -975,6 +979,9 @@
       "voiceDown": "Not available",
       "voiceOff": "Not configured",
       "voiceHint": "The stand option NABU_WHISPER deploys the recognizer.",
+      "dictationOn": "Dictation: live · {engine} · {model} · {languages}",
+      "dictationOff": "Dictation: as a file",
+      "dictationLoading": "the model is loading",
       "harness": "Agent harness {name}",
       "version": "Version",
       "harnessNames": {

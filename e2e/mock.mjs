@@ -17,7 +17,9 @@ const T = (hm, day = "11") => `2026-10-${day}T${hm}:00Z`;
 const me = (theme = "light") => ({ id: "u1", email: "ada@example.com", name: "Ада Лавлейс", isAdmin: true, language: "ru", theme, timezone: "Europe/Moscow",
   channels: [{ kind: "telegram", available: true, reason: "all_users", binding: { account: "@ada", boundAt: T("09:00", "01") } }, { kind: "email", available: true, reason: "always", address: "ada@nabu.example" }] });
 const config = { authProvider: "github", providerLabel: "GitHub", allowedOrg: "GreenOnGrey", languages: ["en", "ru", "de", "es", "zh"], defaultLanguage: "en",
-  uploadMaxBytes: 20000000, voice: true, spaces: true, turnStaleSeconds: 1860, channels: { telegram: true, email: true }, version: "1.0.0" };
+  uploadMaxBytes: 20000000, voice: true, spaces: true, turnStaleSeconds: 1860, channels: { telegram: true, email: true }, version: "1.0.0",
+  // FTR.NAB.CHAT-0007 R3: the stand of the screens dictates, in the languages of GigaAM
+  voiceStream: { enabled: true, languages: ["ru", "en"] } };
 
 // FTR.NAB.CMN-0001 R28 (design §3.10): the audit, with a row whose details are long
 // enough to be cut in the table and opened by a click
@@ -408,7 +410,8 @@ function api(url, theme, comm, collectModel, mutedGroups) {
   if (p === "/admin/api/v1/sandbox/profiles") return sandboxProfiles;
   if (p === "/admin/api/v1/proxies") return { items: sandboxProxies };
   if (p === "/admin/api/v1/proxies/templates") return proxyTemplates;
-  if (p === "/admin/api/v1/voice") return { configured: true, ok: true, url: "http://whisper.nabu.svc:9000" };
+  if (p === "/admin/api/v1/voice") return { configured: true, ok: true, url: "http://asr.nabu.svc:9000",
+    stream: { configured: true, ok: true, engine: "gigaam", model: "v4_rnnt", languages: ["ru", "en"] } };
   if (p === "/admin/api/v1/users") return { items: url.searchParams.get("status") === "archived" ? [] : users };
   if (/^\/admin\/api\/v1\/users\/[^/]+$/.test(p)) return userCardFor(p.split("/").at(-1));
   if (/^\/admin\/api\/v1\/users\/[^/]+\/access$/.test(p)) return userAccess;

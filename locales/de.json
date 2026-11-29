@@ -116,6 +116,10 @@
       "model": "Modell: {name}"
     },
     "voiceMark": "Sprachnachricht",
+    "dictation": {
+      "interrupted": "Diktat unterbrochen",
+      "interruptedHint": "Die Verbindung zum Erkenner ist verloren. Der erschienene Text bleibt im Feld."
+    },
     "cmd": {
       "new": "Mit leerem Kontext beginnen",
       "compact": "Kontext komprimieren"
@@ -975,6 +979,9 @@
       "voiceDown": "Nicht verfügbar",
       "voiceOff": "Nicht eingerichtet",
       "voiceHint": "Die Option NABU_WHISPER des Stands stellt die Erkennung bereit.",
+      "dictationOn": "Diktat: live · {engine} · {model} · {languages}",
+      "dictationOff": "Diktat: als Datei",
+      "dictationLoading": "das Modell wird geladen",
       "harness": "Agent-Harness {name}",
       "version": "Version",
       "harnessNames": {

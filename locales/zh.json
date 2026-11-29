@@ -116,6 +116,10 @@
       "model": "模型：{name}"
     },
     "voiceMark": "语音",
+    "dictation": {
+      "interrupted": "听写已中断",
+      "interruptedHint": "与识别服务的连接已断开。已出现的文字仍留在输入框中。"
+    },
     "cmd": {
       "new": "以空白上下文开始",
       "compact": "压缩上下文"
@@ -975,6 +979,9 @@
       "voiceDown": "不可用",
       "voiceOff": "未配置",
       "voiceHint": "环境选项 NABU_WHISPER 会部署识别器。",
+      "dictationOn": "听写：实时 · {engine} · {model} · {languages}",
+      "dictationOff": "听写：文件",
+      "dictationLoading": "模型正在加载",
       "harness": "代理框架 {name}",
       "version": "版本",
       "harnessNames": {
