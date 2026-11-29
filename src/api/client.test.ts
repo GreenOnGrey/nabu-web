@@ -18,6 +18,8 @@ class FakeXHR {
   setRequestHeader(name: string, value: string) { this.headers[name] = value; }
   addEventListener(type: string, h: () => void) { this.events[type] = h; }
   send(body: unknown) { this.body = body; }
+  aborted = false;
+  abort() { this.aborted = true; this.events.abort?.(); }
   progress(loaded: number, total: number) { this.share?.({ loaded, total, lengthComputable: true }); }
   answer(status: number, text: string) {
     this.status = status;
@@ -67,5 +69,16 @@ describe("an upload that reports its share", () => {
     const done = api.upload("/api/v1/attachments", new FormData(), () => {});
     FakeXHR.last!.answer(202, "");
     await expect(done).resolves.toBeUndefined();
+  });
+
+  // FTR.NAB.MEM-0003 qa MET-UP-08: «Отмена» stops the body, and the server keeps nothing
+  it("stops the body on the signal and rejects as cancelled", async () => {
+    useFake();
+    const ctrl = new AbortController();
+    const done = api.upload("/api/v1/comm/meetings", new FormData(), () => {}, ctrl.signal);
+    const xhr = FakeXHR.last!;
+    ctrl.abort();
+    await expect(done).rejects.toMatchObject({ name: "AbortError" });
+    expect(xhr.aborted).toBe(true);
   });
 });

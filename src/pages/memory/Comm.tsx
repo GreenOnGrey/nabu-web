@@ -245,14 +245,30 @@ function MeetingUpload({ onClose, onDone }: { onClose: () => void; onDone: () =>
   const [duration, setDuration] = useState<number | null>(null);
   const [progress, setProgress] = useState(0);
   const problem = file ? meetingFileProblem(file, duration) : null;
+  // FTR.NAB.MEM-0003 design §3.1: «Отмена» stops the body and leaves nothing in the queue; a meeting the
+  // server has already taken is cancelled at once
+  const sending = useRef<AbortController | null>(null);
+  const cancelled = useRef(false);
+  const taken = useRef<Meeting | null>(null);
+  const abortMeeting = (id: string) => api.post(`/api/v1/comm/meetings/${id}/cancel`)
+    .then(() => qc.invalidateQueries({ queryKey: ["comm"] }))
+    .catch(() => undefined);
   const upload = useMutation({
-    mutationFn: (form: FormData) => api.upload<{ meeting: Meeting }>("/api/v1/comm/meetings", form, setProgress),
-    onSuccess: () => {
+    mutationFn: (form: FormData) => api.upload<{ meeting: Meeting }>("/api/v1/comm/meetings", form, setProgress, sending.current?.signal),
+    onSuccess: (r) => {
+      taken.current = r.meeting;
+      if (cancelled.current) {
+        void abortMeeting(r.meeting.id);
+        return;
+      }
       qc.invalidateQueries({ queryKey: ["comm"] });
       toast({ kind: "ok", title: t("comm.meetings.queued") });
       onDone();
     },
-    onError: (e) => toast({ kind: "error", title: errorText(t, e) }),
+    onError: (e) => {
+      if (cancelled.current) return; // the user dropped it: no toast and no queue entry
+      toast({ kind: "error", title: errorText(t, e) });
+    },
   });
   const pick = (f: File | undefined) => {
     setDuration(null);
@@ -270,8 +286,19 @@ function MeetingUpload({ onClose, onDone }: { onClose: () => void; onDone: () =>
     probe.addEventListener("error", () => URL.revokeObjectURL(url), { once: true });
     probe.src = url;
   };
+  const cancel = () => {
+    cancelled.current = true;
+    sending.current?.abort();
+    sending.current = null;
+    const id = taken.current?.id;
+    taken.current = null;
+    onClose();
+    if (id) void abortMeeting(id);
+  };
   const submit = () => {
     if (!file || problem) return;
+    cancelled.current = false;
+    sending.current = new AbortController();
     const form = new FormData();
     form.append("file", file);
     if (title.trim()) form.append("title", title.trim());
@@ -281,8 +308,8 @@ function MeetingUpload({ onClose, onDone }: { onClose: () => void; onDone: () =>
   };
   const fail = upload.error ? errorText(t, upload.error) : problem ? t(`comm.meetings.fileProblem.${problem}`, { maxMb: MEETING_MAX_BYTES >> 20, maxHours: MEETING_MAX_SECONDS / 3600 }) : "";
   return (
-    <Modal title={t("comm.meetings.uploadTitle")} onClose={onClose} footer={<>
-      <button className="btn ghost" onClick={onClose}>{t("common.cancel")}</button>
+    <Modal title={t("comm.meetings.uploadTitle")} onClose={cancel} footer={<>
+      <button className="btn ghost" onClick={cancel}>{t("common.cancel")}</button>
       <button className="btn primary" disabled={!file || Boolean(problem) || upload.isPending} onClick={submit}>{t("comm.meetings.uploadAction")}</button>
     </>}>
       <label className={`meeting-drop${file ? " has-file" : ""}`} onDragOver={(e) => e.preventDefault()}
