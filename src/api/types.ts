@@ -12,6 +12,9 @@ export interface PublicConfig {
   defaultLanguage: string;
   uploadMaxBytes: number;
   voice: boolean;
+  /** Live dictation of the site (FTR.NAB.CHAT-0007 R3, R4): disabled — the voice is recorded as a file;
+   *  `languages` are the languages of the engine of the stand (gigaam — ru and en, whisper — all). */
+  voiceStream?: { enabled: boolean; languages: string[] };
   /** The limit of a recording (FTR.NAB.CHAT-0001 R20); 0 or missing — 300. */
   voiceMaxSeconds?: number;
   /** An answer older than this is not being written any more (FTR.NAB.CHAT-0004 R13);

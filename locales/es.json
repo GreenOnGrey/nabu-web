@@ -116,6 +116,10 @@
       "model": "Modelo: {name}"
     },
     "voiceMark": "voz",
+    "dictation": {
+      "interrupted": "Dictado interrumpido",
+      "interruptedHint": "Se perdió la conexión con el reconocedor. El texto que apareció se quedó en el campo."
+    },
     "cmd": {
       "new": "Empezar con un contexto limpio",
       "compact": "Compactar el contexto"
@@ -975,6 +979,9 @@
       "voiceDown": "No disponible",
       "voiceOff": "No configurado",
       "voiceHint": "La opción NABU_WHISPER del entorno despliega el reconocedor.",
+      "dictationOn": "Dictado: en vivo · {engine} · {model} · {languages}",
+      "dictationOff": "Dictado: como archivo",
+      "dictationLoading": "el modelo se está cargando",
       "harness": "Harness del agente {name}",
       "version": "Versión",
       "harnessNames": {

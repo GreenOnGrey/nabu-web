@@ -116,6 +116,10 @@
       "model": "Модель: {name}"
     },
     "voiceMark": "голосовое",
+    "dictation": {
+      "interrupted": "Диктовка прервана",
+      "interruptedHint": "Связь с распознавателем потеряна. Текст, который успел появиться, остался в поле."
+    },
     "cmd": {
       "new": "Начать с чистого контекста",
       "compact": "Сжать контекст"
@@ -975,6 +979,9 @@
       "voiceDown": "Недоступно",
       "voiceOff": "Не настроено",
       "voiceHint": "Распознаватель разворачивает опция стенда NABU_WHISPER.",
+      "dictationOn": "Диктовка: на лету · {engine} · {model} · {languages}",
+      "dictationOff": "Диктовка: файлом",
+      "dictationLoading": "модель загружается",
       "harness": "Харнесс агента {name}",
       "version": "Версия",
       "harnessNames": {
