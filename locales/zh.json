@@ -1548,7 +1548,9 @@
       "openThread": "打开会话",
       "openChat": "打开聊天",
       "allMessages": "所有消息（{count}）",
-      "openSource": "在来源中打开"
+      "openSource": "在来源中打开",
+      "prev": "上一条记录",
+      "next": "下一条记录"
     },
     "cm": {
       "mine": "我需完成",
@@ -1786,7 +1788,9 @@
       "note": {
         "deleteText": "笔记、录音和约定将被删除，空间会释放。"
       }
-    }
+    },
+    "morePeople": "还有 {count} 人：{names}",
+    "moreTopics": "还有 {count} 个主题：{names}"
   },
   "models": {
     "cap": {

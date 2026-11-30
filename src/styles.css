@@ -73,6 +73,12 @@ table.tasks-t td.task-cell{white-space:normal;min-width:240px}
 .tg.p>svg:first-child,.tg.p .tg-b>svg{color:var(--green)}
 .tg.t>svg:first-child,.tg.t .tg-b>svg{color:var(--violet)}
 .tg-b{border:0;background:none;padding:0;color:inherit;font:inherit;display:inline-flex;align-items:center;gap:4px;cursor:pointer;overflow:hidden;text-overflow:ellipsis}
+/* FTR.NAB.CMN-0003 design §3.3, decision 28: «+N» вместо остальных тегов — тихий чип без иконки и без клика */
+.tg.more{color:var(--muted);cursor:default}
+/* FTR.NAB.CMN-0003 design §3.4, decision 29: шапка и подвал окна заметки */
+.note-h{display:flex;align-items:flex-start;gap:6px;font-weight:400}
+.note-title{font-size:18px;font-weight:600;margin-bottom:2px;overflow-wrap:anywhere}
+.note-nav{margin-right:auto;display:flex;gap:6px}
 .tg-x{border:0;background:none;padding:0;margin-left:2px;color:inherit;opacity:.65;cursor:pointer;display:inline-grid;place-items:center}
 .tg-x:hover{opacity:1}
 .split{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}

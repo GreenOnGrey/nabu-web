@@ -263,6 +263,7 @@ const commitments = [
   commitment("c5", "Прислать смету клиенту", "subordinate", "2026-10-12", { person: cmPerson("p1"), topics: [cmTopic("t1")] }),
 ];
 const personEmail = { p1: "anna@example.com", p2: "ivan@example.com", p3: "" };
+const manyPersonNames = ["Анна Петрова", "Иван Соколов", "Мария Ли", "Пётр Орлов", "Лена Ким", "Олег Зайцев", "Даша Волкова", "Тимур Ахметов"];
 const commTags = (kind) => ({ items: commGraph.nodes.filter((n) => n.kind === kind).map(({ id, kind: k, label, notes, days }) => ({ id, kind: k, label, notes, days })) });
 const people = (q, hasEmail) => {
   const fold = (s) => s.toLowerCase().replaceAll("ё", "е");
@@ -277,10 +278,15 @@ const note = (id, level, title, from, to, days, messages, extra = {}) => ({ id, 
   source: "mail", itemId: "i1", firstAt: T("09:00", "01"), lastAt: T("18:20", from.slice(8)), timePrecision: "minute", messageCount: messages,
   people: [cmPerson("p1")], topics: [cmTopic("t1")], openCommitments: 1, userEdited: false, level, periodFrom: from, periodTo: to, days,
   sourceUrl: "https://mail.example/thread/1", compactedFrom: null, compactedAt: null, ...extra });
+// FTR.NAB.CMN-0003 design §3.3, decision 28: a note with more people and topics than a row of the table shows
+const manyPeople = ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8"].map((id, k) => ({ id, kind: "person", label: manyPersonNames[k], email: "" }));
+const manyTopics = ["Релиз 2.4", "Бюджет", "Найм", "Аудио", "Форматы"].map((label, k) => ({ id: `t${k + 1}`, kind: "topic", label }));
 const commNotes = [
   // FTR.NAB.MEM-0003 R4: a meeting is a record of the same table, with the level «Meeting»
-  note("n5", "meeting", "Согласование релиза 2.3", "2026-10-14", "2026-10-14", 1, 0, { source: "meeting", itemId: "mt4", openCommitments: 0, people: [cmPerson("p1"), cmPerson("p2")] }),
-  note("n1", "day", "Перенос выпуска 2.4", "2026-10-14", "2026-10-14", 1, 8),
+  // the length of a meeting in the table is the span of the note, as the real answer has it: the recording, not the day
+  note("n5", "meeting", "Согласование релиза 2.3", "2026-10-14", "2026-10-14", 1, 0, { source: "meeting", itemId: "mt4", openCommitments: 0,
+    firstAt: T("10:00", "14"), lastAt: T("10:45", "14"), people: [cmPerson("p1"), cmPerson("p2")] }),
+  note("n1", "day", "Перенос выпуска 2.4", "2026-10-14", "2026-10-14", 1, 8, { people: manyPeople, topics: manyTopics }),
   note("n2", "week", "Неделя 10–16 октября", "2026-10-10", "2026-10-16", 7, 42, { compactedFrom: 5, compactedAt: T("03:10", "17") }),
   note("n3", "month", "Октябрь 2026", "2026-10-01", "2026-10-31", 31, 180, { compactedFrom: 4, compactedAt: T("03:10", "18") }),
   note("n4", "thread", "Смета по релизу", "2026-10-03", "2026-10-19", 9, 64, { compactedFrom: 2, compactedAt: T("03:10", "19") }),

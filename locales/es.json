@@ -1548,7 +1548,9 @@
       "openThread": "Abrir el hilo",
       "openChat": "Abrir el chat",
       "allMessages": "Todos los mensajes ({count})",
-      "openSource": "Abrir en la fuente"
+      "openSource": "Abrir en la fuente",
+      "prev": "La nota anterior",
+      "next": "La nota siguiente"
     },
     "cm": {
       "mine": "yo debo",
@@ -1786,7 +1788,9 @@
       "note": {
         "deleteText": "La nota, su audio y sus compromisos se eliminarán. Se liberará espacio."
       }
-    }
+    },
+    "morePeople": "{count, plural, one {# persona más: {names}} other {# personas más: {names}}}",
+    "moreTopics": "{count, plural, one {# tema más: {names}} other {# temas más: {names}}}"
   },
   "models": {
     "cap": {

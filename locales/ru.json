@@ -1548,7 +1548,9 @@
       "openThread": "Открыть цепочку",
       "openChat": "Открыть чат",
       "allMessages": "Все сообщения ({count})",
-      "openSource": "Открыть в источнике"
+      "openSource": "Открыть в источнике",
+      "prev": "Предыдущая заметка",
+      "next": "Следующая заметка"
     },
     "cm": {
       "mine": "я должен",
@@ -1786,7 +1788,9 @@
       "note": {
         "deleteText": "Заметка, её аудио и договорённости будут удалены. Место в пространстве освободится."
       }
-    }
+    },
+    "morePeople": "{count, plural, one {ещё # человек: {names}} few {ещё # человека: {names}} many {ещё # человек: {names}} other {ещё # человека: {names}}}",
+    "moreTopics": "{count, plural, one {ещё # тема: {names}} few {ещё # темы: {names}} many {ещё # тем: {names}} other {ещё # темы: {names}}}"
   },
   "models": {
     "cap": {
