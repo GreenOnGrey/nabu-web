@@ -19,6 +19,21 @@ export function TagChip({ tag, onClick, onRemove, removeLabel }: {
   );
 }
 
+/** The rest of the people or topics of a note (FTR.NAB.CMN-0003 design §3.3, decision 28): a chip «+N» with the names
+ * in the tooltip, so a note with a dozen people does not make the row as tall as the screen. Not clickable: a click on
+ * the row opens the note, where every tag is, and a second filter on top of the row's own would surprise. */
+export function MoreChips({ tags, kind }: { tags: Pick<CommTag, "label">[]; kind: "person" | "topic" }) {
+  const { t } = useTranslation();
+  if (tags.length === 0) return null;
+  const names = tags.map((tag) => tag.label).join(", ");
+  return (
+    <span className="tg more" title={names}>
+      <span aria-hidden="true">+{tags.length}</span>
+      <span className="sr-only">{t(kind === "person" ? "comm.morePeople" : "comm.moreTopics", { count: tags.length, names })}</span>
+    </span>
+  );
+}
+
 /** The name of a source: a known key is translated, another is shown as it is. */
 export const sourceName = (t: TFunction, key: string) => t(`comm.sources.${key}`, { defaultValue: key });
 

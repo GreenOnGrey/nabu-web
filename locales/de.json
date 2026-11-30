@@ -1548,7 +1548,9 @@
       "openThread": "Verlauf öffnen",
       "openChat": "Chat öffnen",
       "allMessages": "Alle Nachrichten ({count})",
-      "openSource": "In der Quelle öffnen"
+      "openSource": "In der Quelle öffnen",
+      "prev": "Die vorherige Notiz",
+      "next": "Die nächste Notiz"
     },
     "cm": {
       "mine": "ich schulde",
@@ -1786,7 +1788,9 @@
       "note": {
         "deleteText": "Die Notiz, ihr Audio und ihre Zusagen werden gelöscht. Der Speicher wird frei."
       }
-    }
+    },
+    "morePeople": "{count, plural, one {# weitere Person: {names}} other {# weitere Personen: {names}}}",
+    "moreTopics": "{count, plural, one {# weiteres Thema: {names}} other {# weitere Themen: {names}}}"
   },
   "models": {
     "cap": {

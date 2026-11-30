@@ -82,10 +82,22 @@ export const SCREENS: Screen[] = [
   } },
   // FTR.NAB.MEM-0001 design §3.1: the table with the level of a record, its period and its volume
   { name: "memory-comm", path: "/memory?tab=comm", comm: true },
+  // FTR.NAB.CMN-0003 design §3.3, decision 28: more people and topics than the row shows — the rest is «+N»
+  { name: "memory-comm-many", path: "/memory?tab=comm", comm: true, act: async (page) => {
+    await page.getByRole("button", { name: /Перенос выпуска 2.4/ }).waitFor();
+    await page.locator(".tg.more").first().waitFor();
+  } },
+  // FTR.NAB.CMN-0003 design §3.4, decisions 3 and 29: the note in a window of the whole page, the arrows of the list
+  { name: "memory-comm-note", path: "/memory?tab=comm", comm: true, act: async (page) => {
+    await page.getByRole("button", { name: /Перенос выпуска 2.4/ }).click();
+    await page.locator(".note-h").waitFor();
+    await page.locator(".note-nav").waitFor();
+  } },
   // FTR.NAB.MEM-0003 R4, R7: the note of a meeting with the native player and the proposals
   { name: "memory-comm-meeting", path: "/memory?tab=comm", comm: true, act: async (page) => {
     await page.getByRole("button", { name: /Согласование релиза 2.3/ }).click();
-    await page.locator(".note-panel audio").waitFor();
+    await page.locator(".note-h").waitFor();
+    await page.locator(".meeting-player audio").waitFor();
   } },
   // FTR.NAB.MEM-0003 R5, design §3.4: the cards of the proposals — who owes, the person, the due date, the moment
   { name: "memory-comm-meeting-proposals", path: "/memory?tab=comm", comm: true, act: async (page) => {

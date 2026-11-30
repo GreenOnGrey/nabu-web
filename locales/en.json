@@ -1548,7 +1548,9 @@
       "openThread": "Open the thread",
       "openChat": "Open the chat",
       "allMessages": "All messages ({count})",
-      "openSource": "Open in the source"
+      "openSource": "Open in the source",
+      "prev": "The previous note",
+      "next": "The next note"
     },
     "cm": {
       "mine": "I owe",
@@ -1786,7 +1788,9 @@
       "note": {
         "deleteText": "The note, its audio and its commitments will be deleted. The space is freed."
       }
-    }
+    },
+    "morePeople": "{count, plural, one {# more person: {names}} other {# more people: {names}}}",
+    "moreTopics": "{count, plural, one {# more topic: {names}} other {# more topics: {names}}}"
   },
   "models": {
     "cap": {

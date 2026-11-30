@@ -10,7 +10,7 @@ import { errorText } from "../../lib/errors";
 import { intlLocale } from "../../lib/i18n";
 import { Combobox, Empty, Graph, Icon, Modal, useToast, type ComboItem, type GraphEdge, type GraphNode, type GraphSelection } from "@green-on-grey/ui-kit";
 import { CommitmentRow } from "./Commitments";
-import { LevelChip, TagChip, notePeriod, noteWhen, sourceIcon, sourceName, sourceTitle } from "./tags";
+import { LevelChip, MoreChips, TagChip, notePeriod, noteWhen, sourceIcon, sourceName, sourceTitle } from "./tags";
 import { TagPicker } from "./TagPicker";
 import { MEETING_MAX_BYTES, MEETING_MAX_SECONDS, confirmPayload, durationText, meetingFileProblem, meetingTitle, proposalDraft, queueMinutes, type ProposalDraft } from "./meetings";
 
@@ -35,8 +35,12 @@ function params(f: CommFilter, extra?: Record<string, string>): string {
   return p.toString();
 }
 
+/** How many chips a cell of the table shows (FTR.NAB.CMN-0003 design §3.3, decision 28): a note with a dozen people
+ *  made the row as tall as the screen; the rest is «+N», and the note holds them all. */
+const CHIPS = 3;
+
 /** The Communications tab (R18, R19, design §3.3–3.5): the table and the
- * graph are two views of one filtered set; a note opens in a side panel. */
+ * graph are two views of one filtered set; a note opens in a window of the whole page. */
 export function CommTab({ state, filter, setFilter, view, setView, noteId, setNote, people, topics, audioAt }: {
   state: CommState; filter: CommFilter; setFilter: (patch: Partial<CommFilter>) => void;
   view: "table" | "graph"; setView: (v: "table" | "graph") => void;
@@ -115,8 +119,7 @@ export function CommTab({ state, filter, setFilter, view, setView, noteId, setNo
       {view === "table" && <MeetingQueue />}
 
       {view === "table" && (
-        <div className={noteId ? "split" : undefined}>
-          <div>
+        <>
             {notes.error && <div className="err-text">{errorText(t, notes.error)} <button className="btn sm" onClick={() => notes.refetch()}>{t("comm.retry")}</button></div>}
             {notes.isLoading && <div className="skeleton-rows" aria-hidden="true"><i /><i /><i /><i /></div>}
             {notes.data?.items.length === 0 && (
@@ -141,8 +144,10 @@ export function CommTab({ state, filter, setFilter, view, setView, noteId, setNo
                           ? durationText(Math.max(0, (Date.parse(n.lastAt) - Date.parse(n.firstAt)) / 1000))
                           : <>{t("comm.days", { count: n.days })} · {t("comm.note.messages", { count: n.messageCount })}</>}
                       </td>
-                      <td><div className="tgs">{n.people.map((p) => <TagChip key={p.id} tag={p} onClick={() => pickTag(p)} />)}</div></td>
-                      <td><div className="tgs">{n.topics.map((p) => <TagChip key={p.id} tag={p} onClick={() => pickTag(p)} />)}</div></td>
+                      <td><div className="tgs">{n.people.slice(0, CHIPS).map((p) => <TagChip key={p.id} tag={p} onClick={() => pickTag(p)} />)}
+                        <MoreChips tags={n.people.slice(CHIPS)} kind="person" /></div></td>
+                      <td><div className="tgs">{n.topics.slice(0, CHIPS).map((p) => <TagChip key={p.id} tag={p} onClick={() => pickTag(p)} />)}
+                        <MoreChips tags={n.topics.slice(CHIPS)} kind="topic" /></div></td>
                       <td><button type="button" className="note-open" onClick={() => setNote(n.id)}><b>{n.title}</b></button><div className="ex">{n.excerpt}</div></td>
                       <td>{n.openCommitments > 0 && <span className="due" title={t("comm.cols.openTitle")}>{n.openCommitments}</span>}</td>
                     </tr>
@@ -150,9 +155,12 @@ export function CommTab({ state, filter, setFilter, view, setView, noteId, setNo
                 </tbody>
               </table>
             )}
-          </div>
-          {noteId && <NotePanel id={noteId} audioAt={audioAt} onClose={() => setNote(null)} onTag={pickTag} />}
-        </div>
+        </>
+      )}
+
+      {view === "table" && noteId && (
+        <NotePanel id={noteId} audioAt={audioAt} onClose={() => setNote(null)} onTag={pickTag}
+          nav={{ ids: notes.data?.items.map((n) => n.id) ?? [], onOpen: setNote }} />
       )}
 
       {view === "graph" && (
@@ -453,9 +461,14 @@ function keyMessages(n: CommNote) {
   return key.length ? key.slice(0, 20) : (n.messages ?? []).slice(0, 3);
 }
 
-/** A note in the side panel (design §3.4): the summary, people and topics,
- * commitments and the links to the source messages; editing and deleting. */
-function NotePanel({ id, audioAt, onClose, onTag }: { id: string; audioAt?: number; onClose: () => void; onTag: (tag: CommTag) => void }) {
+/** A note in a window of nearly the whole page (FTR.NAB.CMN-0003 design §3.4, decisions 3 and 29): the summary, people
+ * and topics, commitments and the links to the source messages; editing and deleting; the arrows walk the filtered
+ * list without losing the filter or the place in the table. */
+function NotePanel({ id, audioAt, onClose, onTag, nav }: {
+  id: string; audioAt?: number; onClose: () => void; onTag: (tag: CommTag) => void;
+  /** the notes of the table in the order it shows them: «‹» and «›» open the neighbours */
+  nav?: { ids: string[]; onOpen: (id: string) => void };
+}) {
   const { t, i18n } = useTranslation();
   const lng = intlLocale(i18n.language);
   const qc = useQueryClient();
@@ -493,30 +506,51 @@ function NotePanel({ id, audioAt, onClose, onTag }: { id: string; audioAt?: numb
     void a.play().catch(() => { /* the browser may want a click first */ });
   };
   const audioUrl = meetingId ? apiUrl(`/api/v1/comm/meetings/${meetingId}/audio`) : "";
+  // the neighbours of the note in the list of the table; a deep link has none until the list is here
+  const at = nav ? nav.ids.indexOf(id) : -1;
+  const go = (step: number) => {
+    const next = at >= 0 ? nav?.ids[at + step] : undefined;
+    if (next) nav?.onOpen(next);
+  };
+  const title = (
+    <div className="note-h">
+      <div className="grow">
+        {edit ? <input className="inp" value={edit.title} maxLength={200} onChange={(e) => setEdit({ ...edit, title: e.target.value })} aria-label={t("comm.note.title")} />
+          : <div className="note-title">{n?.title ?? t("comm.note.aria")}</div>}
+        {n && (
+          <>
+            <div className="small muted">
+              <LevelChip level={n.level} />{notePeriod(n, lng)}
+              {n.level === "meeting"
+                ? meeting.data && <> · {durationText(meeting.data.durationSeconds)}</>
+                : <> · {t("comm.days", { count: n.days })}, {t("comm.note.messages", { count: n.messageCount })}</>}
+            </div>
+            <div className="small muted"><Icon name={sourceIcon(n.source)} size={13} /> {sourceName(t, n.source)} · {noteWhen(n.lastAt, n.timePrecision, lng)}</div>
+            {n.compactedFrom != null && n.compactedAt && (
+              <div className="small muted">{t("comm.note.compacted", { count: n.compactedFrom, date: noteWhen(n.compactedAt, "day", lng) })}</div>
+            )}
+          </>
+        )}
+      </div>
+      {n && !edit && <button className="iconbtn" onClick={() => setEdit({ title: n.title, summary: n.summary ?? "" })} aria-label={t("common.edit")}><Icon name="edit" size={16} /></button>}
+      {n && <button className="iconbtn" onClick={() => setDeleting(true)} aria-label={t("common.delete")}><Icon name="trash" size={16} /></button>}
+    </div>
+  );
+  const footer = (
+    <>
+      <div className="note-nav">
+        <button className="btn ghost" onClick={() => go(-1)} disabled={at <= 0} aria-label={t("comm.note.prev")} title={t("comm.note.prev")}>‹</button>
+        <button className="btn ghost" onClick={() => go(1)} disabled={!nav || at < 0 || at >= nav.ids.length - 1}
+          aria-label={t("comm.note.next")} title={t("comm.note.next")}>›</button>
+      </div>
+      <button className="btn primary" onClick={onClose}>{t("common.close")}</button>
+    </>
+  );
   return (
-    <aside className="panel note-panel" aria-label={t("comm.note.aria")}>
-      {note.error && <><div className="err-text">{errorText(t, note.error)}</div><button className="btn sm" onClick={onClose}>{t("common.close")}</button></>}
+    <Modal page onClose={onClose} title={title} footer={footer}>
+      {note.error && <div className="err-text">{errorText(t, note.error)}</div>}
       {n && (
         <>
-          <div className="panel-h">
-            <div className="grow">
-              {edit ? <input className="inp" value={edit.title} maxLength={200} onChange={(e) => setEdit({ ...edit, title: e.target.value })} aria-label={t("comm.note.title")} />
-                : <h4>{n.title}</h4>}
-              <div className="small muted">
-                <LevelChip level={n.level} />{notePeriod(n, lng)}
-                {n.level === "meeting"
-                  ? meeting.data && <> · {durationText(meeting.data.durationSeconds)}</>
-                  : <> · {t("comm.days", { count: n.days })}, {t("comm.note.messages", { count: n.messageCount })}</>}
-              </div>
-              <div className="small muted"><Icon name={sourceIcon(n.source)} size={13} /> {sourceName(t, n.source)} · {noteWhen(n.lastAt, n.timePrecision, lng)}</div>
-              {n.compactedFrom != null && n.compactedAt && (
-                <div className="small muted">{t("comm.note.compacted", { count: n.compactedFrom, date: noteWhen(n.compactedAt, "day", lng) })}</div>
-              )}
-            </div>
-            {!edit && <button className="iconbtn" onClick={() => setEdit({ title: n.title, summary: n.summary ?? "" })} aria-label={t("common.edit")}><Icon name="edit" size={16} /></button>}
-            <button className="iconbtn" onClick={() => setDeleting(true)} aria-label={t("common.delete")}><Icon name="trash" size={16} /></button>
-            <button className="iconbtn" onClick={onClose} aria-label={t("common.close")}><Icon name="x" size={16} /></button>
-          </div>
 
           {n.level === "meeting" && meeting.data && (
             <div className="meeting-player">
@@ -592,7 +626,7 @@ function NotePanel({ id, audioAt, onClose, onTag }: { id: string; audioAt?: numb
           <p style={{ marginTop: 0 }}>{t(meeting.data ? "comm.meetings.note.deleteText" : "comm.note.deleteText")}</p>
         </Modal>
       )}
-    </aside>
+    </Modal>
   );
 }
 
