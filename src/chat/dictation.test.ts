@@ -1,6 +1,6 @@
 // FTR.NAB.CHAT-0007 qa: STR-13
 import { describe, expect, it, vi } from "vitest";
-import { dictationURL, openDictation } from "./dictation";
+import { dictationURL, openDictation, streamBase } from "./dictation";
 
 /** The WebSocket of the api, driven by the test. */
 class FakeSocket {
@@ -43,6 +43,15 @@ describe("live dictation (FTR.NAB.CHAT-0007 R1, R2)", () => {
   it("STR-13 asks the stream of the api on the ws scheme of the page", () => {
     expect(dictationURL("ru", "https://nabu.example.org")).toBe("wss://nabu.example.org/api/v1/chat/voice/stream?language=ru");
     expect(dictationURL("en", "http://localhost:5173/")).toBe("ws://localhost:5173/api/v1/chat/voice/stream?language=en");
+    // FTR.NAB.CHAT-0007 tech §4: the stream goes to the API of the build, not to the site that serves the page
+    expect(dictationURL("ru", "https://nabu-api.paas-lab.example")).toBe("wss://nabu-api.paas-lab.example/api/v1/chat/voice/stream?language=ru");
+  });
+
+  it("STR-13 the API of the build wins over the origin of the page", () => {
+    // a stand whose site and API are two domains: /api/* of the site is its own page, not the proxy
+    expect(streamBase("https://nabu-api.example.org", "https://nabu.example.org")).toBe("https://nabu-api.example.org");
+    // one origin (compose, the dev server): the page is the API
+    expect(streamBase("", "http://localhost:5173")).toBe("http://localhost:5173");
   });
 
   it("STR-13 sends the frames, shows the text so far and takes the final one after the stop", async () => {
