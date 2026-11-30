@@ -19,7 +19,14 @@ export interface DictationHandlers {
 /** How a WebSocket is made: the tests give a fake one. */
 export type Connect = (url: string) => WebSocket;
 
-/** The address of the stream: the same origin as the page, the ws scheme (tech §4). */
+/** The address the stream is opened on: the API of the build, else the origin of the page (tech §4). On a stand where
+ *  the site and the API are two domains, the site answers `/api/*` with its own page and the handshake gets HTML
+ *  instead of a refusal — the dictation then looks broken while the recogniser is fine. */
+export function streamBase(apiBase: string, origin: string): string {
+  return apiBase || origin;
+}
+
+/** The address of the stream: `base` with the ws scheme and the path of the proxy (tech §4). */
 export function dictationURL(language: string, base: string): string {
   const scheme = base.replace(/^http/, "ws").replace(/\/+$/, "");
   return `${scheme}/api/v1/chat/voice/stream?language=${encodeURIComponent(language)}`;

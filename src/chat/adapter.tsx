@@ -5,12 +5,12 @@ import type { TFunction } from "i18next";
 import { Icon, useToast, type IconName } from "@green-on-grey/ui-kit";
 import { tokens, type ChatAttachment, type ChatCommand, type ChatConfirmation, type ChatConversation, type ChatMark, type ChatMessage, type ChatProps,
   type ChatUpload } from "@green-on-grey/ui-kit/chat";
-import { apiUrl } from "../api/base";
+import { apiUrl, getApiBase } from "../api/base";
 import { api, ApiError } from "../api/client";
 import { keys } from "../api/queries";
 import type { Agent, AgentWait, Confirmation, ContextFill, Conversation, List, Message, Skill, Tone, ToolStep } from "../api/types";
 import { useSession } from "../app/session";
-import { openDictation, type Dictation } from "./dictation";
+import { openDictation, streamBase, type Dictation } from "./dictation";
 import { loadOfficePreview } from "./preview";
 import { errorText } from "../lib/errors";
 import { relativeTime } from "../lib/format";
@@ -468,7 +468,7 @@ export function useConversation(conv: Conversation, modelWindow = 0): Pick<ChatP
       const d = await openDictation(me.language, {
         onText: setVoiceText,
         onError: () => toast({ kind: "error", title: t("chat.dictation.interrupted"), text: t("chat.dictation.interruptedHint") }),
-      }, window.location.origin);
+      }, streamBase(getApiBase(), window.location.origin));
       voiceStream.current = d;
       return d !== null;
     },
