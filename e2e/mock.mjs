@@ -11,6 +11,16 @@ import fs from "node:fs";
 import path from "node:path";
 
 const DIST = path.resolve(process.env.DIST ?? "dist");
+/** One second of silence, 8 kHz mono 8 bit (PCM), in a WAV container. */
+const WAV = (() => {
+  const data = Buffer.alloc(8000, 128);
+  const head = Buffer.alloc(44);
+  head.write("RIFF", 0); head.writeUInt32LE(36 + data.length, 4); head.write("WAVE", 8);
+  head.write("fmt ", 12); head.writeUInt32LE(16, 16); head.writeUInt16LE(1, 20); head.writeUInt16LE(1, 22);
+  head.writeUInt32LE(8000, 24); head.writeUInt32LE(8000, 28); head.writeUInt16LE(1, 32); head.writeUInt16LE(8, 34);
+  head.write("data", 36); head.writeUInt32LE(data.length, 40);
+  return Buffer.concat([head, data]);
+})();
 const PORT = Number(process.env.PORT ?? 5300);
 const T = (hm, day = "11") => `2026-10-${day}T${hm}:00Z`;
 
@@ -474,6 +484,12 @@ http.createServer((req, res) => {
       if (!f) { res.writeHead(404, { "content-type": "application/json" }); return res.end('{"error":{"code":"not_found","message":"attachment not found"}}'); }
       res.writeHead(200, { "content-type": "application/octet-stream", "x-content-type-options": "nosniff" });
       return res.end(f[1]);
+    }
+    // FTR.NAB.MEM-0003 R7: the recording of a meeting — a second of silence, but a real sound file, so the player of
+    // the browser draws its timeline instead of an empty bar
+    if (/^\/api\/v1\/comm\/meetings\/[^/]+\/audio$/.test(url.pathname)) {
+      res.writeHead(200, { "content-type": "audio/wav", "accept-ranges": "none" });
+      return res.end(WAV);
     }
     if (url.pathname === "/api/v1/space/files/content") {
       res.writeHead(200, { "content-type": "application/octet-stream", "x-content-type-options": "nosniff" });

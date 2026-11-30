@@ -82,7 +82,7 @@ table.tasks-t td.task-cell{white-space:normal;min-width:240px}
 .tg-x{border:0;background:none;padding:0;margin-left:2px;color:inherit;opacity:.65;cursor:pointer;display:inline-grid;place-items:center}
 .tg-x:hover{opacity:1}
 .split{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}
-.note-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+.note-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;max-width:90ch}
 .added{border-left:3px solid var(--border-strong);padding-left:10px;margin-top:10px;color:var(--text-2);white-space:pre-wrap}
 .srcl{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--border);font-size:13px}
 .srcl span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -423,15 +423,18 @@ table.comm-t td:nth-child(1),table.comm-t td:nth-child(2){display:inline-block;w
 .meeting-limit{margin:6px 0 10px}
 .meeting-bar{height:8px;border-radius:8px;background:var(--border);overflow:hidden;margin:8px 0}
 .meeting-bar>i{display:block;height:100%;background:var(--violet);transition:width .2s}
-.meeting-player{display:flex;flex-direction:column;gap:6px;background:var(--surface-2);border-radius:var(--r-m);padding:10px;margin-bottom:10px}
-.meeting-audio{width:100%}
-.meeting-props{margin-top:4px}
+.meeting-player{display:flex;flex-direction:column;gap:6px;background:var(--surface-2);border-radius:var(--r-m);padding:10px;margin-bottom:8px}
+/* the native player of a browser is its own height; a minimum keeps it readable in the ones that draw it flat */
+.meeting-audio{width:100%;min-height:40px}
+.meeting-props{margin-top:4px;max-width:820px}
 .meeting-prop{display:flex;flex-direction:column;gap:7px;padding:9px 0;border-bottom:1px solid var(--border)}
 .meeting-prop:last-child{border-bottom:0}
 .meeting-prop.saved,.meeting-prop.skipped{opacity:.7}
 .meeting-prop .dir{font-size:11px;color:var(--muted)}
 .meeting-prop-h{display:flex;align-items:center;gap:8px}
 .meeting-prop-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+/* FTR.NAB.CMN-0003 design §3.4: in a window of 1400 px a card of a proposal keeps the width of a card, not of the page */
+.prop-seg{display:flex}
 .meeting-prop-row .due-inp{width:150px}
 .row.meeting-when{align-items:flex-start;margin-top:6px}
 .meeting-when .meeting-when-field{margin-bottom:0}

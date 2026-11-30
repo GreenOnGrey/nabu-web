@@ -553,10 +553,12 @@ function NotePanel({ id, audioAt, onClose, onTag, nav }: {
         <>
 
           {n.level === "meeting" && meeting.data && (
-            <div className="meeting-player">
-              <audio ref={audio} className="meeting-audio" controls preload="metadata" src={audioUrl} />
-              <a className="small" href={audioUrl} target="_blank" rel="noreferrer">{t("comm.meetings.openAudio")} <Icon name="ext" size={11} /></a>
-            </div>
+            <>
+              <div className="meeting-player">
+                <audio ref={audio} className="meeting-audio" controls preload="metadata" src={audioUrl} />
+              </div>
+              <a className="small muted" style={{ display: "inline-block", marginBottom: 10 }} href={audioUrl} target="_blank" rel="noreferrer">{t("comm.meetings.openAudio")} <Icon name="ext" size={11} /></a>
+            </>
           )}
 
           <div className="lab">{t("comm.note.tags")}</div>
@@ -686,8 +688,10 @@ function MeetingProposals({ meeting, onSeek }: { meeting: Meeting; onSeek: (seco
               <input className="inp grow" value={d.text} maxLength={500} aria-label={t("comm.meetings.proposal.text")}
                 onChange={(e) => update(p.index, { text: e.target.value })} />
             </div>
-            <div className="mini-seg"><button className={d.owe === "mine" ? "on" : ""} aria-pressed={d.owe === "mine"} onClick={() => update(p.index, { owe: "mine" })}>{t("comm.meetings.proposal.mine")}</button>
-              <button className={d.owe === "person" ? "on" : ""} aria-pressed={d.owe === "person"} onClick={() => update(p.index, { owe: "person" })}>{t("comm.meetings.proposal.person")}</button></div>
+            <div className="prop-seg">
+              <div className="mini-seg"><button className={d.owe === "mine" ? "on" : ""} aria-pressed={d.owe === "mine"} onClick={() => update(p.index, { owe: "mine" })}>{t("comm.meetings.proposal.mine")}</button>
+                <button className={d.owe === "person" ? "on" : ""} aria-pressed={d.owe === "person"} onClick={() => update(p.index, { owe: "person" })}>{t("comm.meetings.proposal.person")}</button></div>
+            </div>
             {d.owe === "person" && (
               <div className="meeting-prop-row">
                 <PersonField value={d.personName} onPick={(personId, personName) => update(p.index, { personId, personName })} />
