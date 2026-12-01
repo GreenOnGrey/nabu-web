@@ -108,7 +108,12 @@ export const SCREENS: Screen[] = [
   { name: "memory-comm-meeting-saved", path: "/memory?tab=comm", comm: true, act: async (page) => {
     await page.getByRole("button", { name: /Согласование релиза 2.3/ }).click();
     await page.getByRole("button", { name: "Сохранить выбранные" }).click();
-    await page.getByText("сохранено", { exact: true }).first().waitFor();
+    // the confirmed proposal is not repeated as «сохранено»: it is a commitment of the note, with its person
+    const note = page.getByRole("dialog");
+    const row = note.locator(".cm-wrap").filter({ hasText: "Прислать смету до пятницы" });
+    await row.locator(".cm-who").getByText("Анна Петрова").waitFor();
+    if (await note.locator(".meeting-prop.saved").count()) throw new Error("a saved proposal is repeated");
+    if (await note.getByText("Предложенные договорённости").count()) throw new Error("the proposals are still shown");
   } },
   // FTR.NAB.MEM-0003 R1, design §3.1: the form rejects a file that is not audio before the upload
   { name: "memory-comm-upload", path: "/memory?tab=comm", comm: true, act: async (page) => {

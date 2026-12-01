@@ -272,6 +272,10 @@ const commitments = [
   // FTR.NAB.MEM-0002 R5: the fourth direction — what a chosen subordinate owes
   commitment("c5", "Прислать смету клиенту", "subordinate", "2026-10-12", { person: cmPerson("p1"), topics: [cmTopic("t1")] }),
 ];
+// FTR.NAB.MEM-0003 R5: the commitment the confirmed proposal leaves in the note, with its person
+let meetingConfirmed = false;
+const savedMeetingCommitment = commitment("c9", "Прислать смету до пятницы", "theirs", "2026-11-20",
+  { person: cmPerson("p1"), origin: "meeting", noteId: "n5", noteTitle: "Согласование релиза 2.3", basisUrl: "/memory?tab=comm&note=n5&at=754" });
 const personEmail = { p1: "anna@example.com", p2: "ivan@example.com", p3: "" };
 const manyPersonNames = ["Анна Петрова", "Иван Соколов", "Мария Ли", "Пётр Орлов", "Лена Ким", "Олег Зайцев", "Даша Волкова", "Тимур Ахметов"];
 const commTags = (kind) => ({ items: commGraph.nodes.filter((n) => n.kind === kind).map(({ id, kind: k, label, notes, days }) => ({ id, kind: k, label, notes, days })) });
@@ -327,7 +331,8 @@ const commNote = (id) => {
   const n = commNotes.find((x) => x.id === id) ?? commNotes[1];
   const msgs = Array.from({ length: Math.min(n.messageCount, 6) }, (_, k) => ({ id: `m${k}`, author: k % 2 ? "ada@example.com" : "Иван Соколов",
     sentAt: T("10:0" + (k % 10), "12"), title: "Re: " + n.title, url: "https://mail.example/m" + k, key: k < 2 }));
-  return { ...n, summary: "Решили перенести выпуск на неделю и вернуться к смете после согласования.", appended: [], messages: msgs, commitments };
+  const cms = n.id === "n5" && meetingConfirmed ? [savedMeetingCommitment, ...commitments] : commitments;
+  return { ...n, summary: "Решили перенести выпуск на неделю и вернуться к смете после согласования.", appended: [], messages: msgs, commitments: cms };
 };
 
 // FTR.NAB.MEM-0001 R25, R26 (design §3.7): the month of the memory of communications — cards, charts, blocks, users.
@@ -474,6 +479,7 @@ http.createServer((req, res) => {
     }
     // FTR.NAB.MEM-0003 R5: the confirmed proposals of the meeting are marked saved
     if (req.method === "POST" && /^\/api\/v1\/comm\/meetings\/[^/]+\/commitments$/.test(url.pathname)) {
+      meetingConfirmed = true;
       res.writeHead(200, { "content-type": "application/json" });
       return res.end(JSON.stringify(meetingSaved));
     }
