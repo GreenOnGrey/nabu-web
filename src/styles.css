@@ -429,8 +429,9 @@ table.comm-t td:nth-child(1),table.comm-t td:nth-child(2){display:inline-block;w
 .meeting-props{margin-top:4px;max-width:1100px}
 .meeting-prop{display:flex;flex-direction:column;gap:7px;padding:9px 0;border-bottom:1px solid var(--border)}
 .meeting-prop:last-child{border-bottom:0}
-.meeting-prop.saved,.meeting-prop.skipped{opacity:.7}
+.meeting-prop.skipped{opacity:.7}
 .meeting-prop .dir{font-size:11px;color:var(--muted)}
+.cm-who{margin:2px 0 0 32px}
 .meeting-prop-h{display:flex;align-items:center;gap:8px}
 .meeting-prop-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 /* FTR.NAB.CMN-0003 design §3.4: in a window of 1400 px a card of a proposal keeps the width of a card, not of the page */

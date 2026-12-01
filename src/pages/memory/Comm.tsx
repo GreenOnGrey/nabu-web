@@ -593,7 +593,20 @@ function NotePanel({ id, audioAt, onClose, onTag, nav }: {
 
           {n.level === "meeting" && meeting.data && <MeetingProposals meeting={meeting.data} onSeek={seek} />}
 
-          {(n.commitments?.length ?? 0) > 0 && <><div className="lab">{t("comm.tabs.commitments")}</div>{n.commitments!.map((c) => <CommitmentRow key={c.id} c={c} layout="compact" />)}</>}
+          {(n.commitments?.length ?? 0) > 0 && (
+            <>
+              <div className="lab">{t("comm.tabs.commitments")}</div>
+              {n.commitments!.map((c) => (
+                <div className="cm-wrap" key={c.id}>
+                  <CommitmentRow c={c} layout="compact" />
+                  {/* FTR.NAB.MEM-0003 R5: whose commitment it is — the person under the text; «я должен» needs none */}
+                  {c.person && c.direction !== "mine" && (
+                    <div className="cm-who"><TagChip tag={c.person} onClick={() => onTag(c.person!)} /></div>
+                  )}
+                </div>
+              ))}
+            </>
+          )}
 
           {/* FTR.NAB.MEM-0003 R4: a meeting has a recording and a summary, not messages */}
           {n.level !== "meeting" && (
@@ -657,20 +670,13 @@ function MeetingProposals({ meeting, onSeek }: { meeting: Meeting; onSeek: (seco
   const update = (index: number, patch: Partial<ProposalDraft>) =>
     setDrafts((all) => all.map((d) => (d.index === index ? { ...d, ...patch } : d)));
   const chosen = drafts.filter((d) => d.selected && d.text.trim()).length;
-  if (meeting.proposals.length === 0) return null;
+  if (!meeting.proposals.some((p) => !p.saved)) return null;
   return (
     <div className="meeting-props">
       <div className="lab">{t("comm.meetings.proposals")}</div>
-      {meeting.proposals.map((p) => {
-        if (p.saved) {
-          return (
-            <div className="meeting-prop saved" key={p.index}>
-              <span className="dir">{t("comm.meetings.proposal.saved")}</span>
-              <b>{p.text}</b>
-              {p.personName && <span className="auto">{p.personName}</span>}
-            </div>
-          );
-        }
+      {/* FTR.NAB.MEM-0003 R5: a saved proposal is a commitment of the note below, with its person — it is not
+          repeated here as «сохранено» */}
+      {meeting.proposals.filter((p) => !p.saved).map((p) => {
         if (p.skipped || skipped.has(p.index)) {
           return (
             <div className="meeting-prop skipped" key={p.index}>
