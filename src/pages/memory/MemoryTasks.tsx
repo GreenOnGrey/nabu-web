@@ -18,6 +18,11 @@ const DAYS = [1, 2, 3, 4, 5, 6, 7] as const;
 
 type Patch = { enabled?: boolean; settings?: Partial<CollectSettings & DigestSettings> };
 
+/** The sources the collection schedules: the catalog items. The API adds a recording of a meeting to the sources for
+ *  the filter of the notes only (FTR.NAB.MEM-0003 R4): a meeting is uploaded and recognised, not collected, so a switch
+ *  for it here would change nothing. */
+const collectableSources = (state: CommState) => state.sources.filter((s) => s.source !== "meeting");
+
 /** The Memory tasks tab (R13, R14, R24, design §3.1): three prepared tasks as
  * cards with a switch and settings, and deleting everything collected. */
 export function MemoryTasksTab({ state }: { state: CommState }) {
@@ -46,7 +51,7 @@ export function MemoryTasksTab({ state }: { state: CommState }) {
   const by = (k: MemoryTask["kind"]) => tasks.data?.items.find((x) => x.kind === k);
   const collect = by("collect"), day = by("digest_day"), week = by("digest_week");
   const set = (kind: MemoryTask["kind"]) => (body: Patch) => patch.mutate({ kind, body });
-  const connected = state.sources.filter((s) => s.connected);
+  const connected = collectableSources(state).filter((s) => s.connected);
 
   return (
     <>
@@ -169,7 +174,7 @@ function CollectSettingsForm({ state, value, disabled, error, onChange }: {
     <>
       <div className="kvrow top"><span className="muted">{t("comm.tasks.sources")}</span>
         <span className="stack">
-          {state.sources.map((s) => (
+          {collectableSources(state).map((s) => (
             // a source chosen and then disconnected can still be switched off, or the collection never goes on
             <Switch key={s.itemId + s.source} on={has(s.itemId, s.source)} disabled={disabled || (!s.connected && !has(s.itemId, s.source))}
               label={<>{sourceTitle(t, s)}{!s.connected && <span className="small muted"> · {t("comm.tasks.notConnected")}</span>}</>}
@@ -361,7 +366,7 @@ function Wizard({ state, task, onClose, onDone }: { state: CommState; task: Memo
   const toast = useToast();
   const [step, setStep] = useState(state.consentAt ? 1 : 0);
   const [agreed, setAgreed] = useState(Boolean(state.consentAt));
-  const connected = state.sources.filter((s) => s.connected);
+  const connected = collectableSources(state).filter((s) => s.connected);
   const [settings, setSettings] = useState<CollectSettings>({
     ...task.settings,
     sources: task.settings.sources.length > 0 ? task.settings.sources : connected.map((s) => ({ itemId: s.itemId, source: s.source })),
@@ -429,12 +434,12 @@ function CollectSettingsFormSources({ state, value, onChange }: { state: CommSta
   return (
     <div className="kvrow top"><span className="muted">{t("comm.tasks.sources")}</span>
       <span className="stack">
-        {state.sources.map((s) => (
+        {collectableSources(state).map((s) => (
           <Switch key={s.itemId + s.source} on={has(s.itemId, s.source)} disabled={!s.connected && !has(s.itemId, s.source)}
             label={<>{sourceTitle(t, s)}{!s.connected && <span className="small muted"> · {t("comm.tasks.notConnected")}</span>}</>}
             onChange={(on) => onChange({ sources: on ? [...value.sources, { itemId: s.itemId, source: s.source }] : value.sources.filter((x) => !(x.itemId === s.itemId && x.source === s.source)) })} />
         ))}
-        {state.sources.length === 0 && <span className="small muted">{t("comm.tasks.collect.noSource")}</span>}
+        {collectableSources(state).length === 0 && <span className="small muted">{t("comm.tasks.collect.noSource")}</span>}
       </span></div>
   );
 }

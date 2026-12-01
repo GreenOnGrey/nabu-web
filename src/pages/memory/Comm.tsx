@@ -688,23 +688,22 @@ function MeetingProposals({ meeting, onSeek }: { meeting: Meeting; onSeek: (seco
               <input className="inp grow" value={d.text} maxLength={500} aria-label={t("comm.meetings.proposal.text")}
                 onChange={(e) => update(p.index, { text: e.target.value })} />
             </div>
-            <div className="prop-seg">
+            {/* FTR.NAB.MEM-0003 R5: who owes, which person and by when — one line, as the card of a proposal */}
+            <div className="meeting-prop-row">
               <div className="mini-seg"><button className={d.owe === "mine" ? "on" : ""} aria-pressed={d.owe === "mine"} onClick={() => update(p.index, { owe: "mine" })}>{t("comm.meetings.proposal.mine")}</button>
                 <button className={d.owe === "person" ? "on" : ""} aria-pressed={d.owe === "person"} onClick={() => update(p.index, { owe: "person" })}>{t("comm.meetings.proposal.person")}</button></div>
-            </div>
-            {d.owe === "person" && (
-              <div className="meeting-prop-row">
-                <PersonField value={d.personName} onPick={(personId, personName) => update(p.index, { personId, personName })} />
-                {(d.personId || d.personName) && (
-                  <span className="chip">{d.personName || t("comm.person")}
-                    <button type="button" className="tg-x" aria-label={t("common.remove")}
-                      onClick={() => update(p.index, { personId: "", personName: "" })}><Icon name="x" size={11} /></button>
-                  </span>
-                )}
-              </div>
-            )}
-            <div className="meeting-prop-row">
-              <label className="small muted">{t("comm.cm.due")}
+              {d.owe === "person" && (
+                <>
+                  <PersonField value={d.personName} onPick={(personId, personName) => update(p.index, { personId, personName })} />
+                  {(d.personId || d.personName) && (
+                    <span className="chip">{d.personName || t("comm.person")}
+                      <button type="button" className="tg-x" aria-label={t("common.remove")}
+                        onClick={() => update(p.index, { personId: "", personName: "" })}><Icon name="x" size={11} /></button>
+                    </span>
+                  )}
+                </>
+              )}
+              <label className="small muted prop-due">{t("comm.cm.due")}
                 <input type="date" className="inp due-inp" value={d.due} onChange={(e) => update(p.index, { due: e.target.value })} />
               </label>
               {p.at != null && (
