@@ -115,6 +115,15 @@ export const SCREENS: Screen[] = [
     if (await note.locator(".meeting-prop.saved").count()) throw new Error("a saved proposal is repeated");
     if (await note.getByText("Предложенные договорённости").count()) throw new Error("the proposals are still shown");
   } },
+  // FTR.NAB.CMN-0003 design §3.4: the edit of a note adds a topic and a person who was at the meeting
+  { name: "memory-comm-note-edit", path: "/memory?tab=comm", comm: true, act: async (page) => {
+    await page.getByRole("button", { name: /Согласование релиза 2.3/ }).click();
+    await page.getByRole("button", { name: "Изменить" }).click();
+    const person = page.getByRole("combobox", { name: "Добавить человека" });
+    await person.click();
+    await page.keyboard.type("Анна", { delay: 20 });
+    await page.locator("[role=option]").first().waitFor();
+  } },
   // FTR.NAB.MEM-0003 R1, design §3.1: the form rejects a file that is not audio before the upload
   { name: "memory-comm-upload", path: "/memory?tab=comm", comm: true, act: async (page) => {
     await page.getByRole("button", { name: "Загрузить встречу" }).click();

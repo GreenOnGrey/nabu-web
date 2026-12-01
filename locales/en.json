@@ -1536,6 +1536,8 @@
       "tags": "People and topics",
       "removeTag": "Remove the tag",
       "addTopic": "Add a topic",
+      "addPerson": "Add a person",
+      "addPersonByEmail": "Add {email}",
       "messages": "{count, plural, one {# message} other {# messages}}",
       "editHint": "After your edit the collector no longer rewrites the text: news are added below as a separate block.",
       "appended": "Added by the collection",

@@ -1536,6 +1536,8 @@
       "tags": "Personas y temas",
       "removeTag": "Quitar la etiqueta",
       "addTopic": "Añadir un tema",
+      "addPerson": "Añadir una persona",
+      "addPersonByEmail": "Añadir {email}",
       "messages": "{count, plural, one {# mensaje} other {# mensajes}}",
       "editHint": "Tras su edición el recopilador ya no reescribe el texto: lo nuevo se añade abajo como bloque aparte.",
       "appended": "Añadido en la recopilación",

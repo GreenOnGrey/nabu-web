@@ -1536,6 +1536,8 @@
       "tags": "Personen und Themen",
       "removeTag": "Tag entfernen",
       "addTopic": "Thema hinzufügen",
+      "addPerson": "Person hinzufügen",
+      "addPersonByEmail": "{email} hinzufügen",
       "messages": "{count, plural, one {# Nachricht} other {# Nachrichten}}",
       "editHint": "Nach Ihrer Änderung überschreibt der Sammler den Text nicht mehr: Neues wird unten als eigener Block ergänzt.",
       "appended": "Bei der Erfassung ergänzt",

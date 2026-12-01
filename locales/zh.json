@@ -1536,6 +1536,8 @@
       "tags": "人员和主题",
       "removeTag": "移除标签",
       "addTopic": "添加主题",
+      "addPerson": "添加人员",
+      "addPersonByEmail": "添加 {email}",
       "messages": "{count, plural, other {# 条消息}}",
       "editHint": "您编辑后，收集器不再改写文本：新内容会作为单独区块追加在下方。",
       "appended": "收集时追加",

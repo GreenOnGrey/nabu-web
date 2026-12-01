@@ -569,10 +569,15 @@ function NotePanel({ id, audioAt, onClose, onTag, nav }: {
             ))}
           </div>
           {edit && (
-            <form className="row" style={{ marginTop: 8, gap: 6 }} onSubmit={(e) => { e.preventDefault(); if (topic.trim()) patch.mutate({ addTags: [{ kind: "topic", name: topic.trim() }] }); }}>
-              <input className="inp" style={{ flex: 1 }} value={topic} maxLength={80} onChange={(e) => setTopic(e.target.value)} placeholder={t("comm.note.addTopic")} aria-label={t("comm.note.addTopic")} />
-              <button className="btn sm" disabled={!topic.trim() || patch.isPending}><Icon name="plus" size={14} /></button>
-            </form>
+            <div className="stack" style={{ marginTop: 8, gap: 6 }}>
+              <form className="row" style={{ gap: 6 }} onSubmit={(e) => { e.preventDefault(); if (topic.trim()) patch.mutate({ addTags: [{ kind: "topic", name: topic.trim() }] }); }}>
+                <input className="inp" style={{ flex: 1 }} value={topic} maxLength={80} onChange={(e) => setTopic(e.target.value)} placeholder={t("comm.note.addTopic")} aria-label={t("comm.note.addTopic")} />
+                <button className="btn sm" disabled={!topic.trim() || patch.isPending}><Icon name="plus" size={14} /></button>
+              </form>
+              {/* FTR.NAB.CMN-0003 design §3.4: a person the collector missed — a participant of the meeting, an author of
+                  the thread — is added by hand; a person the memory does not know yet is created from an email */}
+              <NotePersonPicker onPick={(ref) => patch.mutate({ addTags: [{ kind: "person", ...ref }] })} />
+            </div>
           )}
 
           <div className="lab">{t("comm.cols.summary")}</div>
@@ -731,6 +736,24 @@ function MeetingProposals({ meeting, onSeek }: { meeting: Meeting; onSeek: (seco
         </div>
       )}
     </div>
+  );
+}
+
+/** A person of a note, added by hand (FTR.NAB.CMN-0003 design §3.4): the people of the memory with their emails; a
+ * person the memory does not know yet is created from an email, which the API requires for a tag. */
+function NotePersonPicker({ onPick }: { onPick: (ref: { id: string } | { name: string }) => void }) {
+  const { t } = useTranslation();
+  const load = async (q: string, signal: AbortSignal): Promise<ComboItem[]> => {
+    const r = await request<List<CommTag>>("GET", `/api/v1/comm/people${qs({ q, limit: 8 })}`, undefined, { signal });
+    const items: ComboItem[] = r.items.map((p) => ({ id: p.id, label: p.label, hint: p.email, group: "person", icon: "user" as const }));
+    const email = q.trim().toLowerCase();
+    if (email.includes("@")) items.push({ id: `new:${email}`, label: t("comm.note.addPersonByEmail", { email }), group: "new", icon: "plus" as const });
+    return items;
+  };
+  return (
+    <Combobox ariaLabel={t("comm.note.addPerson")} placeholder={t("comm.note.addPerson")}
+      groups={[{ id: "person", label: t("comm.people") }, { id: "new", label: t("comm.meetings.proposal.newPerson") }]}
+      load={load} onSelect={(item) => (item.id.startsWith("new:") ? onPick({ name: item.id.slice(4) }) : onPick({ id: item.id }))} />
   );
 }
 
