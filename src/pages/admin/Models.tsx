@@ -28,7 +28,11 @@ export function ModelsAdmin() {
   const [modelsFor, setModelsFor] = useState<ModelConnection | null>(null);
   const [checks, setChecks] = useState<Record<string, CheckResult>>({});
   const conns = useModelConnections();
-  const inv = () => qc.invalidateQueries({ queryKey: adminKeys.connections });
+  // a removed model leaves the grants of the groups and moves their default
+  const inv = () => {
+    qc.invalidateQueries({ queryKey: adminKeys.connections });
+    qc.invalidateQueries({ queryKey: adminKeys.groups });
+  };
   const fail = (e: unknown) => toast({ kind: "error", title: errorText(t, e) });
   const check = useMutation({
     mutationFn: (id: string) => api.post<CheckResult>(`/admin/api/v1/model-connections/${id}/check`),

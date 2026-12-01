@@ -404,7 +404,7 @@
       "modelsHint": "模型 ID，用逗号分隔。",
       "embeddingsModel": "嵌入模型",
       "editModels": "编辑模型",
-      "editModelsHint": "被移除的模型将不再提供给用户;使用它的智能体和设置需要重新配置。",
+      "editModelsHint": "被移除的模型将不再提供给用户:它会从所有组中移除;如果它曾是默认模型,该组将改用另一个可用模型作为默认。",
       "enabled": "已启用",
       "check": "检查",
       "replaceKey": "更换密钥",

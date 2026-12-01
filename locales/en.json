@@ -404,7 +404,7 @@
       "modelsHint": "Model ids separated by commas.",
       "embeddingsModel": "embeddings model",
       "editModels": "Edit models",
-      "editModelsHint": "A removed model is no longer offered to users; agents and settings that use it must be reconfigured.",
+      "editModelsHint": "A removed model is no longer offered to users: it leaves every group, and a group that had it as the default gets another available model as its default.",
       "enabled": "Enabled",
       "check": "Check",
       "replaceKey": "Replace key",

@@ -404,7 +404,7 @@
       "modelsHint": "Modell-IDs durch Kommas getrennt.",
       "embeddingsModel": "Embedding-Modell",
       "editModels": "Modelle bearbeiten",
-      "editModelsHint": "Ein entferntes Modell wird Benutzern nicht mehr angeboten; Agenten und Einstellungen, die es verwenden, müssen neu konfiguriert werden.",
+      "editModelsHint": "Ein entferntes Modell wird Benutzern nicht mehr angeboten: es verlässt alle Gruppen, und eine Gruppe, in der es Standard war, erhält ein anderes verfügbares Modell als Standard.",
       "enabled": "Aktiviert",
       "check": "Prüfen",
       "replaceKey": "Schlüssel ersetzen",
