@@ -153,6 +153,8 @@ export const SCREENS: Screen[] = [
     if (chips !== 1) throw new Error(`the field keeps ${chips} filters beside the person`);
   } },
   { name: "tasks", path: "/tasks" },
+  // FTR.NAB.TSK-0001 R1, R3: the task in the panel at the right, with its model and the runs
+  { name: "tasks-panel", path: "/tasks?task=k3" },
   { name: "space", path: "/space" },
   // FTR.NAB.CHAT-0001 R34: a file of the space opens in the preview
   { name: "space-preview", path: "/space", act: async (page) => {

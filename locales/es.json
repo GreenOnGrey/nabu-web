@@ -153,6 +153,63 @@
   },
   "tasks": {
     "title": "Tareas",
+    "status": {
+      "active": "Activa",
+      "paused": "En pausa",
+      "done": "Terminada",
+      "cancelled": "Cancelada"
+    },
+    "fields": {
+      "title": "Título",
+      "instruction": "Instrucción",
+      "schedule": "Horario",
+      "next": "Próxima ejecución",
+      "channel": "Canal de entrega",
+      "model": "Modelo"
+    },
+    "schedule": {
+      "once": "Una vez",
+      "regular": "Recurrente",
+      "daily": "Cada día",
+      "weekdays": "De lunes a viernes",
+      "day": "Un día concreto",
+      "minutes": "Cada N minutos",
+      "cron": "Expresión propia",
+      "preset": "Repetición",
+      "time": "Hora",
+      "weekday": "Día de la semana",
+      "step": "Minutos",
+      "expression": "Expresión cron",
+      "errTime": "Indique una hora.",
+      "errPast": "La hora ya pasó.",
+      "errCron": "Una expresión cron tiene 5 campos.",
+      "errStep": "El intervalo es de al menos 15 minutos."
+    },
+    "model": {
+      "default": "Predeterminado ({model})",
+      "unavailable": "no disponible",
+      "unavailableHint": "El modelo elegido no está disponible: las ejecuciones usan el modelo del agente. Elija otro modelo o Predeterminado.",
+      "price": "entrada ${input} · salida ${output} por 1 M de tokens"
+    },
+    "panel": {
+      "title": "Tarea",
+      "changed": "La tarea cambió",
+      "changedText": "La cambiaron en la conversación mientras la editaba.",
+      "keepMine": "Mantener mis cambios",
+      "reload": "Recargar",
+      "runs": "Ejecuciones",
+      "pause": "Pausar",
+      "saving": "Guardando…",
+      "discardTitle": "¿Cerrar sin guardar?",
+      "discardText": "La tarea tiene cambios sin guardar.",
+      "keepEditing": "Seguir editando",
+      "discard": "Cerrar sin guardar",
+      "notFound": "No se encontró la tarea",
+      "memoryHint": "Una tarea de memoria preparada: se configura en Memoria → Tareas de memoria.",
+      "finishedHint": "La tarea está terminada y no cambia.",
+      "channelUnavailable": "No disponibles: {channels}.",
+      "more": "Mostrar más"
+    },
     "hint": "Las tareas se crean en la conversación con el agente: pídale que le recuerde algo una vez o que haga algo con regularidad.",
     "example": "«Cada lunes a las 10:00 envíame por Telegram un resumen de métricas»",
     "filters": {
@@ -173,7 +230,8 @@
     "run": {
       "running": "En curso",
       "succeeded": "Hecho",
-      "failed": "Error"
+      "failed": "Error",
+      "modelUnavailable": "el modelo elegido no estaba disponible: la ejecución usó el predeterminado"
     },
     "cancel": "Cancelar",
     "resume": "Reanudar",
@@ -1279,6 +1337,11 @@
     "cannot_demote_self": "No puede cambiar su propio rol ni bloquearse.",
     "task_not_active": "La tarea no está activa.",
     "task_not_paused": "Solo se puede reanudar una tarea en pausa.",
+    "invalid_title": "Título no válido.",
+    "invalid_instruction": "Falta la instrucción.",
+    "invalid_schedule": "El horario no es válido: {reason}",
+    "invalid_channel": "El canal no es válido.",
+    "memory_task_locked": "Es una tarea de memoria: se configura en Memoria → Tareas de memoria.",
     "confirmation_required": "Se requiere confirmación.",
     "transcription_unavailable": "La entrada de voz no está configurada.",
     "transcription_failed": "No se reconoció el mensaje de voz.",
@@ -1290,7 +1353,6 @@
     "invalid_url": "URL no válida.",
     "invalid_type": "Tipo no válido.",
     "invalid_name": "Nombre no válido.",
-    "invalid_title": "Título no válido.",
     "invalid_text": "Texto no válido.",
     "invalid_mode": "Modo de acceso no válido.",
     "invalid_auth": "Ajustes de acceso no válidos.",
@@ -1349,7 +1411,6 @@
     "invalid_note": "El título y el resumen son obligatorios; el resumen admite hasta 4000 caracteres.",
     "invalid_topics": "Una nota tiene de uno a cinco temas.",
     "invalid_tag": "La etiqueta no es válida.",
-    "invalid_channel": "El canal no es válido.",
     "invalid_exclusion": "Una exclusión es una dirección o un identificador sin espacios, comillas ni paréntesis.",
     "catalog_tool_unknown": "La herramienta no está en la última comprobación del elemento. Compruébelo de nuevo.",
     "catalog_file_arg_invalid": "Solo un argumento de texto de una herramienta permitida puede ser un archivo del espacio.",

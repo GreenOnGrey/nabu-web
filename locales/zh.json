@@ -153,6 +153,63 @@
   },
   "tasks": {
     "title": "任务",
+    "status": {
+      "active": "进行中",
+      "paused": "已暂停",
+      "done": "已完成",
+      "cancelled": "已取消"
+    },
+    "fields": {
+      "title": "标题",
+      "instruction": "指令",
+      "schedule": "计划",
+      "next": "下次运行",
+      "channel": "送达渠道",
+      "model": "模型"
+    },
+    "schedule": {
+      "once": "一次",
+      "regular": "定期",
+      "daily": "每天",
+      "weekdays": "工作日",
+      "day": "指定星期",
+      "minutes": "每 N 分钟",
+      "cron": "自定义表达式",
+      "preset": "重复",
+      "time": "时间",
+      "weekday": "星期",
+      "step": "分钟",
+      "expression": "Cron 表达式",
+      "errTime": "请选择时间。",
+      "errPast": "时间已过。",
+      "errCron": "Cron 表达式有 5 个字段。",
+      "errStep": "间隔至少 15 分钟。"
+    },
+    "model": {
+      "default": "默认（{model}）",
+      "unavailable": "不可用",
+      "unavailableHint": "所选模型不可用：运行将使用智能体的模型。请选择其他模型或“默认”。",
+      "price": "输入 ${input} · 输出 ${output} / 百万 token"
+    },
+    "panel": {
+      "title": "任务",
+      "changed": "任务已更改",
+      "changedText": "在您编辑期间，对话中修改了它。",
+      "keepMine": "保留我的修改",
+      "reload": "重新读取",
+      "runs": "运行记录",
+      "pause": "暂停",
+      "saving": "保存中…",
+      "discardTitle": "不保存就关闭？",
+      "discardText": "任务有未保存的修改。",
+      "keepEditing": "继续编辑",
+      "discard": "不保存就关闭",
+      "notFound": "未找到任务",
+      "memoryHint": "预置的记忆任务：在 记忆 → 记忆任务 中设置。",
+      "finishedHint": "任务已完成，不再更改。",
+      "channelUnavailable": "不可用：{channels}。",
+      "more": "显示更多"
+    },
     "hint": "任务在与智能体的对话中创建：让它提醒你一次，或定期做某件事。",
     "example": "“每周一 10:00 在 Telegram 给我发送指标摘要”",
     "filters": {
@@ -173,7 +230,8 @@
     "run": {
       "running": "运行中",
       "succeeded": "已完成",
-      "failed": "失败"
+      "failed": "失败",
+      "modelUnavailable": "所选模型不可用，本次运行使用默认模型"
     },
     "cancel": "取消",
     "resume": "恢复",
@@ -1279,6 +1337,11 @@
     "cannot_demote_self": "不能更改自己的角色或封禁自己。",
     "task_not_active": "任务不在进行中。",
     "task_not_paused": "只有已暂停的任务可以恢复。",
+    "invalid_title": "标题无效。",
+    "invalid_instruction": "指令不能为空。",
+    "invalid_schedule": "计划无效：{reason}",
+    "invalid_channel": "渠道无效。",
+    "memory_task_locked": "这是记忆任务：在 记忆 → 记忆任务 中设置。",
     "confirmation_required": "需要确认。",
     "transcription_unavailable": "语音输入未配置。",
     "transcription_failed": "未能识别语音消息。",
@@ -1290,7 +1353,6 @@
     "invalid_url": "URL 无效。",
     "invalid_type": "类型无效。",
     "invalid_name": "名称无效。",
-    "invalid_title": "标题无效。",
     "invalid_text": "内容无效。",
     "invalid_mode": "访问方式无效。",
     "invalid_auth": "访问设置无效。",
@@ -1349,7 +1411,6 @@
     "invalid_note": "标题和摘要必填；摘要最多 4000 个字符。",
     "invalid_topics": "一条笔记有一到五个主题。",
     "invalid_tag": "标签无效。",
-    "invalid_channel": "渠道无效。",
     "invalid_exclusion": "排除项应为不含空格、引号和括号的地址或标识。",
     "catalog_tool_unknown": "此工具不在该项的最近一次检查结果中。请重新检查该项。",
     "catalog_file_arg_invalid": "只有已允许工具的字符串参数才能设为空间文件。",

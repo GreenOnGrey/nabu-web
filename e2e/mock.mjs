@@ -144,12 +144,19 @@ const messages = {
   a1: [msg("o1", "user", "Когда переезд?", { conversationId: "a1", createdAt: T("11:00", "03") }), msg("o2", "assistant", "Переезд завершён 3 октября.", { conversationId: "a1", createdAt: T("11:01", "03") })],
 };
 const confirmations = [{ id: "c1", conversationId: "t2", server: "mail", tool: "send", summary: "отправить письмо поставщику", argsPreview: '{ "to": "sales@example.com", "subject": "Re: Счёт №42" }', status: "pending", createdAt: T("08:33"), expiresAt: T("09:33") }];
-const tasks = [{ id: "k1", title: "Утренняя сводка", instruction: "Собери почту и календарь", schedule: { kind: "daily", time: "09:00" }, channel: "telegram", status: "active", nextRunAt: T("06:00", "12"), failures: 0, pauseReason: null,
-  lastRun: { at: T("06:00"), status: "ok", summary: "Сводка отправлена" }, createdAt: T("09:00", "01"), kind: "agent", pauseKind: null },
+const taskModel = { connectionId: "giga", model: "GigaChat 2 Max", name: "GigaChat 2 Max", connection: "GigaChat", available: true };
+const tasks = [
+  // FTR.NAB.TSK-0001 R1, R3: a task with a model of its own, opened in the panel
+  { id: "k3", title: "Сводка метрик", instruction: "Собери метрики за неделю, сравни с прошлой неделей, выдели три главных изменения и пришли графики и вывод. Если данных за какой-то день нет — скажи об этом, а не пропускай.",
+    schedule: { kind: "cron", cron: "0 10 * * 1", timezone: "Europe/Moscow", human: "Каждый понедельник в 10:00" }, channel: "telegram", status: "active", nextRunAt: T("06:00", "12"), failures: 0, pauseReason: null,
+    lastRun: { at: T("06:00", "12"), status: "ok", summary: "Сводка за 24.11–30.11 отправлена" }, createdAt: T("09:00", "01"), kind: "agent", pauseKind: null, model: taskModel },
+  { id: "k1", title: "Утренняя сводка", instruction: "Собери почту и календарь", schedule: { kind: "cron", cron: "0 9 * * *", timezone: "Europe/Moscow", human: "Каждый день в 09:00" }, channel: "telegram", status: "active", nextRunAt: T("06:00", "12"), failures: 0, pauseReason: null,
+  lastRun: { at: T("06:00"), status: "ok", summary: "Сводка отправлена" }, createdAt: T("09:00", "01"), kind: "agent", pauseKind: null, model: null },
   // FTR.NAB.ADM-0001 R10: a run of the collection that stopped at the limit of a chat
-  { id: "k2", title: "", instruction: "", schedule: { kind: "cron", cron: "17 8-19 * * *" }, channel: "web", status: "active", nextRunAt: T("14:17"), failures: 0, pauseReason: null,
+  { id: "k2", title: "", instruction: "", schedule: { kind: "cron", cron: "17 8-19 * * *", timezone: "Europe/Moscow", human: "Каждый час" }, channel: "web", status: "active", nextRunAt: T("14:17"), failures: 0, pauseReason: null,
     lastRun: { at: T("13:17"), status: "ok", summary: "messages:42 notes:7\ntruncated:{\"tech-devs\":1000}" }, createdAt: T("09:00", "01"), kind: "memory_collect", pauseKind: null,
-    settings: { interval: "1h", roundTheClock: false } }];
+    settings: { interval: "1h", roundTheClock: false }, model: null },
+];
 const memories = [{ id: "y1", text: "Предпочитает краткие ответы.", source: "agent", pinned: true, createdAt: T("09:00", "02"), updatedAt: T("09:00", "02") },
   { id: "y2", text: "Работает в часовом поясе Москвы.", source: "user", pinned: false, createdAt: T("09:00", "03"), updatedAt: T("09:00", "03") }];
 const space = { state: "running", usedBytes: 1200000, quotaBytes: 100000000, files: 2, lastActivityAt: T("13:00"), enabled: true };
@@ -374,7 +381,13 @@ function api(url, theme, comm, collectModel, mutedGroups) {
   if (m) return { items: messages[m[1]] ?? [], nextCursor: m[1] === "main" ? "older" : null };
   if (p === "/api/v1/confirmations") return { items: confirmations.filter((c) => c.conversationId === url.searchParams.get("conversationId")) };
   if (p === "/api/v1/tasks") return { items: tasks, nextCursor: null };
-  if (/^\/api\/v1\/tasks\/[^/]+\/runs$/.test(p)) return { items: [], nextCursor: null };
+  let tr = /^\/api\/v1\/tasks\/([^/]+)\/runs$/.exec(p);
+  if (tr) return { items: tr[1] === "k3" ? [
+    { id: "r1", startedAt: T("06:00", "12"), finishedAt: T("06:04", "12"), status: "succeeded", summary: "Сводка за 24.11–30.11 отправлена", messageId: "m2", errorClass: null, errorText: null, deliveryNote: null, model: "GigaChat 2 Max", modelNote: null },
+    { id: "r2", startedAt: T("06:00", "05"), finishedAt: T("06:03", "05"), status: "succeeded", summary: "Сводка за 17–23.11 отправлена", messageId: "m2", errorClass: null, errorText: null, deliveryNote: null, model: "DeepSeek V4.1 Flash", modelNote: "model_unavailable" },
+  ] : [], nextCursor: null };
+  tr = /^\/api\/v1\/tasks\/([^/]+)$/.exec(p);
+  if (tr) return tasks.find((x) => x.id === tr[1]) ?? null;
   if (p === "/api/v1/memories") return { items: memories, nextCursor: null };
   if (p === "/api/v1/space") return space;
   if (p === "/api/v1/space/files") return { items: files, nextCursor: null };
