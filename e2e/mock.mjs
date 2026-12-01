@@ -144,12 +144,17 @@ const messages = {
   a1: [msg("o1", "user", "Когда переезд?", { conversationId: "a1", createdAt: T("11:00", "03") }), msg("o2", "assistant", "Переезд завершён 3 октября.", { conversationId: "a1", createdAt: T("11:01", "03") })],
 };
 const confirmations = [{ id: "c1", conversationId: "t2", server: "mail", tool: "send", summary: "отправить письмо поставщику", argsPreview: '{ "to": "sales@example.com", "subject": "Re: Счёт №42" }', status: "pending", createdAt: T("08:33"), expiresAt: T("09:33") }];
+let k4Reads = 0;
 const taskModel = { connectionId: "giga", model: "GigaChat 2 Max", name: "GigaChat 2 Max", connection: "GigaChat", available: true };
 const tasks = [
   // FTR.NAB.TSK-0001 R1, R3: a task with a model of its own, opened in the panel
   { id: "k3", title: "Сводка метрик", instruction: "Собери метрики за неделю, сравни с прошлой неделей, выдели три главных изменения и пришли графики и вывод. Если данных за какой-то день нет — скажи об этом, а не пропускай.",
     schedule: { kind: "cron", cron: "0 10 * * 1", timezone: "Europe/Moscow", human: "Каждый понедельник в 10:00" }, channel: "telegram", status: "active", nextRunAt: T("06:00", "12"), failures: 0, pauseReason: null,
     lastRun: { at: T("06:00", "12"), status: "ok", summary: "Сводка за 24.11–30.11 отправлена" }, createdAt: T("09:00", "01"), kind: "agent", pauseKind: null, model: taskModel },
+  // FTR.NAB.TSK-0001 R3: the same task, changed in the conversation while the panel is open (e2e/tasks-panel-changed)
+  { id: "k4", title: "Сводка метрик", instruction: "Собери метрики за неделю, сравни с прошлой неделей, выдели три главных изменения и пришли графики и вывод.",
+    schedule: { kind: "cron", cron: "0 10 * * 1", timezone: "Europe/Moscow", human: "Каждый понедельник в 10:00" }, channel: "telegram", status: "active", nextRunAt: T("06:00", "12"), failures: 0, pauseReason: null,
+    lastRun: null, createdAt: T("09:00", "01"), kind: "agent", pauseKind: null, model: taskModel },
   { id: "k1", title: "Утренняя сводка", instruction: "Собери почту и календарь", schedule: { kind: "cron", cron: "0 9 * * *", timezone: "Europe/Moscow", human: "Каждый день в 09:00" }, channel: "telegram", status: "active", nextRunAt: T("06:00", "12"), failures: 0, pauseReason: null,
   lastRun: { at: T("06:00"), status: "ok", summary: "Сводка отправлена" }, createdAt: T("09:00", "01"), kind: "agent", pauseKind: null, model: null },
   // FTR.NAB.ADM-0001 R10: a run of the collection that stopped at the limit of a chat
@@ -387,7 +392,14 @@ function api(url, theme, comm, collectModel, mutedGroups) {
     { id: "r2", startedAt: T("06:00", "05"), finishedAt: T("06:03", "05"), status: "succeeded", summary: "Сводка за 17–23.11 отправлена", messageId: "m2", errorClass: null, errorText: null, deliveryNote: null, model: "DeepSeek V4.1 Flash", modelNote: "model_unavailable" },
   ] : [], nextCursor: null };
   tr = /^\/api\/v1\/tasks\/([^/]+)$/.exec(p);
-  if (tr) return tasks.find((x) => x.id === tr[1]) ?? null;
+  if (tr) {
+    const found = tasks.find((x) => x.id === tr[1]) ?? null;
+    if (tr[1] === "k4" && found) {
+      k4Reads += 1;
+      return { ...found, instruction: `${found.instruction} · ${k4Reads}` };
+    }
+    return found;
+  }
   if (p === "/api/v1/memories") return { items: memories, nextCursor: null };
   if (p === "/api/v1/space") return space;
   if (p === "/api/v1/space/files") return { items: files, nextCursor: null };
@@ -481,6 +493,18 @@ http.createServer((req, res) => {
   if (url.pathname === "/config.json") { res.writeHead(404); return res.end(); }
   if (url.pathname === "/api/v1/events") {
     res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-cache" });
+    // FTR.NAB.TSK-0001 R3: the panel of k4 gets one task.updated while the user edits
+    // it; other screens close the stream at once, so it does not hold the virtual time
+    // FTR.NAB.TSK-0001 R3: every stream of the panel of k4 carries one task.updated;
+    // the task itself changes on every read, so a refetch after the event differs
+    if (/task=k4/.test(req.headers.referer ?? "")) {
+      res.write("retry: 600000\n\n");
+      setTimeout(() => {
+        res.write(`event: task.updated\ndata: ${JSON.stringify({ id: "k4" })}\n\n`);
+        res.end();
+      }, 1000);
+      return;
+    }
     // closed at once and not to be retried soon: an open stream would hold the virtual time of a headless screenshot
     return res.end("retry: 600000\n\n");
   }
