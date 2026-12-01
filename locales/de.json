@@ -153,6 +153,63 @@
   },
   "tasks": {
     "title": "Aufgaben",
+    "status": {
+      "active": "Aktiv",
+      "paused": "Pausiert",
+      "done": "Abgeschlossen",
+      "cancelled": "Abgebrochen"
+    },
+    "fields": {
+      "title": "Titel",
+      "instruction": "Anweisung",
+      "schedule": "Zeitplan",
+      "next": "Nächster Lauf",
+      "channel": "Zustellkanal",
+      "model": "Modell"
+    },
+    "schedule": {
+      "once": "Einmal",
+      "regular": "Regelmäßig",
+      "daily": "Jeden Tag",
+      "weekdays": "An Werktagen",
+      "day": "An einem Tag",
+      "minutes": "Alle N Minuten",
+      "cron": "Eigener Ausdruck",
+      "preset": "Wiederholung",
+      "time": "Uhrzeit",
+      "weekday": "Wochentag",
+      "step": "Minuten",
+      "expression": "Cron-Ausdruck",
+      "errTime": "Geben Sie eine Uhrzeit an.",
+      "errPast": "Die Zeit liegt in der Vergangenheit.",
+      "errCron": "Ein Cron-Ausdruck hat 5 Felder.",
+      "errStep": "Der Abstand ist mindestens 15 Minuten."
+    },
+    "model": {
+      "default": "Standard ({model})",
+      "unavailable": "nicht verfügbar",
+      "unavailableHint": "Das gewählte Modell ist nicht verfügbar: Läufe nutzen das Modell des Agenten. Wählen Sie ein anderes Modell oder Standard.",
+      "price": "Eingabe ${input} · Ausgabe ${output} je 1 Mio. Token"
+    },
+    "panel": {
+      "title": "Aufgabe",
+      "changed": "Die Aufgabe wurde geändert",
+      "changedText": "Sie wurde im Gespräch geändert, während Sie sie bearbeitet haben.",
+      "keepMine": "Meine Änderungen behalten",
+      "reload": "Neu laden",
+      "runs": "Läufe",
+      "pause": "Pausieren",
+      "saving": "Speichern…",
+      "discardTitle": "Ohne Speichern schließen?",
+      "discardText": "Die Aufgabe hat ungespeicherte Änderungen.",
+      "keepEditing": "Weiter bearbeiten",
+      "discard": "Ohne Speichern schließen",
+      "notFound": "Die Aufgabe wurde nicht gefunden",
+      "memoryHint": "Eine vorbereitete Speicheraufgabe: sie wird in Speicher → Speicheraufgaben eingestellt.",
+      "finishedHint": "Die Aufgabe ist abgeschlossen und ändert sich nicht.",
+      "channelUnavailable": "Nicht verfügbar: {channels}.",
+      "more": "Mehr anzeigen"
+    },
     "hint": "Aufgaben entstehen im Gespräch mit dem Agenten: Bitten Sie ihn, Sie einmal zu erinnern oder etwas regelmäßig zu tun.",
     "example": "„Schick mir jeden Montag um 10:00 eine Kennzahlenübersicht in Telegram“",
     "filters": {
@@ -173,7 +230,8 @@
     "run": {
       "running": "Läuft",
       "succeeded": "Erledigt",
-      "failed": "Fehler"
+      "failed": "Fehler",
+      "modelUnavailable": "das gewählte Modell war nicht verfügbar — der Lauf nutzte das Standardmodell"
     },
     "cancel": "Abbrechen",
     "resume": "Fortsetzen",
@@ -1279,6 +1337,11 @@
     "cannot_demote_self": "Sie können Ihre eigene Rolle nicht ändern oder sich selbst sperren.",
     "task_not_active": "Die Aufgabe ist nicht aktiv.",
     "task_not_paused": "Nur eine pausierte Aufgabe kann fortgesetzt werden.",
+    "invalid_title": "Ungültiger Titel.",
+    "invalid_instruction": "Die Anweisung fehlt.",
+    "invalid_schedule": "Der Zeitplan ist ungültig: {reason}",
+    "invalid_channel": "Der Kanal ist ungültig.",
+    "memory_task_locked": "Das ist eine Speicheraufgabe: sie wird in Speicher → Speicheraufgaben eingestellt.",
     "confirmation_required": "Eine Bestätigung ist erforderlich.",
     "transcription_unavailable": "Die Spracheingabe ist nicht eingerichtet.",
     "transcription_failed": "Die Sprachnachricht wurde nicht erkannt.",
@@ -1290,7 +1353,6 @@
     "invalid_url": "Ungültige URL.",
     "invalid_type": "Ungültiger Typ.",
     "invalid_name": "Ungültiger Name.",
-    "invalid_title": "Ungültiger Titel.",
     "invalid_text": "Ungültiger Text.",
     "invalid_mode": "Ungültiger Zugriffsmodus.",
     "invalid_auth": "Ungültige Zugriffseinstellungen.",
@@ -1349,7 +1411,6 @@
     "invalid_note": "Titel und Zusammenfassung sind erforderlich; die Zusammenfassung hat bis zu 4000 Zeichen.",
     "invalid_topics": "Eine Notiz hat ein bis fünf Themen.",
     "invalid_tag": "Das Tag ist ungültig.",
-    "invalid_channel": "Der Kanal ist ungültig.",
     "invalid_exclusion": "Ein Ausschluss ist eine Adresse oder Kennung ohne Leerzeichen, Anführungszeichen und Klammern.",
     "catalog_tool_unknown": "Das Werkzeug fehlt in der letzten Prüfung des Eintrags. Prüfen Sie den Eintrag erneut.",
     "catalog_file_arg_invalid": "Nur ein Text-Argument eines erlaubten Werkzeugs kann eine Datei im Bereich sein.",

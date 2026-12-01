@@ -153,6 +153,16 @@ export const SCREENS: Screen[] = [
     if (chips !== 1) throw new Error(`the field keeps ${chips} filters beside the person`);
   } },
   { name: "tasks", path: "/tasks" },
+  // FTR.NAB.TSK-0001 R1, R3: the task in the panel at the right, with its model and the runs
+  { name: "tasks-panel", path: "/tasks?task=k3" },
+  // FTR.NAB.TSK-0001 R3: the task changed in the conversation while the panel had unsaved edits
+  { name: "tasks-panel-changed", path: "/tasks?task=k4", act: async (page) => {
+    // the reload opens the second event stream: the first one closes so that the shot can settle
+    await page.reload();
+    await page.locator(".taskside-instruction").waitFor();
+    await page.locator(".taskside-instruction").fill("Собери метрики и пришли коротко");
+    await page.getByText("Задание изменилось").waitFor();
+  } },
   { name: "space", path: "/space" },
   // FTR.NAB.CHAT-0001 R34: a file of the space opens in the preview
   { name: "space-preview", path: "/space", act: async (page) => {

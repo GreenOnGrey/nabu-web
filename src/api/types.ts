@@ -243,6 +243,18 @@ export interface Task {
   pauseKind: "user" | "source_access" | "budget" | "archived" | null;
   /** the settings of a memory task */
   settings?: { interval?: "15m" | "1h" | "4h" | "1d"; roundTheClock?: boolean };
+  /** FTR.NAB.TSK-0001 R1: the model of the task; null — the model of the agent at the moment of a run. */
+  model: TaskModel | null;
+}
+
+/** The model of a task (FTR.NAB.TSK-0001 R1). */
+export interface TaskModel {
+  connectionId: string;
+  model: string;
+  name: string;
+  connection: string;
+  /** the model is still granted to the user; false — runs go on the model of the agent */
+  available: boolean;
 }
 
 // ─── FTR.NAB.CMN-0003: the memory of communications (tech §3) ───────
@@ -571,6 +583,10 @@ export interface TaskRun {
   errorText: string | null;
   /** channel_unavailable: the result went to the web (R5). */
   deliveryNote: string | null;
+  /** FTR.NAB.TSK-0001 R1: the model the run was executed on. */
+  model: string | null;
+  /** model_unavailable: the task asked for a model that was gone, the run went on the default one. */
+  modelNote?: "model_unavailable" | null;
 }
 
 export interface SpaceInfo {

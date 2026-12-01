@@ -153,6 +153,63 @@
   },
   "tasks": {
     "title": "Tasks",
+    "status": {
+      "active": "Active",
+      "paused": "Paused",
+      "done": "Finished",
+      "cancelled": "Cancelled"
+    },
+    "fields": {
+      "title": "Title",
+      "instruction": "Instruction",
+      "schedule": "Schedule",
+      "next": "Next run",
+      "channel": "Delivery channel",
+      "model": "Model"
+    },
+    "schedule": {
+      "once": "Once",
+      "regular": "Regular",
+      "daily": "Every day",
+      "weekdays": "Every weekday",
+      "day": "On a day",
+      "minutes": "Every N minutes",
+      "cron": "Custom expression",
+      "preset": "Repeat",
+      "time": "Time",
+      "weekday": "Day of week",
+      "step": "Minutes",
+      "expression": "Cron expression",
+      "errTime": "Set a time.",
+      "errPast": "The time is in the past.",
+      "errCron": "A cron expression has 5 fields.",
+      "errStep": "The step is at least 15 minutes."
+    },
+    "model": {
+      "default": "Default ({model})",
+      "unavailable": "unavailable",
+      "unavailableHint": "The chosen model is unavailable: runs go on the model of the agent. Pick another model or Default.",
+      "price": "in ${input} · out ${output} per 1M tokens"
+    },
+    "panel": {
+      "title": "Task",
+      "changed": "The task changed",
+      "changedText": "It was changed in the conversation while you were editing it.",
+      "keepMine": "Keep my changes",
+      "reload": "Reload",
+      "runs": "Runs",
+      "pause": "Pause",
+      "saving": "Saving…",
+      "discardTitle": "Close without saving?",
+      "discardText": "The task has unsaved changes.",
+      "keepEditing": "Keep editing",
+      "discard": "Close without saving",
+      "notFound": "The task was not found",
+      "memoryHint": "A prepared memory task: it is configured in Memory → Memory tasks.",
+      "finishedHint": "The task is finished and does not change.",
+      "channelUnavailable": "Unavailable: {channels}.",
+      "more": "Show more"
+    },
     "hint": "Tasks are created in the conversation with the agent: ask it to remind you once or to do something regularly.",
     "example": "“Every Monday at 10:00 send me a metrics summary in Telegram”",
     "filters": {
@@ -173,7 +230,8 @@
     "run": {
       "running": "Running",
       "succeeded": "Done",
-      "failed": "Failed"
+      "failed": "Failed",
+      "modelUnavailable": "the chosen model was unavailable, the run used the default one"
     },
     "cancel": "Cancel",
     "resume": "Resume",
@@ -1279,6 +1337,11 @@
     "cannot_demote_self": "You cannot change your own role or block yourself.",
     "task_not_active": "The task is not active.",
     "task_not_paused": "Only a paused task can be resumed.",
+    "invalid_title": "Invalid title.",
+    "invalid_instruction": "The instruction is required.",
+    "invalid_schedule": "The schedule is not valid: {reason}",
+    "invalid_channel": "The channel is not valid.",
+    "memory_task_locked": "This is a prepared memory task: it is configured in Memory → Memory tasks.",
     "confirmation_required": "Confirmation is required.",
     "transcription_unavailable": "Voice input is not configured.",
     "transcription_failed": "The voice message was not recognized.",
@@ -1290,7 +1353,6 @@
     "invalid_url": "Invalid URL.",
     "invalid_type": "Invalid type.",
     "invalid_name": "Invalid name.",
-    "invalid_title": "Invalid title.",
     "invalid_text": "Invalid text.",
     "invalid_mode": "Invalid access mode.",
     "invalid_auth": "Invalid access settings.",
@@ -1349,7 +1411,6 @@
     "invalid_note": "The title and the summary are required; the summary is up to 4000 characters.",
     "invalid_topics": "A note has from one to five topics.",
     "invalid_tag": "The tag is not valid.",
-    "invalid_channel": "The channel is not valid.",
     "invalid_exclusion": "An exclusion is an address or an identifier without spaces, quotes and brackets.",
     "catalog_tool_unknown": "The tool is not in the last check of the item. Check the item again.",
     "catalog_file_arg_invalid": "Only a string argument of an allowed tool can be a space file.",
