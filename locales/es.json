@@ -462,7 +462,7 @@
       "modelsHint": "Identificadores de modelos separados por comas.",
       "embeddingsModel": "modelo de embeddings",
       "editModels": "Editar modelos",
-      "editModelsHint": "Un modelo eliminado deja de ofrecerse a los usuarios; los agentes y ajustes que lo usan deben reconfigurarse.",
+      "editModelsHint": "Un modelo eliminado deja de ofrecerse a los usuarios: sale de todos los grupos y, si era el predeterminado, el grupo pasa a tener otro modelo disponible como predeterminado.",
       "enabled": "Activada",
       "check": "Comprobar",
       "replaceKey": "Sustituir clave",
