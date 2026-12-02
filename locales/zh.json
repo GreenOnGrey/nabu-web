@@ -252,7 +252,7 @@
       "memory_collect_text": "邮件和即时通讯",
       "memory_digest_day_text": "今天的约定",
       "memory_digest_week_text": "本周的约定",
-      "configure": "在“记忆”中设置",
+      "configure": "设置",
       "pause": "暂停",
       "collected": "消息：{messages}，新笔记：{notes}",
       "items": "{count, plural, other {# 项}}",

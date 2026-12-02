@@ -252,7 +252,7 @@
       "memory_collect_text": "Почта и мессенджеры",
       "memory_digest_day_text": "Договорённости на сегодня",
       "memory_digest_week_text": "Договорённости на неделю",
-      "configure": "Настроить в Памяти",
+      "configure": "Настроить",
       "pause": "Приостановить",
       "collected": "Сообщений: {messages}, новых заметок: {notes}",
       "items": "{count, plural, one {# пункт} few {# пункта} many {# пунктов} other {# пункта}}",

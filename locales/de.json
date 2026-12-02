@@ -252,7 +252,7 @@
       "memory_collect_text": "Mail und Messenger",
       "memory_digest_day_text": "Zusagen für heute",
       "memory_digest_week_text": "Zusagen für die Woche",
-      "configure": "Im Gedächtnis einstellen",
+      "configure": "Einstellen",
       "pause": "Pausieren",
       "collected": "Nachrichten: {messages}, neue Notizen: {notes}",
       "items": "{count, plural, one {# Punkt} other {# Punkte}}",
