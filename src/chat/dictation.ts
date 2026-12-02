@@ -29,7 +29,7 @@ export function streamBase(apiBase: string, origin: string): string {
 /** The address of the stream: `base` with the ws scheme and the path of the proxy (tech §4). */
 export function dictationURL(language: string, base: string): string {
   const scheme = base.replace(/^http/, "ws").replace(/\/+$/, "");
-  return `${scheme}/api/v1/chat/voice/stream?language=${encodeURIComponent(language)}`;
+  return `${scheme}/api/v1/voice/stream?language=${encodeURIComponent(language)}`;
 }
 
 const OPEN_TIMEOUT = 5000;
