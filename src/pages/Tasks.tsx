@@ -106,24 +106,24 @@ function TaskRow({ task, lng, selected, onOpen, onCancel, onResume, onPause }: {
         {task.status === "paused" ? <span className="warn-t">{t("tasks.paused")}</span>
           : task.nextRunAt ? dateTime(task.nextRunAt, lng) : <span className="muted">—</span>}
       </td>
-      <td>
+      <td className="task-last">
         {task.lastRun ? (
           <>
             <span className={task.lastRun.status === "succeeded" ? "ok-t" : task.lastRun.status === "failed" ? "err-t" : "muted"}>
               {t(`tasks.run.${task.lastRun.status}`)}
             </span>
-            <div className="small muted" style={{ whiteSpace: "pre-line" }}>{task.lastRun.error ?? (memory ? memorySummary(t, task.lastRun.summary) : task.lastRun.summary) ?? ""}</div>
+            <div className="small muted task-run-note">{task.lastRun.error ?? (memory ? memorySummary(t, task.lastRun.summary) : task.lastRun.summary) ?? ""}</div>
           </>
         ) : <span className="muted">—</span>}
         {task.status === "paused" && memory && task.pauseKind && task.pauseKind !== "user" && <div className="small warn-t">{t(`comm.tasks.paused.${task.pauseKind}`, { defaultValue: task.pauseReason ?? "" })}</div>}
         {task.status === "paused" && task.pauseReason && !(memory && task.pauseKind) && <div className="small err-t">{task.pauseReason}</div>}
       </td>
       <td>{t(`channels.${task.channel}`, { defaultValue: task.channel })}</td>
-      <td style={{ whiteSpace: "nowrap" }}>
-        {memory && active && <Link className="btn sm" to="/memory?tab=tasks" onClick={(e) => e.stopPropagation()}><Icon name="gear" size={14} />{t("tasks.memory.configure")}</Link>}{" "}
-        {task.status === "paused" && <button className="btn sm" onClick={(e) => stop(e, onResume)}><Icon name="play" size={14} />{t("tasks.resume")}</button>}{" "}
-        {memory && task.status === "active" && <button className="btn ghost sm" onClick={(e) => stop(e, onPause)}><Icon name="pause" size={14} />{t("tasks.memory.pause")}</button>}
-        {!memory && active && <button className="btn sm danger" onClick={(e) => stop(e, onCancel)}>{t("tasks.cancel")}</button>}
+      <td className="task-actions">
+        {memory && active && <Link className="btn sm task-action" to="/memory?tab=tasks" onClick={(e) => e.stopPropagation()}><Icon name="gear" size={14} />{t("tasks.memory.configure")}</Link>}{" "}
+        {task.status === "paused" && <button className="btn sm task-action" onClick={(e) => stop(e, onResume)}><Icon name="play" size={14} />{t("tasks.resume")}</button>}{" "}
+        {memory && task.status === "active" && <button className="btn ghost sm task-action" onClick={(e) => stop(e, onPause)}><Icon name="pause" size={14} />{t("tasks.memory.pause")}</button>}
+        {!memory && active && <button className="btn sm danger task-action" onClick={(e) => stop(e, onCancel)}>{t("tasks.cancel")}</button>}
       </td>
     </tr>
   );
