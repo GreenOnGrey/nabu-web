@@ -252,7 +252,7 @@
       "memory_collect_text": "Mail and messengers",
       "memory_digest_day_text": "Commitments for today",
       "memory_digest_week_text": "Commitments for the week",
-      "configure": "Configure in Memory",
+      "configure": "Configure",
       "pause": "Pause",
       "collected": "Messages: {messages}, new notes: {notes}",
       "items": "{count, plural, one {# item} other {# items}}",

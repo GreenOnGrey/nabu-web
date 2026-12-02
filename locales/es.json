@@ -252,7 +252,7 @@
       "memory_collect_text": "Correo y mensajería",
       "memory_digest_day_text": "Compromisos de hoy",
       "memory_digest_week_text": "Compromisos de la semana",
-      "configure": "Configurar en Memoria",
+      "configure": "Configurar",
       "pause": "Pausar",
       "collected": "Mensajes: {messages}, notas nuevas: {notes}",
       "items": "{count, plural, one {# punto} other {# puntos}}",
