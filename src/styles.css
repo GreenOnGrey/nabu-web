@@ -16,9 +16,15 @@
 .task-sched{display:flex;align-items:center;gap:6px}
 /* the kit keeps the first column of a table on one line; the instruction of a task wraps */
 table.tasks-t td.task-cell{white-space:normal;min-width:240px}
+/* the last run is a status and two lines of its note, not a place to read it */
+table.tasks-t td.task-last{min-width:180px;max-width:260px}
+table.tasks-t .task-run-note{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:pre-line}
+/* the actions are a column of buttons: «Настроить в Памяти» must not widen the table */
+table.tasks-t td.task-actions{white-space:normal;width:150px;min-width:120px}
+table.tasks-t td.task-actions .task-action{white-space:normal;text-align:left;max-width:100%}
 /* .iconbtn is a block of the kit: the row keeps it next to the download */
 .file-actions{display:flex;gap:4px;flex-wrap:nowrap;justify-content:flex-end}
-.task-text{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:520px}
+.task-text{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:440px}
 .statebadge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500}
 .statebadge::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--muted)}
 .statebadge.running::before{background:var(--green)}
@@ -473,6 +479,10 @@ table.comm-t td:nth-child(1),table.comm-t td:nth-child(2){display:inline-block;w
 @media (max-width:860px){
 .taskside{width:100%;border-left:0}
 .taskside-ft{padding-bottom:calc(12px + env(safe-area-inset-bottom, 0px))}}
+/* the run history in the 420 px panel: the date and the status, the note under them */
+.taskside .runs .r{grid-template-columns:minmax(0,1fr) auto;gap:2px 8px}
+.taskside .runs .r > :nth-child(3){grid-column:1/-1;min-width:0;overflow-wrap:anywhere}
+.taskside .runs .r > :nth-child(4){grid-column:2;justify-self:end}
 /* FTR.NAB.TSK-0001 design §3.2: a model in the list of the kit is one line with
    its connection and price under the name. */
 .taskside-model-opt{display:flex;flex-direction:column;line-height:1.25;white-space:normal;text-align:left;min-width:0}
