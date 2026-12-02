@@ -40,11 +40,11 @@ class FakeSocket {
 const connect = (url: string) => new FakeSocket(url) as unknown as WebSocket;
 
 describe("live dictation (FTR.NAB.CHAT-0007 R1, R2)", () => {
-  it("STR-13 asks the stream of the api on the ws scheme of the page", () => {
-    expect(dictationURL("ru", "https://nabu.example.org")).toBe("wss://nabu.example.org/api/v1/chat/voice/stream?language=ru");
-    expect(dictationURL("en", "http://localhost:5173/")).toBe("ws://localhost:5173/api/v1/chat/voice/stream?language=en");
+  it("STR-06 asks the stream of the api on the ws scheme of the page", () => {
+    expect(dictationURL("ru", "https://nabu.example.org")).toBe("wss://nabu.example.org/api/v1/voice/stream?language=ru");
+    expect(dictationURL("en", "http://localhost:5173/")).toBe("ws://localhost:5173/api/v1/voice/stream?language=en");
     // FTR.NAB.CHAT-0007 tech §4: the stream goes to the API of the build, not to the site that serves the page
-    expect(dictationURL("ru", "https://nabu-api.paas-lab.example")).toBe("wss://nabu-api.paas-lab.example/api/v1/chat/voice/stream?language=ru");
+    expect(dictationURL("ru", "https://nabu-api.paas-lab.example")).toBe("wss://nabu-api.paas-lab.example/api/v1/voice/stream?language=ru");
   });
 
   it("STR-13 the API of the build wins over the origin of the page", () => {
