@@ -15,13 +15,14 @@ const FILTERS = ["all", "connected", "mcp", "skill"] as const;
 /** Connections (R31, design §3.5): the channels of the user and the catalog
  * of skills and MCP with the access mode and the action. */
 export function ConnectionsPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const toast = useToast();
   const qc = useQueryClient();
   const [params, setParams] = useSearchParams();
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("all");
   const [tokenFor, setTokenFor] = useState<CatalogItem | null>(null);
   const catalog = useQuery({ queryKey: keys.catalog, queryFn: () => api.get<{ items: CatalogItem[] }>("/api/v1/catalog") });
+  const locale = intlLocale(i18n.language);
 
   // The result of a personal OAuth connection comes back in the query string.
   useEffect(() => {
@@ -46,6 +47,8 @@ export function ConnectionsPage() {
 
   const items = (catalog.data?.items ?? []).filter((i) =>
     filter === "all" ? true : filter === "connected" ? i.connected : i.type === filter);
+  // one action connects an item the first time and again after a refusal
+  const connectItem = (it: CatalogItem) => (it.authKind === "token" ? setTokenFor(it) : connect.mutate({ id: it.id }));
   return (
     <div className="page">
       <h1>{t("connections.title")}</h1>
@@ -66,21 +69,31 @@ export function ConnectionsPage() {
               {it.type === "skill" && <span className="mode">{t("connections.skill")}</span>}
             </div>
             <div className="d">{it.description}</div>
-            <div className="acts">
-              <span className={`small ${it.connected ? "ok-t" : it.status === "unavailable" ? "err-t" : "muted"}`}>
-                {it.connected ? t("connections.connected") : t(`connections.status.${it.status}`)}
+            <div className={`acts${it.needsReconnect ? " stacked" : ""}`}>
+              <span className={`conn-state small ${it.needsReconnect ? "err-t" : it.connected ? "ok-t" : it.status === "unavailable" ? "err-t" : "muted"}`}>
+                {it.needsReconnect ? t("connections.reconnectRequired") : it.connected ? t("connections.connected") : t(`connections.status.${it.status}`)}
               </span>
               {it.connected ? (
-                <button className="btn sm" onClick={() => disconnect.mutate(it.id)}>
-                  {it.mode === "personal" ? t("connections.revoke") : t("connections.disable")}
-                </button>
+                <span className="conn-actions">
+                  {it.needsReconnect && (
+                    <button className="btn sm primary" disabled={connect.isPending} onClick={() => connectItem(it)}>
+                      {t("connections.reconnect")}
+                    </button>
+                  )}
+                  <button className="btn sm" onClick={() => disconnect.mutate(it.id)}>
+                    {it.mode === "personal" ? t("connections.revoke") : t("connections.disable")}
+                  </button>
+                </span>
               ) : (
-                <button className="btn sm primary" disabled={connect.isPending}
-                  onClick={() => (it.authKind === "token" ? setTokenFor(it) : connect.mutate({ id: it.id }))}>
+                <button className="btn sm primary" disabled={connect.isPending} onClick={() => connectItem(it)}>
                   {t("connections.connect")}
                 </button>
               )}
             </div>
+            {it.connected && it.expiresAt && (
+              // FTR.NAB.CMN-0001 R11: the state of the personal access is visible
+              <div className="small muted">{t("connections.expiresAt", { date: dateTime(it.expiresAt, locale) })}</div>
+            )}
           </div>
         ))}
       </div>
@@ -95,7 +108,9 @@ function TokenModal({ item, onClose, onSave }: { item: CatalogItem; onClose: () 
   return (
     <Modal title={t("connections.tokenTitle", { name: item.title })} onClose={onClose} footer={<>
       <button className="btn ghost" onClick={onClose}>{t("common.cancel")}</button>
-      <button className="btn primary" disabled={token.trim().length < 4} onClick={() => onSave(token.trim())}>{t("connections.connect")}</button>
+      <button className="btn primary" disabled={token.trim().length < 4} onClick={() => onSave(token.trim())}>
+        {item.needsReconnect ? t("connections.reconnect") : t("connections.connect")}
+      </button>
     </>}>
       <div className="field">
         <label htmlFor="pat">{t("connections.token")}</label>
