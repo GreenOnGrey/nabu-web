@@ -618,6 +618,10 @@ export interface CatalogItem {
   status: "available" | "unavailable";
   connected: boolean;
   connectedAt: string | null;
+  /** When the personal access expires (FTR.NAB.CMN-0001 R11); null — no expiry. */
+  expiresAt: string | null;
+  /** The server refused the personal access: the user connects the item again (R11). */
+  needsReconnect: boolean;
 }
 
 
