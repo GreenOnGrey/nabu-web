@@ -7,6 +7,7 @@
 .ccard .ct{display:flex;align-items:center;gap:8px;font-weight:600}
 .ccard .d{font-size:13px;color:var(--text-2);flex:1}
 .ccard .acts{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-top:6px}
+.ccard .conn-status{font-size:12px;margin-top:auto;align-self:flex-end;text-align:right}
 /* FTR.NAB.CMN-0001 R11: «reconnect required» takes its own line, the two
    actions stay together */
 .ccard .acts.stacked{flex-wrap:wrap;justify-content:flex-start}

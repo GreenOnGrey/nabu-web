@@ -12,6 +12,26 @@ import { Empty, Icon, Modal, useToast } from "@green-on-grey/ui-kit";
 
 const FILTERS = ["all", "connected", "mcp", "skill"] as const;
 
+export function connectionStatus(item: Pick<CatalogItem, "connected" | "accessState" | "mode" | "expiresAt">) {
+  if (!item.connected) return null;
+  switch (item.accessState) {
+    case "valid":
+      return item.expiresAt
+        ? { key: "connections.expiresAt", tone: "muted" }
+        : { key: "connections.reconnectRequired", tone: "err-t" };
+    case "no_expiry":
+      return { key: "connections.noExpiry", tone: "muted" };
+    case "expired":
+      return { key: "connections.expired", tone: "muted" };
+    case "reconnect":
+      return { key: "connections.reconnectRequired", tone: "err-t" };
+    case "none":
+      return item.mode === "platform"
+        ? { key: "connections.sharedAccess", tone: "muted" }
+        : { key: "connections.reconnectRequired", tone: "err-t" };
+  }
+}
+
 /** Connections (R31, design §3.5): the channels of the user and the catalog
  * of skills and MCP with the access mode and the action. */
 export function ConnectionsPage() {
@@ -90,16 +110,22 @@ export function ConnectionsPage() {
                 </button>
               )}
             </div>
-            {it.connected && it.expiresAt && (
-              // FTR.NAB.CMN-0001 R11: the state of the personal access is visible
-              <div className="small muted">{t("connections.expiresAt", { date: dateTime(it.expiresAt, locale) })}</div>
-            )}
+            <ConnectionStatus item={it} locale={locale} />
           </div>
         ))}
       </div>
       {tokenFor && <TokenModal item={tokenFor} onClose={() => setTokenFor(null)} onSave={(token) => { connect.mutate({ id: tokenFor.id, token }); setTokenFor(null); }} />}
     </div>
   );
+}
+
+function ConnectionStatus({ item, locale }: { item: CatalogItem; locale: string }) {
+  const { t } = useTranslation();
+  const status = connectionStatus(item);
+  if (!status) return null;
+  return <div className={`conn-status small ${status.tone}`}>
+    {item.accessState === "valid" && item.expiresAt ? t(status.key, { date: dateTime(item.expiresAt, locale) }) : t(status.key)}
+  </div>;
 }
 
 function TokenModal({ item, onClose, onSave }: { item: CatalogItem; onClose: () => void; onSave: (token: string) => void }) {

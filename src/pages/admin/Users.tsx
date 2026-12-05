@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { api, qs } from "../../api/client";
@@ -340,6 +340,13 @@ function Invite({ onClose }: { onClose: () => void }) {
   );
 }
 
+export function syncUserAccess(qc: QueryClient, id: string, key: readonly unknown[], access: EffectiveAccess) {
+  qc.setQueryData(key, access);
+  for (const queryKey of [["admin", "users"], ["admin", "user", id], adminKeys.channels, adminKeys.groups]) {
+    void qc.invalidateQueries({ queryKey });
+  }
+}
+
 /** The access of a user (FTR.NAB.CMN-0007 R7, design §3.3): the groups and
  * what they grant, each line with its source. */
 function UserAccess({ id }: { id: string }) {
@@ -351,7 +358,7 @@ function UserAccess({ id }: { id: string }) {
   const groups = useAdminGroups();
   const set = useMutation({
     mutationFn: (ids: string[]) => api.put<EffectiveAccess>(`/admin/api/v1/users/${id}/groups`, { groupIds: ids }),
-    onSuccess: (a) => { qc.setQueryData(key, a); qc.invalidateQueries({ queryKey: adminKeys.groups }); },
+    onSuccess: (a) => syncUserAccess(qc, id, key, a),
     onError: (e) => toast({ kind: "error", title: errorText(t, e) }),
   });
   const a = acc.data;

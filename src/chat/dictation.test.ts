@@ -82,6 +82,7 @@ describe("live dictation (FTR.NAB.CHAT-0007 R1, R2)", () => {
     const dictation = await opened;
     expect(await dictation?.end("cancel")).toBeNull();
     expect(FakeSocket.last.readyState).toBe(3);
+    expect(onError).not.toHaveBeenCalled();
 
     const again = openDictation("ru", { onText: () => undefined, onError }, "https://nabu.test", connect);
     FakeSocket.last.open();
@@ -89,6 +90,21 @@ describe("live dictation (FTR.NAB.CHAT-0007 R1, R2)", () => {
     FakeSocket.last.push({ error: { code: "recognition_failed", message: "boom" } });
     expect(onError).toHaveBeenCalled();
     expect(second).not.toBeNull();
+  });
+
+  it("STR-14 reports an interrupted socket once and keeps the shown text", async () => {
+    const onError = vi.fn();
+    const opened = openDictation("ru", { onText: () => undefined, onError }, "https://nabu.test", connect);
+    const sock = FakeSocket.last;
+    sock.open();
+    const dictation = await opened;
+    sock.push({ text: "черновик", final: false });
+
+    sock.close();
+    sock.onerror?.();
+
+    expect(onError).toHaveBeenCalledTimes(1);
+    expect(await dictation?.end("stop")).toBe("черновик");
   });
 
   it("STR-13 refuses the dictation when the stream does not open", async () => {
