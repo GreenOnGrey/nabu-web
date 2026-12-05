@@ -56,18 +56,29 @@ export function openDictation(
     let opened = false;
     let text = "";
     let finish: ((value: string | null) => void) | null = null;
+    let expectedClose = false;
+    let errorShown = false;
     const settle = (value: string | null) => {
       const done = finish;
       finish = null;
       done?.(value);
     };
-    const openTimer = setTimeout(() => {
-      if (opened) return;
+    const reportError = () => {
+      if (errorShown) return;
+      errorShown = true;
+      handlers.onError();
+    };
+    const closeSocket = () => {
+      expectedClose = true;
       try {
         ws.close();
       } catch {
         // already closed
       }
+    };
+    const openTimer = setTimeout(() => {
+      if (opened) return;
+      closeSocket();
       resolve(null);
     }, OPEN_TIMEOUT);
 
@@ -80,21 +91,13 @@ export function openDictation(
         },
         end(reason) {
           if (reason === "cancel") {
-            try {
-              ws.close();
-            } catch {
-              // already closed
-            }
+            closeSocket();
             return Promise.resolve(null);
           }
           if (ws.readyState !== OPEN) return Promise.resolve(text || null);
           return new Promise<string | null>((done) => {
             const timer = setTimeout(() => {
-              try {
-                ws.close();
-              } catch {
-                // already closed
-              }
+              closeSocket();
               settle(text || null);
             }, FINAL_TIMEOUT);
             finish = (value) => {
@@ -114,7 +117,7 @@ export function openDictation(
         return;
       }
       if (message.error) {
-        handlers.onError();
+        reportError();
         return;
       }
       if (typeof message.text === "string") {
@@ -123,11 +126,7 @@ export function openDictation(
       }
       if (message.final) {
         settle(text || null);
-        try {
-          ws.close();
-        } catch {
-          // already closed
-        }
+        closeSocket();
       }
     };
     ws.onerror = () => {
@@ -136,7 +135,7 @@ export function openDictation(
         resolve(null);
         return;
       }
-      handlers.onError();
+      if (!expectedClose) reportError();
     };
     ws.onclose = () => {
       clearTimeout(openTimer);
@@ -144,6 +143,7 @@ export function openDictation(
         resolve(null);
         return;
       }
+      if (!expectedClose) reportError();
       settle(text || null);
     };
   });
