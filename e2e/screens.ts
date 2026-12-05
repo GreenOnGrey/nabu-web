@@ -174,7 +174,32 @@ export const SCREENS: Screen[] = [
     await page.getByRole("button", { name: "Просмотреть notes/план.md" }).click();
     await page.getByRole("dialog").getByRole("heading", { name: "План" }).waitFor();
   } },
-  { name: "connections", path: "/connections" },
+  // FTR.NAB.CMN-0001 CAT-16: every connected card has one access footer
+  { name: "connections", path: "/connections", act: async (page) => {
+    const expected = [
+      ["GitHub", /^Действует до /],
+      ["Jira", /^Нужно переподключить$/],
+      ["Confluence", /^Бессрочно$/],
+      ["Slack", /^Истёк, обновится при использовании$/],
+      ["Grafana", /^Общий доступ$/],
+    ] as const;
+    for (const [title, text] of expected) {
+      const card = page.locator(".cardgrid .ccard").filter({ hasText: title });
+      const status = card.locator(".conn-status");
+      if (await status.count() !== 1) throw new Error(`${title} has ${await status.count()} access footers`);
+      if (!text.test((await status.innerText()).trim())) throw new Error(`${title} shows the wrong access footer`);
+    }
+    const disconnected = page.locator(".cardgrid .ccard").filter({ hasText: "Сводка" });
+    if (await disconnected.locator(".conn-status").count() !== 0) throw new Error("a disconnected card has an access footer");
+    const boxes = await page.locator(".cardgrid .ccard").evaluateAll((cards) => cards.map((card) => {
+      const box = card.getBoundingClientRect();
+      return { top: Math.round(box.top), height: box.height };
+    }));
+    for (const top of new Set(boxes.map((box) => box.top))) {
+      const heights = boxes.filter((box) => box.top === top).map((box) => box.height);
+      if (Math.max(...heights) - Math.min(...heights) > 1) throw new Error("cards in one row have different heights");
+    }
+  } },
   { name: "admin", path: "/admin" },
   ...ADMIN.map((s) => ({ name: `admin-${s}`, path: `/admin/${s}` })),
   // FTR.NAB.CMN-0001 design §3.10: a row of the audit opens its arguments and the
