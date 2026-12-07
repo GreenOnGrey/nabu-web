@@ -1351,6 +1351,7 @@
     "confirmation_required": "需要确认。",
     "transcription_unavailable": "语音输入未配置。",
     "transcription_failed": "未能识别语音消息。",
+    "transcription_empty": "录音中没有语音——请按住麦克风说话。",
     "invalid_json": "请求无效。",
     "sync_failed": "同步失败。",
     "invalid_source": "来源无效。",

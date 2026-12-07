@@ -1351,6 +1351,7 @@
     "confirmation_required": "Нужно подтверждение.",
     "transcription_unavailable": "Голосовой ввод не настроен.",
     "transcription_failed": "Голосовое сообщение не распознано.",
+    "transcription_empty": "В записи не было речи — удерживайте микрофон и говорите.",
     "invalid_json": "Неверный запрос.",
     "sync_failed": "Синхронизация не удалась.",
     "invalid_source": "Неверный источник.",

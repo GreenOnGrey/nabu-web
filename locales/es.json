@@ -1351,6 +1351,7 @@
     "confirmation_required": "Se requiere confirmación.",
     "transcription_unavailable": "La entrada de voz no está configurada.",
     "transcription_failed": "No se reconoció el mensaje de voz.",
+    "transcription_empty": "La grabación no contiene voz: mantenga pulsado el micrófono y hable.",
     "invalid_json": "Solicitud no válida.",
     "sync_failed": "La sincronización falló.",
     "invalid_source": "Origen no válido.",
