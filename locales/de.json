@@ -1351,6 +1351,7 @@
     "confirmation_required": "Eine Bestätigung ist erforderlich.",
     "transcription_unavailable": "Die Spracheingabe ist nicht eingerichtet.",
     "transcription_failed": "Die Sprachnachricht wurde nicht erkannt.",
+    "transcription_empty": "Die Aufnahme enthält keine Sprache — halten Sie das Mikrofon und sprechen Sie.",
     "invalid_json": "Ungültige Anfrage.",
     "sync_failed": "Synchronisierung fehlgeschlagen.",
     "invalid_source": "Ungültige Quelle.",
