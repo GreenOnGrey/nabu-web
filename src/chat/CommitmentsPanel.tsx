@@ -13,6 +13,13 @@ import { PANEL_STORAGE_KEY } from "./commitmentsStorage";
 /** The server returns at most this many; the counter says "200+" then. */
 const LIST_CAP = 200;
 
+/** The query of the panel (FTR.NAB.MEM-0002 R5): only what the user owes, never what the
+ * subordinates owe — the panel answers "what do I have to do", and their commitments live in
+ * Memory → Commitments. */
+export function panelQuery(): string {
+  return new URLSearchParams({ state: "open", direction: "mine" }).toString();
+}
+
 /** Whether the panel starts open: what the user chose last, else by the width
  * of the window — the chat keeps its room on a narrow one. */
 function startOpen(): boolean {
@@ -33,10 +40,7 @@ export function CommitmentsPanel() {
   const state = useQuery({ queryKey: keys.commState, queryFn: () => api.get<CommState>("/api/v1/comm/state") });
   const shown = Boolean(state.data?.allowed && state.data.consentAt);
   const navigate = useNavigate();
-  // what the user owes and, while the block is on, what the chosen subordinates owe: the server filters,
-  // the panel does not (FTR.NAB.MEM-0002 R3, R5)
-  const directions = state.data?.subordinates.enabled ? "mine,subordinate" : "mine";
-  const list = useCommitments(new URLSearchParams({ state: "open", direction: directions }).toString(), shown);
+  const list = useCommitments(panelQuery(), shown);
   if (!shown) return null;
   const items = list.data ?? [];
   const count = items.length >= LIST_CAP ? `${LIST_CAP}+` : String(items.length);
