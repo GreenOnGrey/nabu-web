@@ -16,6 +16,13 @@
 .ccard .conn-actions > *{flex:0 0 auto}
 .ccard .acts.stacked .conn-actions{width:100%;flex-direction:column;align-items:flex-start}
 .mode{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--surface-2);color:var(--text-2);white-space:nowrap}
+/* FTR.NAB.CMN-0011 design §3.4: the state of a catalog item. The kit styles .st and
+   .st.draft only; the product owns the ready/failed variants until the kit has them. */
+.cat-status{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.cat-status::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.cat-status.ok{background:var(--green-soft);color:var(--green)}
+.cat-status.review{background:var(--red-soft);color:var(--red)}
+.cat-status.draft{background:var(--surface-2);color:var(--text-2)}
 .mode.p{background:var(--violet-soft);color:var(--violet-text)}
 .memrow{display:grid;grid-template-columns:1fr 170px auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-size:14px}
 .channels{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-bottom:24px}

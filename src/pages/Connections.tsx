@@ -10,7 +10,7 @@ import { intlLocale } from "../lib/i18n";
 import { dateTime } from "../lib/format";
 import { Empty, Icon, Modal, useToast } from "@green-on-grey/ui-kit";
 
-const FILTERS = ["all", "connected", "mcp", "skill"] as const;
+const FILTERS = ["all", "connected", "mcp", "skill", "context"] as const;
 
 export function connectionStatus(item: Pick<CatalogItem, "connected" | "accessState" | "mode" | "expiresAt">) {
   if (!item.connected) return null;
@@ -32,6 +32,13 @@ export function connectionStatus(item: Pick<CatalogItem, "connected" | "accessSt
   }
 }
 
+/** The action of the connect button (FTR.NAB.CMN-0011 R7): a user has one
+ * context, so connecting another one asks to replace the current — the dialog
+ * names both contexts and what changes. */
+export function connectAction(item: Pick<CatalogItem, "id" | "type">, current: Pick<CatalogItem, "id" | "type"> | null): "connect" | "replace" {
+  return item.type === "context" && current?.type === "context" && current.id !== item.id ? "replace" : "connect";
+}
+
 /** Connections (R31, design §3.5): the channels of the user and the catalog
  * of skills and MCP with the access mode and the action. */
 export function ConnectionsPage() {
@@ -41,6 +48,8 @@ export function ConnectionsPage() {
   const [params, setParams] = useSearchParams();
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("all");
   const [tokenFor, setTokenFor] = useState<CatalogItem | null>(null);
+  // FTR.NAB.CMN-0011 R7: one context at a time; connecting another one asks to replace it
+  const [replaceFor, setReplaceFor] = useState<CatalogItem | null>(null);
   const catalog = useQuery({ queryKey: keys.catalog, queryFn: () => api.get<{ items: CatalogItem[] }>("/api/v1/catalog") });
   const locale = intlLocale(i18n.language);
 
@@ -68,7 +77,24 @@ export function ConnectionsPage() {
   const items = (catalog.data?.items ?? []).filter((i) =>
     filter === "all" ? true : filter === "connected" ? i.connected : i.type === filter);
   // one action connects an item the first time and again after a refusal
-  const connectItem = (it: CatalogItem) => (it.authKind === "token" ? setTokenFor(it) : connect.mutate({ id: it.id }));
+  const all = catalog.data?.items ?? [];
+  const currentContext = all.find((i) => i.type === "context" && i.connected) ?? null;
+  const connectItem = (it: CatalogItem) => {
+    if (connectAction(it, currentContext) === "replace") {
+      setReplaceFor(it);
+      return;
+    }
+    if (it.authKind === "token") setTokenFor(it);
+    else connect.mutate({ id: it.id });
+  };
+  const replace = useMutation({
+    mutationFn: (id: string) => api.post<{ connected: boolean }>(`/api/v1/catalog/${id}/connect?replace=1`, {}),
+    onSuccess: () => {
+      setReplaceFor(null);
+      qc.invalidateQueries({ queryKey: keys.catalog });
+    },
+    onError: (e) => toast({ kind: "error", title: errorText(t, e) }),
+  });
   return (
     <div className="page">
       <h1>{t("connections.title")}</h1>
@@ -87,8 +113,23 @@ export function ConnectionsPage() {
               {it.type === "mcp" && it.mode === "personal" && <span className="mode p">{t("connections.personal")}</span>}
               {it.type === "mcp" && it.mode === "platform" && <span className="mode">{it.readOnly ? t("connections.platformRead") : t("connections.platform")}</span>}
               {it.type === "skill" && <span className="mode">{t("connections.skill")}</span>}
+              {it.type === "context" && <span className="mode">{t("connections.context")}</span>}
             </div>
-            <div className="d">{it.description}</div>
+            <div className="d">
+              {it.description}
+              {(it.missingConnections?.length ?? 0) > 0 && (
+                <>
+                  {" "}{t("connections.missingPrefix")}{" "}
+                  {it.missingConnections!.map((c, i) => (
+                    <span key={c.name}>
+                      {i > 0 ? ", " : ""}
+                      <b>{c.name}</b>
+                      {c.purpose ? ` — ${c.purpose}` : ""}
+                    </span>
+                  ))}
+                </>
+              )}
+            </div>
             <div className={`acts${it.needsReconnect ? " stacked" : ""}`}>
               <span className={`conn-state small ${it.needsReconnect ? "err-t" : it.connected ? "ok-t" : it.status === "unavailable" ? "err-t" : "muted"}`}>
                 {it.needsReconnect ? t("connections.reconnectRequired") : it.connected ? t("connections.connected") : t(`connections.status.${it.status}`)}
@@ -110,11 +151,36 @@ export function ConnectionsPage() {
                 </button>
               )}
             </div>
-            <ConnectionStatus item={it} locale={locale} />
+            {it.type === "context" ? (
+              <div className="conn-status">
+                {[
+                  it.syncedAt ? t("connections.syncedAt", { date: dateTime(it.syncedAt, locale) }) : "",
+                  currentContext && currentContext.id !== it.id ? t("connections.contextOnly") : "",
+                ].filter(Boolean).join(" · ")}
+              </div>
+            ) : (
+              <ConnectionStatus item={it} locale={locale} />
+            )}
           </div>
         ))}
       </div>
       {tokenFor && <TokenModal item={tokenFor} onClose={() => setTokenFor(null)} onSave={(token) => { connect.mutate({ id: tokenFor.id, token }); setTokenFor(null); }} />}
+      {replaceFor && currentContext && (
+        <Modal title={t("connections.replace.title")} onClose={() => setReplaceFor(null)} footer={<>
+          <button className="btn ghost" onClick={() => setReplaceFor(null)}>{t("common.cancel")}</button>
+          <button className="btn primary" disabled={replace.isPending} onClick={() => replace.mutate(replaceFor.id)}>{t("connections.replace.confirm")}</button>
+        </>}>
+          <p>{t("connections.replace.text", {
+            current: currentContext.title || currentContext.name,
+            skills: currentContext.skillCount ?? 0,
+            when: currentContext.syncedAt ? dateTime(currentContext.syncedAt, locale) : "—",
+            next: replaceFor.title || replaceFor.name,
+            nextSkills: replaceFor.skillCount ?? 0,
+            nextWhen: replaceFor.syncedAt ? dateTime(replaceFor.syncedAt, locale) : "—",
+          })}</p>
+          {replace.error && <div className="err-text">{errorText(t, replace.error)}</div>}
+        </Modal>
+      )}
     </div>
   );
 }

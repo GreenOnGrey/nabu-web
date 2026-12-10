@@ -316,7 +316,17 @@
       "all": "Alle",
       "connected": "Verbunden",
       "mcp": "MCP",
-      "skill": "Skills"
+      "skill": "Skills",
+      "context": "Kontexte"
+    },
+    "context": "Kontext",
+    "syncedAt": "Synchronisiert {date}",
+    "missingPrefix": "Nicht verbunden:",
+    "contextOnly": "Es kann nur ein Kontext gleichzeitig genutzt werden",
+    "replace": {
+      "title": "Kontext ersetzen?",
+      "text": "Derzeit ist «{current}» verbunden ({skills, plural, one {# Skill} other {# Skills}}, synchronisiert {when}). Er wird getrennt, stattdessen wird «{next}» verbunden ({nextSkills, plural, one {# Skill} other {# Skills}}, synchronisiert {nextWhen}). Die Dateien des vorherigen Kontexts verschwinden aus dem Arbeitsbereich des Agenten.",
+      "confirm": "Ersetzen"
     },
     "personal": "persönlich",
     "platform": "Plattform",
@@ -545,6 +555,21 @@
       "title": "Katalog",
       "addMcp": "MCP hinzufügen",
       "addSkill": "Skills hinzufügen",
+      "addContext": "Kontext hinzufügen",
+      "contextLine": "{skills, plural, one {# Skill} other {# Skills}} · {mb} MB · {files, plural, one {# Datei} other {# Dateien}} · synchronisiert {date}",
+      "contextRepoHint": "Vollständige HTTPS-Adresse des Git-Repositorys; die Kurzform owner/name gilt für einen Kontext nicht",
+      "contextCard": "Pfad zur Karte",
+      "contextCardHint": "Höchstens 10 KB; leer — ohne Anweisungen",
+      "contextSkills": "Pfad zu den Skills",
+      "contextSkillsHint": "Leer — ohne Skills",
+      "contextExclude": "Ausschlüsse",
+      "contextExcludeHint": "Ein Pfad oder Muster pro Zeile; .git wird immer ausgeschlossen",
+      "contextConnections": "Verbindungen aus context.yaml",
+      "contextStates": {
+        "ok": "Bereit",
+        "error": "Synchronisierung fehlgeschlagen",
+        "none": "Nicht synchronisiert"
+      },
       "item": "Element",
       "source": "Quelle",
       "mode": "Zugriff",
@@ -643,7 +668,9 @@
         "confirm": "Die Verbindungen der Nutzer werden zurückgesetzt: Sie verbinden sich erneut, bis dahin pausiert ihre Sammlung der Kommunikation.",
         "done": "Der Client ist neu registriert",
         "manual": "Manuell ausfüllen"
-      }
+      },
+      "contextSync": "Synchronisierung",
+      "contextExcludeWarning": "Der Agent erhält den gesamten Baum, inklusive Tests und Abnahme. Prüfen Sie, dass das Repository keine Fallen und Schlüssel enthält."
     },
     "service-agents": {
       "title": "Dienstagenten",
@@ -1523,7 +1550,15 @@
     "meeting_not_found": "Besprechung nicht gefunden.",
     "meeting_busy": "Diese Besprechung wird schon verarbeitet.",
     "comm_budget": "Das Monatslimit des Gedächtnisses ist verbraucht.",
-    "invalid_subordinate": "Nur eine Person mit E-Mail kann unterstellt sein."
+    "invalid_subordinate": "Nur eine Person mit E-Mail kann unterstellt sein.",
+    "context_exists": "Es ist bereits ein Kontext verbunden — ersetzen Sie den aktuellen",
+    "context_path_invalid": "Der Pfad muss relativ und innerhalb des Repositorys sein",
+    "context_snapshot_too_large": "Der Snapshot überschreitet die Grenze: 64 MB oder 5000 Dateien",
+    "context_skills_invalid": "Ein Skill-Verzeichnis hat nicht das erwartete Format: Kleinbuchstaben mit Bindestrichen und SKILL.md darin",
+    "context_card_missing": "Die Kartendatei fehlt im Repository",
+    "context_card_too_large": "Die Karte ist größer als 10 KB",
+    "context_secret_file": "Im Repository liegt eine Umgebungs- oder Schlüsseldatei — der Snapshot wurde abgelehnt",
+    "context_read_only": "Der Kontext ist schreibgeschützt: Änderungen über das Repository"
   },
   "comm": {
     "lead": "Was der Agent über Sie und Ihre Arbeitskorrespondenz weiß",

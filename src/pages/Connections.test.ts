@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { connectionStatus } from "./Connections";
+import { connectAction, connectionStatus } from "./Connections";
 
 describe("connection access status", () => {
   it("FTR.NAB.CMN-0001 CAT-16 maps every state to one footer", () => {
@@ -12,5 +12,22 @@ describe("connection access status", () => {
     expect(connectionStatus({ ...base, accessState: "none" })).toEqual({ key: "connections.reconnectRequired", tone: "err-t" });
     expect(connectionStatus({ ...base, accessState: "valid" })).toEqual({ key: "connections.reconnectRequired", tone: "err-t" });
     expect(connectionStatus({ ...base, connected: false, accessState: "none" })).toBeNull();
+  });
+});
+
+describe("one context per user", () => {
+  it("FTR.NAB.CMN-0011 CTX-19, CTX-20: a second context asks to replace the current one", () => {
+    const first = { id: "a", type: "context" as const };
+    const second = { id: "b", type: "context" as const };
+    const mcp = { id: "c", type: "mcp" as const };
+    // nothing connected: a plain connect
+    expect(connectAction(first, null)).toBe("connect");
+    // the same context again: not a replacement
+    expect(connectAction(first, first)).toBe("connect");
+    // another context: the dialog
+    expect(connectAction(second, first)).toBe("replace");
+    // an MCP item is never replaced by a context
+    expect(connectAction(mcp, first)).toBe("connect");
+    expect(connectAction(second, mcp)).toBe("connect");
   });
 });

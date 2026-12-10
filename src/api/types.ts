@@ -606,9 +606,26 @@ export interface SpaceFile {
   modifiedBy: "agent" | "user";
 }
 
+export interface ContextLink {
+  name: string;
+  required: boolean;
+  purpose?: string;
+}
+
+/** The context of a team (FTR.NAB.CMN-0011): the paths inside its repository, the
+ *  exclusions, the declared connections and what the last synchronization measured. */
+export interface ContextMeta {
+  skillsPath: string;
+  instructionsPath: string;
+  exclude: string[];
+  sizeBytes?: number;
+  files?: number;
+  connections?: ContextLink[];
+}
+
 export interface CatalogItem {
   id: string;
-  type: "mcp" | "skill";
+  type: "mcp" | "skill" | "context";
   name: string;
   title: string;
   description: string;
@@ -624,6 +641,12 @@ export interface CatalogItem {
   accessState: "none" | "valid" | "no_expiry" | "expired" | "reconnect";
   /** The server refused the personal access: the user connects the item again (R11). */
   needsReconnect: boolean;
+  /** The last successful synchronization of a context (FTR.NAB.CMN-0011 R11). */
+  syncedAt?: string | null;
+  /** The required connections of a context the user has not connected (R8). */
+  missingConnections?: ContextLink[];
+  /** How many skills a context brings (FTR.NAB.CMN-0011 R7). */
+  skillCount?: number;
 }
 
 
@@ -870,7 +893,7 @@ export interface FileArg {
 
 export interface AdminCatalogItem {
   id: string;
-  type: "mcp" | "skill";
+  type: "mcp" | "skill" | "context";
   name: string;
   title: string;
   description: string;
@@ -898,6 +921,8 @@ export interface AdminCatalogItem {
   /** The last successful check. */
   checkedAt: string | null;
   skills: string[];
+  /** FTR.NAB.CMN-0011: the paths, the exclusions, the declared connections, the sizes. */
+  context?: ContextMeta;
   syncedAt: string | null;
   callbackUrl?: string;
   hookUrl?: string;
@@ -1023,7 +1048,7 @@ export interface EffectiveAccess {
   models: { connectionId: string; model: string; name: string; connection: string; via: string[] }[];
   defaultModel: { connectionId: string; model: string; source: "user" | "group" | "global" | "first"; groupId?: string } | null;
   channels: { kind: string; via: string[] }[];
-  catalogItems: { id: string; type: "mcp" | "skill"; title: string; mode: string | null; via: string[] }[];
+  catalogItems: { id: string; type: "mcp" | "skill" | "context"; title: string; mode: string | null; via: string[] }[];
 }
 
 // ─── FTR.NAB.CMN-0008: sandbox profiles and library requests ─────────

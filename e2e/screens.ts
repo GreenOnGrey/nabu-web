@@ -200,6 +200,16 @@ export const SCREENS: Screen[] = [
       if (Math.max(...heights) - Math.min(...heights) > 1) throw new Error("cards in one row have different heights");
     }
   } },
+
+  // FTR.NAB.CMN-0011 design §3.2: the filter of contexts only
+  { name: "connections-contexts", path: "/connections", act: click("Контексты") },
+  // FTR.NAB.CMN-0011 design §3.3: the second context asks to replace the current one
+  { name: "connections-replace", path: "/connections", act: async (page) => {
+    const card = page.locator(".cardgrid .ccard").filter({ hasText: "Маркетинг" });
+    await card.getByRole("button", { name: "Подключить" }).click();
+    await page.getByRole("dialog").getByText("Заменить контекст?", { exact: true }).waitFor();
+  } },
+
   { name: "admin", path: "/admin" },
   ...ADMIN.map((s) => ({ name: `admin-${s}`, path: `/admin/${s}` })),
   // FTR.NAB.CMN-0001 design §3.10: a row of the audit opens its arguments and the
@@ -246,6 +256,13 @@ export const SCREENS: Screen[] = [
     await page.getByRole("button", { name: /^Аргументы/ }).first().click();
   } },
   { name: "admin-catalog-new", path: "/admin/catalog", act: click("Добавить MCP") },
+  // FTR.NAB.CMN-0011 design §3.5: the form of a context
+  { name: "admin-catalog-context", path: "/admin/catalog", act: click("Добавить контекст") },
+  // FTR.NAB.CMN-0011 design §3.6: the opened context — synchronization, size, skills, connections
+  { name: "admin-catalog-context-edit", path: "/admin/catalog", act: async (page) => {
+    await page.getByRole("row", { name: /Аналитика CityDrive/ }).getByRole("button", { name: "Изменить" }).click();
+    await page.getByRole("dialog").getByText("Синхронизация", { exact: true }).waitFor();
+  } },
   // FTR.NAB.CMN-0001 design §11: the deletion of an item of the catalog waits for the confirmation by name
   { name: "admin-catalog-delete", path: "/admin/catalog", act: async (page) => {
     await page.getByRole("button", { name: "Изменить" }).first().click();

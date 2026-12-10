@@ -316,7 +316,17 @@
       "all": "全部",
       "connected": "已连接",
       "mcp": "MCP",
-      "skill": "技能"
+      "skill": "技能",
+      "context": "上下文"
+    },
+    "context": "上下文",
+    "syncedAt": "已于 {date} 同步",
+    "missingPrefix": "未连接：",
+    "contextOnly": "同一时间只能使用一个上下文",
+    "replace": {
+      "title": "替换上下文？",
+      "text": "当前连接的是「{current}」（{skills, plural, other {# 个技能}}，已于 {when} 同步）。它将被断开，改为连接「{next}」（{nextSkills, plural, other {# 个技能}}，已于 {nextWhen} 同步）。上一个上下文的文件将从智能体的空间中消失。",
+      "confirm": "替换"
     },
     "personal": "个人",
     "platform": "平台",
@@ -545,6 +555,21 @@
       "title": "目录",
       "addMcp": "添加 MCP",
       "addSkill": "添加技能",
+      "addContext": "添加上下文",
+      "contextLine": "{skills, plural, other {# 个技能}} · {mb} MB · {files, plural, other {# 个文件}} · 已于 {date} 同步",
+      "contextRepoHint": "git 仓库的完整 HTTPS 地址；上下文不支持 owner/name 简写",
+      "contextCard": "卡片路径",
+      "contextCardHint": "不超过 10 KB；留空则没有指令",
+      "contextSkills": "技能路径",
+      "contextSkillsHint": "留空则没有技能",
+      "contextExclude": "排除项",
+      "contextExcludeHint": "每行一个路径或掩码；.git 始终排除",
+      "contextConnections": "context.yaml 中的连接",
+      "contextStates": {
+        "ok": "就绪",
+        "error": "同步失败",
+        "none": "未同步"
+      },
       "item": "条目",
       "source": "来源",
       "mode": "访问方式",
@@ -643,7 +668,9 @@
         "confirm": "用户的连接将被重置：他们需要重新连接，在此之前其通信收集会暂停。",
         "done": "客户端已重新注册",
         "manual": "手动填写"
-      }
+      },
+      "contextSync": "同步",
+      "contextExcludeWarning": "智能体将收到整棵目录树，包括测试与验收材料。请确认仓库中没有陷阱和密钥。"
     },
     "service-agents": {
       "title": "服务智能体",
@@ -1523,7 +1550,15 @@
     "meeting_not_found": "未找到会议。",
     "meeting_busy": "此会议正在处理中。",
     "comm_budget": "本月记忆费用额度已用完。",
-    "invalid_subordinate": "只有带 email 的人才能设为下属。"
+    "invalid_subordinate": "只有带 email 的人才能设为下属。",
+    "context_exists": "已连接上下文，请替换当前的",
+    "context_path_invalid": "路径必须是相对路径并位于仓库内",
+    "context_snapshot_too_large": "快照超过上限：64 MB 或 5000 个文件",
+    "context_skills_invalid": "技能目录格式不符：小写字母加连字符，且包含 SKILL.md",
+    "context_card_missing": "仓库中找不到卡片文件",
+    "context_card_too_large": "卡片超过 10 KB",
+    "context_secret_file": "仓库中包含环境文件或密钥，快照未被接受",
+    "context_read_only": "上下文为只读：请在仓库中修改"
   },
   "comm": {
     "lead": "助手了解的关于您和您工作往来的信息",

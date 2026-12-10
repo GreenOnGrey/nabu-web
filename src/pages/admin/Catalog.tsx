@@ -5,6 +5,7 @@ import { api, ApiError, request } from "../../api/client";
 import type { AdminCatalogItem } from "../../api/types";
 import { errorText } from "../../lib/errors";
 import { dateTime } from "../../lib/format";
+import { intlLocale } from "../../lib/i18n";
 import { Icon, Modal, Switch, useToast } from "@green-on-grey/ui-kit";
 import { ToolsBlock, type ToolsValue } from "./CatalogTools";
 import { actionResult, allowedCount, allowedOf, bytesToMb, DEFAULT_FILE_MAX_BYTES, DEFAULT_RESULT_MAX_BYTES, mbToBytes, readOnlyPreset, type ToolChoice } from "./catalogTools";
@@ -13,10 +14,10 @@ import { actionResult, allowedCount, allowedOf, bytesToMb, DEFAULT_FILE_MAX_BYTE
  * git), access mode, publication, check of MCP servers; items in development are marked.
  * The tools the agent sees and the file arguments — FTR.NAB.CMN-0006 design §3. */
 export function CatalogAdmin() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const qc = useQueryClient();
   const toast = useToast();
-  const [editing, setEditing] = useState<AdminCatalogItem | "mcp" | "skill" | null>(null);
+  const [editing, setEditing] = useState<AdminCatalogItem | "mcp" | "skill" | "context" | null>(null);
   const [deleting, setDeleting] = useState<AdminCatalogItem | null>(null);
   const list = useQuery({ queryKey: ["admin", "catalog"], queryFn: () => api.get<{ items: AdminCatalogItem[] }>("/admin/api/v1/catalog") });
   const inv = () => qc.invalidateQueries({ queryKey: ["admin", "catalog"] });
@@ -57,7 +58,8 @@ export function CatalogAdmin() {
         <h2 style={{ margin: 0 }}>{t("admin.catalog.title")}</h2>
         <div className="row" style={{ gap: 8 }}>
           <button className="btn sm" onClick={() => setEditing("skill")}><Icon name="plus" size={15} />{t("admin.catalog.addSkill")}</button>
-          <button className="btn primary sm" onClick={() => setEditing("mcp")}><Icon name="plus" size={15} />{t("admin.catalog.addMcp")}</button>
+          <button className="btn sm" onClick={() => setEditing("mcp")}><Icon name="plus" size={15} />{t("admin.catalog.addMcp")}</button>
+          <button className="btn primary sm" onClick={() => setEditing("context")}><Icon name="plus" size={15} />{t("admin.catalog.addContext")}</button>
         </div>
       </div>
       <div style={{ overflowX: "auto", marginTop: 14 }}>
@@ -67,18 +69,23 @@ export function CatalogAdmin() {
             {list.data?.items.map((it) => (
               <tr key={it.id}>
                 <td><b>{it.title || it.name}</b> <span className="mono small muted">{it.name}</span>
-                  <div className="small muted">{it.type === "skill" ? t("admin.catalog.skills", { count: it.skills.length }) : toolsLabel(t, it)}</div></td>
+                  <div className="small muted">{it.type === "skill" ? t("admin.catalog.skills", { count: it.skills.length })
+                    : it.type === "context" ? t("admin.catalog.contextLine", { skills: it.skills.length, mb: ((it.context?.sizeBytes ?? 0) / 1048576).toFixed(1), files: it.context?.files ?? 0, date: it.syncedAt ? dateTime(it.syncedAt, intlLocale(i18n.language)) : "—" })
+                    : toolsLabel(t, it)}</div></td>
                 <td className="small">{it.source.kind === "url" ? <span className="mono">{it.source.url}</span>
-                  : it.source.kind === "git" ? <span className="mono">{it.source.repo}/{it.source.path}@{it.source.ref || "main"}</span>
+                  : it.source.kind === "git" ? <span className="mono">{it.source.path ? `${it.source.repo}/${it.source.path}@${it.source.ref || "main"}` : `${it.source.repo}@${it.source.ref || "main"}`}</span>
                   : t("admin.catalog.upload")}</td>
                 <td>{it.type === "mcp" ? (it.mode === "personal" ? <span className="mode p">{t("connections.personal")}</span>
-                  : <span className="mode">{it.readOnly ? t("connections.platformRead") : t("connections.platform")}</span>) : <span className="mode">{t("connections.skill")}</span>}</td>
-                <td><span className={`st ${it.status === "ok" ? "ok" : it.status === "error" ? "review" : "draft"}`} title={it.statusReason ?? ""}>{t(`admin.catalog.states.${it.status ?? "unchecked"}`, { defaultValue: it.status ?? "" })}</span>
+                  : <span className="mode">{it.readOnly ? t("connections.platformRead") : t("connections.platform")}</span>)
+                  : <span className="mode">{it.type === "context" ? t("connections.context") : t("connections.skill")}</span>}</td>
+                <td><span className={`cat-status ${it.status === "ok" ? "ok" : it.status === "error" ? "review" : "draft"}`} title={it.statusReason ?? ""}>{it.type === "context"
+                    ? t(`admin.catalog.contextStates.${it.status ?? "none"}`, { defaultValue: it.status ?? "" })
+                    : t(`admin.catalog.states.${it.status ?? "unchecked"}`, { defaultValue: it.status ?? "" })}</span>
                   {(it.newTools?.length ?? 0) > 0 && <span className="ctools-dot" title={t("admin.catalog.newTools")} aria-label={t("admin.catalog.newTools")} />}</td>
                 <td><Switch on={it.published} onChange={(v) => publish.mutate({ id: it.id, published: v })} /></td>
                 <td style={{ whiteSpace: "nowrap" }}>
                   {it.type === "mcp" && <ActButton busy={running(it.id)} label={t("admin.catalog.check")} busyLabel={t("admin.catalog.checking")} onClick={() => act.mutate({ id: it.id, action: "check" })} />}
-                  {it.type === "skill" && it.source.kind === "git" && <ActButton busy={running(it.id)} label={t("admin.catalog.sync")} busyLabel={t("admin.catalog.syncing")} onClick={() => act.mutate({ id: it.id, action: "sync" })} />}{" "}
+                  {(it.type === "skill" || it.type === "context") && it.source.kind === "git" && <ActButton busy={running(it.id)} label={t("admin.catalog.sync")} busyLabel={t("admin.catalog.syncing")} onClick={() => act.mutate({ id: it.id, action: "sync" })} />}{" "}
                   <button className="btn ghost sm" onClick={() => setEditing(it)}>{t("common.edit")}</button>
                 </td>
               </tr>
@@ -130,9 +137,9 @@ function initialChoice(item: AdminCatalogItem | null): ToolChoice {
   return { allowed, fileArgs: item.fileArgs ?? [], resultArgs: item.resultArgs ?? [], spaceOnly: item.spaceOnlyTools ?? [] };
 }
 
-function EditItem({ item: initial, type, onClose, onDelete, onExisting }: { item: AdminCatalogItem | null; type: "mcp" | "skill"; onClose: () => void;
+function EditItem({ item: initial, type, onClose, onDelete, onExisting }: { item: AdminCatalogItem | null; type: "mcp" | "skill" | "context"; onClose: () => void;
   onDelete: (it: AdminCatalogItem) => void; onExisting: (id: string) => void }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   // the item as the server last returned it: "Save and check" and "Check" refresh it in the form
   const [item, setItem] = useState<AdminCatalogItem | null>(initial);
   const [tools, setTools] = useState<ToolsValue>(() => ({ choice: initialChoice(initial), readOnly: initial?.readOnly ?? true,
@@ -146,8 +153,12 @@ function EditItem({ item: initial, type, onClose, onDelete, onExisting }: { item
   const [srcKind, setSrcKind] = useState(item?.source.kind ?? (type === "mcp" ? "url" : "git"));
   const [url, setUrl] = useState(item?.source.url ?? "");
   const [repo, setRepo] = useState(item?.source.repo ?? "");
-  const [path, setPath] = useState(item?.source.path ?? "agent/skills");
+  const [path, setPath] = useState(item?.source.path ?? (type === "skill" ? "agent/skills" : ""));
   const [ref, setRef] = useState(item?.source.ref ?? "main");
+  // FTR.NAB.CMN-0011 design §3.5: the layout of the repository and what not to deliver
+  const [skillsPath, setSkillsPath] = useState(item?.context?.skillsPath ?? "skills");
+  const [instructionsPath, setInstructionsPath] = useState(item?.context?.instructionsPath ?? "AGENTS.md");
+  const [exclude, setExclude] = useState((item?.context?.exclude ?? []).join("\n"));
   const [mode, setMode] = useState<"personal" | "platform">(item?.mode ?? "personal");
   // FTR.NAB.ADM-0001 design §3.1: OAuth MCP is the first way, and the default of a new item
   const [authKind, setAuthKind] = useState(item?.personalAuth?.kind ?? "mcp_oauth");
@@ -164,6 +175,11 @@ function EditItem({ item: initial, type, onClose, onDelete, onExisting }: { item
   const toSave = async () => {
       const body: Record<string, unknown> = { type, name, title, description,
         source: srcKind === "url" ? { kind: "url", url } : srcKind === "git" ? { kind: "git", repo, path, ref } : { kind: "upload" } };
+      if (type === "context") {
+        body.source = { kind: "git", repo, ref };
+        body.context = { skillsPath, instructionsPath,
+          exclude: exclude.split(/[\n,]/).map((x) => x.trim()).filter(Boolean) };
+      }
       if (type === "mcp") {
         Object.assign(body, { mode, exposure });
         if (item && item.tools.length > 0) {
@@ -224,7 +240,7 @@ function EditItem({ item: initial, type, onClose, onDelete, onExisting }: { item
     onError: openExisting,
   });
   return (
-    <Modal wide title={item ? item.title || item.name : type === "mcp" ? t("admin.catalog.addMcp") : t("admin.catalog.addSkill")} onClose={onClose} footer={<>
+    <Modal wide title={item ? item.title || item.name : type === "mcp" ? t("admin.catalog.addMcp") : type === "context" ? t("admin.catalog.addContext") : t("admin.catalog.addSkill")} onClose={onClose} footer={<>
       {item && <button className="btn danger" onClick={() => onDelete(item)}>{t("common.delete")}</button>}
       <button className="btn ghost" onClick={onClose}>{t("common.cancel")}</button>
       <button className="btn primary" disabled={!name || save.isPending || (choice.fileArgs.length > 0 && fileMaxBytes === null)
@@ -238,6 +254,50 @@ function EditItem({ item: initial, type, onClose, onDelete, onExisting }: { item
       <div className="field"><label htmlFor="ci-desc">{t("admin.catalog.description")}</label><textarea id="ci-desc" className="inp" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} /></div>
       {type === "mcp" ? (
         <div className="field"><label htmlFor="ci-url">URL</label><input id="ci-url" className="inp mono" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://mcp.company.ru/jira" /></div>
+      ) : type === "context" ? (
+        <>
+          <div className="field"><label htmlFor="ci-repo">{t("admin.catalog.repo")}</label>
+            <input id="ci-repo" className="inp mono" value={repo} onChange={(e) => setRepo(e.target.value)} placeholder="https://gitlab.company/dwh/ai-main.git" />
+            <div className="hint">{t("admin.catalog.contextRepoHint")}</div></div>
+          <div className="form-grid">
+            <div className="field"><label htmlFor="ci-ref">{t("admin.catalog.ref")}</label><input id="ci-ref" className="inp mono" value={ref} onChange={(e) => setRef(e.target.value)} /></div>
+            <div className="field"><label htmlFor="ci-card">{t("admin.catalog.contextCard")}</label>
+              <input id="ci-card" className="inp mono" value={instructionsPath} onChange={(e) => setInstructionsPath(e.target.value)} />
+              <div className="hint">{t("admin.catalog.contextCardHint")}</div></div>
+          </div>
+          <div className="field"><label htmlFor="ci-skills">{t("admin.catalog.contextSkills")}</label>
+            <input id="ci-skills" className="inp mono" value={skillsPath} onChange={(e) => setSkillsPath(e.target.value)} />
+            <div className="hint">{t("admin.catalog.contextSkillsHint")}</div></div>
+          <div className="field"><label htmlFor="ci-exclude">{t("admin.catalog.contextExclude")}</label>
+            <textarea id="ci-exclude" className="inp mono" rows={5} value={exclude} onChange={(e) => setExclude(e.target.value)} />
+            <div className="hint">{t("admin.catalog.contextExcludeHint")}</div></div>
+          {item && (
+            <div className="field"><label>{t("admin.catalog.contextSync")}</label>
+              <div className="small">
+                <span className={`cat-status ${item.status === "ok" ? "ok" : item.status === "error" ? "review" : "draft"}`} title={item.statusReason ?? ""}>
+                  {t(`admin.catalog.contextStates.${item.status ?? "none"}`, { defaultValue: item.status ?? "" })}
+                </span>
+                {item.statusReason && <div className="err-text">{item.statusReason}</div>}
+                <div className="muted" style={{ marginTop: 6 }}>{t("admin.catalog.contextLine", {
+                  skills: item.skills.length,
+                  mb: ((item.context?.sizeBytes ?? 0) / 1048576).toFixed(1),
+                  files: item.context?.files ?? 0,
+                  date: item.syncedAt ? dateTime(item.syncedAt, intlLocale(i18n.language)) : "—",
+                })}</div>
+                {item.skills.length > 0 && <div className="chips" style={{ marginTop: 6 }}>{item.skills.map((n) => <span className="chip" key={n}>{n}</span>)}</div>}
+                {(item.context?.exclude?.length ?? 0) > 0 && <div className="muted" style={{ marginTop: 6 }}>{item.context!.exclude.join(", ")}</div>}
+              </div></div>
+          )}
+          {item?.context?.connections && item.context.connections.length > 0 && (
+            <div className="field"><label>{t("admin.catalog.contextConnections")}</label>
+              <div className="chips">{item.context.connections.map((c) => (
+                <span className="chip" key={c.name}>{c.name}{c.required ? "" : " ·"}</span>
+              ))}</div></div>
+          )}
+          {exclude.trim() === "" && (
+            <div className="llmerr amber">{t("admin.catalog.contextExcludeWarning")}</div>
+          )}
+        </>
       ) : (
         <>
           <div className="field"><label>{t("admin.catalog.source")}</label>

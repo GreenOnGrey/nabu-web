@@ -316,7 +316,17 @@
       "all": "Todo",
       "connected": "Conectado",
       "mcp": "MCP",
-      "skill": "Skills"
+      "skill": "Skills",
+      "context": "Contextos"
+    },
+    "context": "contexto",
+    "syncedAt": "Sincronizado {date}",
+    "missingPrefix": "No conectado:",
+    "contextOnly": "Solo se puede usar un contexto a la vez",
+    "replace": {
+      "title": "¿Reemplazar el contexto?",
+      "text": "Ahora está conectado «{current}» ({skills, plural, one {# skill} other {# skills}}, sincronizado {when}). Se desconectará y en su lugar se conectará «{next}» ({nextSkills, plural, one {# skill} other {# skills}}, sincronizado {nextWhen}). Los archivos del contexto anterior desaparecerán del espacio del agente.",
+      "confirm": "Reemplazar"
     },
     "personal": "personal",
     "platform": "plataforma",
@@ -545,6 +555,21 @@
       "title": "Catálogo",
       "addMcp": "Añadir MCP",
       "addSkill": "Añadir skills",
+      "addContext": "Añadir contexto",
+      "contextLine": "{skills, plural, one {# skill} other {# skills}} · {mb} MB · {files, plural, one {# archivo} other {# archivos}} · sincronizado {date}",
+      "contextRepoHint": "Dirección HTTPS completa del repositorio git; la forma corta owner/name no vale para un contexto",
+      "contextCard": "Ruta a la tarjeta",
+      "contextCardHint": "Como máximo 10 KB; vacío — sin instrucciones",
+      "contextSkills": "Ruta a los skills",
+      "contextSkillsHint": "Vacío — sin skills",
+      "contextExclude": "Exclusiones",
+      "contextExcludeHint": "Una ruta o máscara por línea; .git siempre se excluye",
+      "contextConnections": "Conexiones de context.yaml",
+      "contextStates": {
+        "ok": "Listo",
+        "error": "Error de sincronización",
+        "none": "Sin sincronizar"
+      },
       "item": "Elemento",
       "source": "Origen",
       "mode": "Acceso",
@@ -643,7 +668,9 @@
         "confirm": "Las conexiones de los usuarios se restablecerán: deberán volver a conectarse y, hasta entonces, su recopilación de comunicaciones se pausa.",
         "done": "El cliente se registró de nuevo",
         "manual": "Rellenar manualmente"
-      }
+      },
+      "contextSync": "Sincronización",
+      "contextExcludeWarning": "El agente recibirá todo el árbol, pruebas y aceptación incluidas. Compruebe que el repositorio no tenga trampas ni claves."
     },
     "service-agents": {
       "title": "Agentes de servicio",
@@ -1523,7 +1550,15 @@
     "meeting_not_found": "Reunión no encontrada.",
     "meeting_busy": "Esta reunión ya se está procesando.",
     "comm_budget": "Se agotó el límite mensual de la memoria.",
-    "invalid_subordinate": "Solo una persona con email puede ser subordinada."
+    "invalid_subordinate": "Solo una persona con email puede ser subordinada.",
+    "context_exists": "Ya hay un contexto conectado: reemplace el actual",
+    "context_path_invalid": "La ruta debe ser relativa y estar dentro del repositorio",
+    "context_snapshot_too_large": "La instantánea supera el límite: 64 MB o 5000 archivos",
+    "context_skills_invalid": "Un directorio de skills no tiene el formato esperado: minúsculas con guiones y SKILL.md dentro",
+    "context_card_missing": "El archivo de la tarjeta no está en el repositorio",
+    "context_card_too_large": "La tarjeta supera los 10 KB",
+    "context_secret_file": "El repositorio contiene un archivo de entorno o una clave: instantánea rechazada",
+    "context_read_only": "El contexto es de solo lectura: cámbielo en su repositorio"
   },
   "comm": {
     "lead": "Lo que el agente sabe de usted y de su correspondencia de trabajo",
