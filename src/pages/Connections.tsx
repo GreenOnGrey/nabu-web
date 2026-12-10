@@ -32,6 +32,20 @@ export function connectionStatus(item: Pick<CatalogItem, "connected" | "accessSt
   }
 }
 
+/** The actions of a catalog card (FTR.NAB.CMN-0001 R11, design §3 п. 5): a
+ * refused personal access is renewed — the card offers «Reconnect» alone and
+ * takes its state from the one footer, so «Reconnect required» is drawn once.
+ * «Revoke access» stays for a healthy and an expired connection. */
+export function cardActions(item: Pick<CatalogItem, "connected" | "needsReconnect">) {
+  const refused = item.connected && item.needsReconnect;
+  return {
+    state: !refused,
+    reconnect: refused,
+    revoke: item.connected && !item.needsReconnect,
+    connect: !item.connected,
+  };
+}
+
 /** The action of the connect button (FTR.NAB.CMN-0011 R7): a user has one
  * context, so connecting another one asks to replace the current — the dialog
  * names both contexts and what changes. */
@@ -130,27 +144,7 @@ export function ConnectionsPage() {
                 </>
               )}
             </div>
-            <div className={`acts${it.needsReconnect ? " stacked" : ""}`}>
-              <span className={`conn-state small ${it.needsReconnect ? "err-t" : it.connected ? "ok-t" : it.status === "unavailable" ? "err-t" : "muted"}`}>
-                {it.needsReconnect ? t("connections.reconnectRequired") : it.connected ? t("connections.connected") : t(`connections.status.${it.status}`)}
-              </span>
-              {it.connected ? (
-                <span className="conn-actions">
-                  {it.needsReconnect && (
-                    <button className="btn sm primary" disabled={connect.isPending} onClick={() => connectItem(it)}>
-                      {t("connections.reconnect")}
-                    </button>
-                  )}
-                  <button className="btn sm" onClick={() => disconnect.mutate(it.id)}>
-                    {it.mode === "personal" ? t("connections.revoke") : t("connections.disable")}
-                  </button>
-                </span>
-              ) : (
-                <button className="btn sm primary" disabled={connect.isPending} onClick={() => connectItem(it)}>
-                  {t("connections.connect")}
-                </button>
-              )}
-            </div>
+            <CardActions item={it} pending={connect.isPending} onConnect={() => connectItem(it)} onDisconnect={() => disconnect.mutate(it.id)} />
             {it.type === "context" ? (
               <div className="conn-status">
                 {[
@@ -180,6 +174,32 @@ export function ConnectionsPage() {
           })}</p>
           {replace.error && <div className="err-text">{errorText(t, replace.error)}</div>}
         </Modal>
+      )}
+    </div>
+  );
+}
+
+/** The row of the actions of a card (FTR.NAB.CMN-0001 R11, design §3 п. 5). */
+function CardActions({ item, pending, onConnect, onDisconnect }: {
+  item: CatalogItem; pending: boolean; onConnect: () => void; onDisconnect: () => void;
+}) {
+  const { t } = useTranslation();
+  const actions = cardActions(item);
+  return (
+    <div className="acts">
+      {actions.state && (
+        <span className={`conn-state small ${item.connected ? "ok-t" : item.status === "unavailable" ? "err-t" : "muted"}`}>
+          {item.connected ? t("connections.connected") : t(`connections.status.${item.status}`)}
+        </span>
+      )}
+      {actions.reconnect && (
+        <button className="btn sm primary" disabled={pending} onClick={onConnect}>{t("connections.reconnect")}</button>
+      )}
+      {actions.revoke && (
+        <button className="btn sm" onClick={onDisconnect}>{item.mode === "personal" ? t("connections.revoke") : t("connections.disable")}</button>
+      )}
+      {actions.connect && (
+        <button className="btn sm primary" disabled={pending} onClick={onConnect}>{t("connections.connect")}</button>
       )}
     </div>
   );

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { connectAction, connectionStatus } from "./Connections";
+import { cardActions, connectAction, connectionStatus } from "./Connections";
 
 describe("connection access status", () => {
   it("FTR.NAB.CMN-0001 CAT-16 maps every state to one footer", () => {
@@ -12,6 +12,15 @@ describe("connection access status", () => {
     expect(connectionStatus({ ...base, accessState: "none" })).toEqual({ key: "connections.reconnectRequired", tone: "err-t" });
     expect(connectionStatus({ ...base, accessState: "valid" })).toEqual({ key: "connections.reconnectRequired", tone: "err-t" });
     expect(connectionStatus({ ...base, connected: false, accessState: "none" })).toBeNull();
+  });
+});
+
+describe("the actions of a catalog card", () => {
+  it("FTR.NAB.CMN-0001 CAT-12: a refused access is renewed, not revoked, and its state is drawn once", () => {
+    const healthy = { connected: true, needsReconnect: false };
+    expect(cardActions(healthy)).toEqual({ state: true, reconnect: false, revoke: true, connect: false });
+    expect(cardActions({ ...healthy, needsReconnect: true })).toEqual({ state: false, reconnect: true, revoke: false, connect: false });
+    expect(cardActions({ connected: false, needsReconnect: false })).toEqual({ state: true, reconnect: false, revoke: false, connect: true });
   });
 });
 
