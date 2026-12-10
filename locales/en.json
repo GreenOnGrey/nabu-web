@@ -316,7 +316,17 @@
       "all": "All",
       "connected": "Connected",
       "mcp": "MCP",
-      "skill": "Skills"
+      "skill": "Skills",
+      "context": "Contexts"
+    },
+    "context": "context",
+    "syncedAt": "Synced {date}",
+    "missingPrefix": "Not connected:",
+    "contextOnly": "Only one context can be used at a time",
+    "replace": {
+      "title": "Replace the context?",
+      "text": "«{current}» is connected now ({skills, plural, one {# skill} other {# skills}}, synced {when}). It will be disconnected and «{next}» will be connected instead ({nextSkills, plural, one {# skill} other {# skills}}, synced {nextWhen}). The files of the previous context disappear from the space of the agent.",
+      "confirm": "Replace"
     },
     "personal": "personal",
     "platform": "platform",
@@ -545,6 +555,21 @@
       "title": "Catalog",
       "addMcp": "Add MCP",
       "addSkill": "Add skills",
+      "addContext": "Add a context",
+      "contextLine": "{skills, plural, one {# skill} other {# skills}} · {mb} MB · {files, plural, one {# file} other {# files}} · synced {date}",
+      "contextRepoHint": "A full HTTPS git address; the owner/name short form is not supported for a context",
+      "contextCard": "Path to the card",
+      "contextCardHint": "At most 10 KB; empty — no instructions",
+      "contextSkills": "Path to the skills",
+      "contextSkillsHint": "Empty — no skills",
+      "contextExclude": "Exclusions",
+      "contextExcludeHint": "One path or mask per line; .git is always excluded",
+      "contextConnections": "Connections from context.yaml",
+      "contextStates": {
+        "ok": "Ready",
+        "error": "Sync failed",
+        "none": "Not synced"
+      },
       "item": "Item",
       "source": "Source",
       "mode": "Access",
@@ -643,7 +668,9 @@
         "confirm": "The connections of users will be reset: they connect again, and their collection of communications pauses until then.",
         "done": "The client is registered again",
         "manual": "Fill in manually"
-      }
+      },
+      "contextSync": "Synchronization",
+      "contextExcludeWarning": "The agent will get the whole tree, tests and acceptance included. Check that the repository has no traps or keys."
     },
     "service-agents": {
       "title": "Service agents",
@@ -1523,7 +1550,15 @@
     "meeting_not_found": "Meeting not found.",
     "meeting_busy": "This meeting is already being processed.",
     "comm_budget": "The monthly limit of the memory is spent.",
-    "invalid_subordinate": "Only a person with an email can be a subordinate."
+    "invalid_subordinate": "Only a person with an email can be a subordinate.",
+    "context_exists": "A context is already connected — replace the current one",
+    "context_path_invalid": "The path must be relative and inside the repository",
+    "context_snapshot_too_large": "The snapshot is over the limit: 64 MB or 5000 files",
+    "context_skills_invalid": "A skills directory has the wrong form: lower-case words with dashes and SKILL.md inside",
+    "context_card_missing": "The card file is not in the repository",
+    "context_card_too_large": "The card is larger than 10 KB",
+    "context_secret_file": "The repository has a file of environment or keys — the snapshot was refused",
+    "context_read_only": "The context is read-only: change it in its repository"
   },
   "comm": {
     "lead": "What the agent knows about you and your work correspondence",
