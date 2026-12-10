@@ -1354,6 +1354,7 @@
     "user_blocked": "Der Zugang für Ihr Konto ist gesperrt.",
     "agent_not_configured": "Der Agent ist noch nicht eingerichtet.",
     "agent_unavailable": "Der Agent ist vorübergehend nicht verfügbar.",
+    "access_unavailable": "Der Zugang konnte nicht erneuert werden: Der Anbieter hat nicht geantwortet. Erneut versuchen.",
     "model_not_available": "Das Modell ist nicht verfügbar.",
     "conversation_archived": "Das Thema ist archiviert.",
     "empty_message": "Die Nachricht ist leer.",

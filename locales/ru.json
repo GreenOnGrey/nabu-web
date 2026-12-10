@@ -1354,6 +1354,7 @@
     "user_blocked": "Доступ для вашей учётной записи закрыт.",
     "agent_not_configured": "Агент ещё не настроен.",
     "agent_unavailable": "Агент временно недоступен.",
+    "access_unavailable": "Не удалось обновить доступ: провайдер не ответил. Попробуйте ещё раз.",
     "model_not_available": "Модель недоступна.",
     "conversation_archived": "Тема в архиве.",
     "empty_message": "Сообщение пустое.",

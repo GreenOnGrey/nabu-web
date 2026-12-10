@@ -1354,6 +1354,7 @@
     "user_blocked": "El acceso de su cuenta está cerrado.",
     "agent_not_configured": "El agente aún no está configurado.",
     "agent_unavailable": "El agente no está disponible temporalmente.",
+    "access_unavailable": "No se pudo renovar el acceso: el proveedor no respondió. Inténtalo de nuevo.",
     "model_not_available": "El modelo no está disponible.",
     "conversation_archived": "El tema está archivado.",
     "empty_message": "El mensaje está vacío.",
