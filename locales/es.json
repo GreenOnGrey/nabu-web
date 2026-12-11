@@ -557,7 +557,7 @@
       "addSkill": "Añadir skills",
       "addContext": "Añadir contexto",
       "contextLine": "{skills, plural, one {# skill} other {# skills}} · {mb} MB · {files, plural, one {# archivo} other {# archivos}} · sincronizado {date}",
-      "contextRepoHint": "Dirección HTTPS completa del repositorio git; la forma corta owner/name no vale para un contexto",
+      "contextRepoHint": "`owner/repo` en GitHub, `host/group/repo` en el host de la empresa o una dirección completa. La forma corta se guarda completa",
       "contextCard": "Ruta a la tarjeta",
       "contextCardHint": "Como máximo 10 KB; vacío — sin instrucciones",
       "contextSkills": "Ruta a los skills",
