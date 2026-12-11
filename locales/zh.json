@@ -1354,6 +1354,7 @@
     "user_blocked": "您的账号已被禁止访问。",
     "agent_not_configured": "智能体尚未配置。",
     "agent_unavailable": "智能体暂时不可用。",
+    "access_unavailable": "无法续期访问权限：提供方未响应。请重试。",
     "model_not_available": "该模型不可用。",
     "conversation_archived": "该话题已归档。",
     "empty_message": "消息为空。",
