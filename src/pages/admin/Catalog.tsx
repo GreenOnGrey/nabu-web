@@ -257,7 +257,7 @@ function EditItem({ item: initial, type, onClose, onDelete, onExisting }: { item
       ) : type === "context" ? (
         <>
           <div className="field"><label htmlFor="ci-repo">{t("admin.catalog.repo")}</label>
-            <input id="ci-repo" className="inp mono" value={repo} onChange={(e) => setRepo(e.target.value)} placeholder="https://gitlab.company/dwh/ai-main.git" />
+            <input id="ci-repo" className="inp mono" value={repo} onChange={(e) => setRepo(e.target.value)} placeholder="owner/repo" />
             <div className="hint">{t("admin.catalog.contextRepoHint")}</div></div>
           <div className="form-grid">
             <div className="field"><label htmlFor="ci-ref">{t("admin.catalog.ref")}</label><input id="ci-ref" className="inp mono" value={ref} onChange={(e) => setRef(e.target.value)} /></div>

@@ -557,7 +557,7 @@
       "addSkill": "添加技能",
       "addContext": "添加上下文",
       "contextLine": "{skills, plural, other {# 个技能}} · {mb} MB · {files, plural, other {# 个文件}} · 已于 {date} 同步",
-      "contextRepoHint": "git 仓库的完整 HTTPS 地址；上下文不支持 owner/name 简写",
+      "contextRepoHint": "GitHub 上的 `owner/repo`、自己主机上的 `host/group/repo` 或完整地址。简写会保存为完整地址",
       "contextCard": "卡片路径",
       "contextCardHint": "不超过 10 KB；留空则没有指令",
       "contextSkills": "技能路径",
