@@ -8,13 +8,8 @@
 .ccard .d{font-size:13px;color:var(--text-2);flex:1}
 .ccard .acts{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-top:6px}
 .ccard .conn-status{font-size:12px;margin-top:auto;align-self:flex-end;text-align:right}
-/* FTR.NAB.CMN-0001 R11: «reconnect required» takes its own line, the two
-   actions stay together */
-.ccard .acts.stacked{flex-wrap:wrap;justify-content:flex-start}
-.ccard .acts.stacked .conn-state{flex:1 1 100%}
-.ccard .conn-actions{display:flex;gap:6px;flex-wrap:nowrap;white-space:nowrap}
-.ccard .conn-actions > *{flex:0 0 auto}
-.ccard .acts.stacked .conn-actions{width:100%;flex-direction:column;align-items:flex-start}
+/* FTR.NAB.CMN-0001 R11: a refused card has the single action «Reconnect»; its
+   state is drawn once, by the footer. */
 .mode{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--surface-2);color:var(--text-2);white-space:nowrap}
 /* FTR.NAB.CMN-0011 design §3.4: the state of a catalog item. The kit styles .st and
    .st.draft only; the product owns the ready/failed variants until the kit has them. */
