@@ -7,9 +7,6 @@ import { errorText } from "../../lib/errors";
 import { Icon, Modal, useToast } from "@green-on-grey/ui-kit";
 
 interface Archive { retentionDays: number; willPurge?: number }
-/** The intervals of the collection of communications (FTR.NAB.CMN-0003 R13). */
-interface CollectIntervals { availableIntervals: string[]; defaultInterval: string }
-const ALL_INTERVALS = ["15m", "1h", "4h", "1d"] as const;
 /** The model of live dictation (FTR.NAB.CHAT-0007 R8): absent when the deployment serves none. */
 export interface VoiceStream { configured: boolean; ok: boolean; engine?: string; model?: string; languages?: string[]; error?: string }
 export interface Voice { configured: boolean; ok: boolean; url?: string; error?: string; stream?: VoiceStream }
@@ -33,17 +30,6 @@ export function SettingsAdmin() {
   const harness = useQuery({ queryKey: ["admin", "harnesses"], queryFn: () => api.get<{ items: Harness[] }>("/admin/api/v1/harnesses") });
   // FTR.NAB.CHAT-0001 R22: the recognizer of speech
   const voice = useQuery({ queryKey: ["admin", "voice"], queryFn: () => api.get<Voice>("/admin/api/v1/voice") });
-  const intervals = useQuery({ queryKey: ["admin", "settings", "memory-collect"], queryFn: () => api.get<CollectIntervals>("/admin/api/v1/settings/memory-collect") });
-  const [iv, setIv] = useState<CollectIntervals | null>(null);
-  const putIntervals = useMutation({
-    mutationFn: (v: CollectIntervals) => api.put<CollectIntervals>("/admin/api/v1/settings/memory-collect", { availableIntervals: v.availableIntervals, defaultInterval: v.defaultInterval }),
-    onSuccess: (r) => {
-      setIv(r);
-      qc.invalidateQueries({ queryKey: ["memory", "intervals"] });
-      toast({ kind: "ok", title: t("common.saved") });
-    },
-    onError: (e) => toast({ kind: "error", title: errorText(t, e) }),
-  });
   const days = edited ?? (cur.data ? String(cur.data.retentionDays) : "");
   const n = Number(days);
   const valid = Number.isInteger(n) && n >= 1 && n <= 3650;
@@ -72,40 +58,6 @@ export function SettingsAdmin() {
           <div className="hint">{t("admin.settings.retentionHint")}</div>
         </div>
       </div>
-      {/* FTR.NAB.CMN-0003 R13: the intervals of the collection the installation offers and its default */}
-      {intervals.data && (
-        <div className="svc" style={{ maxWidth: 560, marginTop: 14 }}>
-          <div className="h"><Icon name="clock" /><b>{t("admin.settings.intervals")}</b></div>
-          <div className="hint">{t("admin.settings.intervalsHint")}</div>
-          <div className="row" style={{ gap: 12, flexWrap: "wrap", marginTop: 8 }}>
-            {ALL_INTERVALS.map((i) => {
-              const shown = iv ?? intervals.data;
-              const on = shown.availableIntervals.includes(i);
-              return (
-                <label key={i} className="row" style={{ gap: 6 }}>
-                  <input type="checkbox" checked={on} onChange={() => {
-                    const available = on ? shown.availableIntervals.filter((x) => x !== i) : [...shown.availableIntervals, i]
-                      .sort((a, b) => ALL_INTERVALS.indexOf(a as typeof ALL_INTERVALS[number]) - ALL_INTERVALS.indexOf(b as typeof ALL_INTERVALS[number]));
-                    if (available.length === 0) return; // an installation always offers one interval
-                    setIv({ availableIntervals: available, defaultInterval: available.includes(shown.defaultInterval) ? shown.defaultInterval : available[0] });
-                  }} />
-                  {t(`comm.tasks.intervals.${i}`)}
-                </label>
-              );
-            })}
-          </div>
-          <div className="row" style={{ gap: 8, marginTop: 10 }}>
-            <label htmlFor="mc-def" className="muted">{t("admin.settings.defaultInterval")}</label>
-            <select id="mc-def" className="sel" value={(iv ?? intervals.data).defaultInterval} onChange={(e) => {
-              const shown = iv ?? intervals.data;
-              setIv({ availableIntervals: shown.availableIntervals, defaultInterval: e.target.value });
-            }}>
-              {(iv ?? intervals.data).availableIntervals.map((i) => <option key={i} value={i}>{t(`comm.tasks.intervals.${i}`)}</option>)}
-            </select>
-            <button className="btn primary" disabled={!iv || putIntervals.isPending} onClick={() => iv && putIntervals.mutate(iv)}>{t("common.save")}</button>
-          </div>
-        </div>
-      )}
       {harness.data?.items.map((h) => (
         <div key={h.name} className="svc" style={{ maxWidth: 560, marginTop: 14 }}>
           <div className="h"><Icon name="box" /><b>{t("admin.settings.harness", { name: t(`admin.settings.harnessNames.${h.name}`, { defaultValue: h.name }) })}</b></div>

@@ -1061,9 +1061,6 @@
       "lead": "Settings of the instance.",
       "retention": "Retention of archived accounts",
       "days": "days",
-      "intervals": "Collection intervals",
-      "intervalsHint": "The intervals the memory collector offers to the users; a new task takes the default one.",
-      "defaultInterval": "Default interval",
       "retentionHint": "After this time an archived account and its data are deleted for good. The same time is kept for the data of a group agent removed from its group.",
       "confirmTitle": "Retention of the archive",
       "confirmText": "The new retention of {days} days applies to all archived accounts.",
@@ -1157,6 +1154,9 @@
       "warmAll": "Warm reserve · every active owner"
     },
     "comm": {
+      "intervals": "Collection intervals",
+      "intervalsHint": "The intervals the memory collector offers to the users; a new task takes the default one.",
+      "defaultInterval": "Default interval",
       "title": "Memory of communications",
       "lead": "Users switch the collection of their mail and messengers on themselves, after their consent.",
       "enabled": "Allow the memory of communications",
