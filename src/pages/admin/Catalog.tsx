@@ -258,7 +258,7 @@ function EditItem({ item: initial, type, onClose, onDelete, onExisting }: { item
         <>
           <div className="field"><label htmlFor="ci-repo">{t("admin.catalog.repo")}</label>
             <input id="ci-repo" className="inp mono" value={repo} onChange={(e) => setRepo(e.target.value)} placeholder="owner/repo" />
-            <div className="hint">{t("admin.catalog.contextRepoHint")}</div></div>
+            <div className="hint">{t("admin.catalog.repoHint")}</div></div>
           <div className="form-grid">
             <div className="field"><label htmlFor="ci-ref">{t("admin.catalog.ref")}</label><input id="ci-ref" className="inp mono" value={ref} onChange={(e) => setRef(e.target.value)} /></div>
             <div className="field"><label htmlFor="ci-card">{t("admin.catalog.contextCard")}</label>
@@ -307,7 +307,9 @@ function EditItem({ item: initial, type, onClose, onDelete, onExisting }: { item
           </div>
           {srcKind === "git" ? (
             <div className="form-grid">
-              <div className="field"><label htmlFor="ci-repo">{t("admin.catalog.repo")}</label><input id="ci-repo" className="inp mono" value={repo} onChange={(e) => setRepo(e.target.value)} placeholder="company/agent-skills" /></div>
+              <div className="field"><label htmlFor="ci-repo">{t("admin.catalog.repo")}</label>
+                <input id="ci-repo" className="inp mono" value={repo} onChange={(e) => setRepo(e.target.value)} placeholder="owner/repo" />
+                <div className="hint">{t("admin.catalog.repoHint")}</div></div>
               <div className="field"><label htmlFor="ci-path">{t("admin.catalog.path")}</label><input id="ci-path" className="inp mono" value={path} onChange={(e) => setPath(e.target.value)} /></div>
               <div className="field"><label htmlFor="ci-ref">{t("admin.catalog.ref")}</label><input id="ci-ref" className="inp mono" value={ref} onChange={(e) => setRef(e.target.value)} /></div>
             </div>

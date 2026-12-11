@@ -557,7 +557,7 @@
       "addSkill": "Add skills",
       "addContext": "Add a context",
       "contextLine": "{skills, plural, one {# skill} other {# skills}} · {mb} MB · {files, plural, one {# file} other {# files}} · synced {date}",
-      "contextRepoHint": "`owner/repo` on GitHub, `host/group/repo` on the host of the company, or a full address. The short form is saved as the full one",
+      "repoHint": "`owner/repo` on GitHub, `host/group/repo` on the host of the company, or a full address. The short form is saved as the full one",
       "contextCard": "Path to the card",
       "contextCardHint": "At most 10 KB; empty — no instructions",
       "contextSkills": "Path to the skills",

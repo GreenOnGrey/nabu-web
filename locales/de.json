@@ -557,7 +557,7 @@
       "addSkill": "Skills hinzufügen",
       "addContext": "Kontext hinzufügen",
       "contextLine": "{skills, plural, one {# Skill} other {# Skills}} · {mb} MB · {files, plural, one {# Datei} other {# Dateien}} · synchronisiert {date}",
-      "contextRepoHint": "`owner/repo` auf GitHub, `host/group/repo` auf dem eigenen Host oder eine vollständige Adresse. Die Kurzform wird vollständig gespeichert",
+      "repoHint": "`owner/repo` auf GitHub, `host/group/repo` auf dem eigenen Host oder eine vollständige Adresse. Die Kurzform wird vollständig gespeichert",
       "contextCard": "Pfad zur Karte",
       "contextCardHint": "Höchstens 10 KB; leer — ohne Anweisungen",
       "contextSkills": "Pfad zu den Skills",
