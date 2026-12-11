@@ -12,8 +12,8 @@ import { Combobox, Icon, Modal, Select, Switch, useToast, type ComboItem } from 
 import { noteWhen, sourceTitle } from "./tags";
 import { digestChannels } from "./digest";
 import { SUBORDINATE_LIMIT, addSubordinate, cleanSubordinates, subordinateLabel } from "./subordinates";
+import { useCollectIntervals } from "./intervals";
 
-const INTERVALS = ["15m", "1h", "4h", "1d"] as const;
 const DAYS = [1, 2, 3, 4, 5, 6, 7] as const;
 
 type Patch = { enabled?: boolean; settings?: Partial<CollectSettings & DigestSettings> };
@@ -169,6 +169,7 @@ function CollectSettingsForm({ state, value, disabled, error, onChange }: {
   state: CommState; value: CollectSettings; disabled: boolean; error?: unknown; onChange: (s: Partial<CollectSettings>) => void;
 }) {
   const { t } = useTranslation();
+  const intervals = useCollectIntervals();
   const has = (itemId: string, source: string) => value.sources.some((s) => s.itemId === itemId && s.source === source);
   return (
     <>
@@ -184,7 +185,7 @@ function CollectSettingsForm({ state, value, disabled, error, onChange }: {
       <div className="kvrow"><span className="muted">{t("comm.tasks.interval")}</span>
         {/* the row of the kit keeps one height of the select with the fields of the card (R27) */}
         <div className="ctlrow lg"><select className="sel" value={value.interval} disabled={disabled} onChange={(e) => onChange({ interval: e.target.value as CollectSettings["interval"] })} aria-label={t("comm.tasks.interval")}>
-          {INTERVALS.map((i) => <option key={i} value={i}>{t(`comm.tasks.intervals.${i}`)}</option>)}
+          {intervals.map((i) => <option key={i} value={i}>{t(`comm.tasks.intervals.${i}`)}</option>)}
         </select></div></div>
       <div className="kvrow"><span className="muted">{t("comm.tasks.hours")}</span>
         <Switch on={value.roundTheClock} disabled={disabled} onChange={(on) => onChange({ roundTheClock: on })} label={t("comm.tasks.roundTheClock")} /></div>
@@ -362,6 +363,7 @@ function Exclusions({ value, disabled, onChange }: { value: CollectSettings["exc
 /** The first switching on of the collection (R21, design §3.2): the consent,
  * the sources and the exclusions, the schedule. */
 function Wizard({ state, task, onClose, onDone }: { state: CommState; task: MemoryTask; onClose: () => void; onDone: () => void }) {
+  const intervals = useCollectIntervals();
   const { t } = useTranslation();
   const toast = useToast();
   const [step, setStep] = useState(state.consentAt ? 1 : 0);
@@ -413,7 +415,7 @@ function Wizard({ state, task, onClose, onDone }: { state: CommState; task: Memo
       {step === 2 && (
         <>
           <div className="kvrow top"><span className="muted">{t("comm.tasks.interval")}</span>
-            <span className="chips">{INTERVALS.map((i) => <button key={i} type="button" className={`chip${settings.interval === i ? " on" : ""}`} aria-pressed={settings.interval === i} onClick={() => setSettings({ ...settings, interval: i })}>{t(`comm.tasks.intervals.${i}`)}</button>)}</span></div>
+            <span className="chips">{intervals.map((i) => <button key={i} type="button" className={`chip${settings.interval === i ? " on" : ""}`} aria-pressed={settings.interval === i} onClick={() => setSettings({ ...settings, interval: i as CollectSettings["interval"] })}>{t(`comm.tasks.intervals.${i}`)}</button>)}</span></div>
           <div className="kvrow"><span className="muted">{t("comm.tasks.hours")}</span>
             <Switch on={settings.roundTheClock} onChange={(on) => setSettings({ ...settings, roundTheClock: on })} label={t("comm.tasks.roundTheClock")} /></div>
           <div className="kvrow top"><span className="muted">{t("comm.wizard.digests")}</span>
