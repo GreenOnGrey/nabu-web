@@ -557,7 +557,7 @@
       "addSkill": "Добавить скиллы",
       "addContext": "Добавить контекст",
       "contextLine": "{skills, plural, one {# скилл} few {# скилла} many {# скиллов} other {# скилла}} · {mb} МБ · {files, plural, one {# файл} few {# файла} many {# файлов} other {# файла}} · синхронизирован {date}",
-      "contextRepoHint": "`owner/repo` на GitHub, `host/group/repo` на своём хосте или полный адрес. Сокращение сохраняется полным",
+      "repoHint": "`owner/repo` на GitHub, `host/group/repo` на своём хосте или полный адрес. Сокращение сохраняется полным",
       "contextCard": "Путь к карточке",
       "contextCardHint": "Не больше 10 КБ; пусто — без инструкции",
       "contextSkills": "Путь к скиллам",
