@@ -1061,9 +1061,6 @@
       "lead": "Einstellungen der Instanz.",
       "retention": "Aufbewahrung archivierter Konten",
       "days": "Tage",
-      "intervals": "Sammelintervalle",
-      "intervalsHint": "Welche Intervalle der Speichersammler den Nutzern anbietet; eine neue Aufgabe erhält das Standardintervall.",
-      "defaultInterval": "Standardintervall",
       "retentionHint": "Nach dieser Zeit werden ein archiviertes Konto und seine Daten endgültig gelöscht. Ebenso lange bleiben Daten eines aus der Gruppe entfernten Gruppenagenten.",
       "confirmTitle": "Aufbewahrung des Archivs",
       "confirmText": "Die neue Aufbewahrung von {days} Tagen gilt für alle archivierten Konten.",
@@ -1157,6 +1154,9 @@
       "warmAll": "Warme Reserve · alle Aktiven"
     },
     "comm": {
+      "intervals": "Sammelintervalle",
+      "intervalsHint": "Welche Intervalle der Speichersammler den Nutzern anbietet; eine neue Aufgabe erhält das Standardintervall.",
+      "defaultInterval": "Standardintervall",
       "title": "Kommunikationsgedächtnis",
       "lead": "Nutzer schalten die Erfassung ihrer Mail und Messenger selbst ein, nach ihrer Einwilligung.",
       "enabled": "Kommunikationsgedächtnis erlauben",

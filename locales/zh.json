@@ -1061,9 +1061,6 @@
       "lead": "实例设置。",
       "retention": "归档账户保留期",
       "days": "天",
-      "intervals": "采集间隔",
-      "intervalsHint": "记忆采集器向用户提供的间隔；新任务采用默认间隔。",
-      "defaultInterval": "默认间隔",
       "retentionHint": "超过此期限后，归档账户及其数据将被永久删除。被移出群组的群组代理数据也保留同样的时间。",
       "confirmTitle": "归档保留期",
       "confirmText": "新的保留期 {days} 天适用于所有归档账户。",
@@ -1157,6 +1154,9 @@
       "warmAll": "预热储备 · 所有活跃所有者"
     },
     "comm": {
+      "intervals": "采集间隔",
+      "intervalsHint": "记忆采集器向用户提供的间隔；新任务采用默认间隔。",
+      "defaultInterval": "默认间隔",
       "title": "沟通记忆",
       "lead": "用户在同意后自行开启邮件和即时通讯的收集。",
       "enabled": "允许沟通记忆",

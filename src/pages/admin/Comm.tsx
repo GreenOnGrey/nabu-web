@@ -35,6 +35,58 @@ export function CommAdmin() {
   );
 }
 
+/** The intervals of the collection the installation offers and the default of a new task (R13): the same setting
+ *  a user sees in the form of the task. */
+function Intervals() {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const toast = useToast();
+  const cur = useQuery({ queryKey: ["admin", "settings", "memory-collect"], queryFn: () => api.get<CollectIntervals>("/admin/api/v1/settings/memory-collect") });
+  const [edited, setEdited] = useState<CollectIntervals | null>(null);
+  const save = useMutation({
+    mutationFn: (v: CollectIntervals) => api.put<CollectIntervals>("/admin/api/v1/settings/memory-collect", { availableIntervals: v.availableIntervals, defaultInterval: v.defaultInterval }),
+    onSuccess: (r) => {
+      setEdited(r);
+      qc.invalidateQueries({ queryKey: ["memory", "intervals"] });
+      toast({ kind: "ok", title: t("common.saved") });
+    },
+    onError: (e) => toast({ kind: "error", title: errorText(t, e) }),
+  });
+  if (!cur.data) return null;
+  const v = edited ?? cur.data;
+  return (
+    <>
+      <div className="row" style={{ gap: 12, flexWrap: "wrap" }}>
+        {ALL_INTERVALS.map((i) => {
+          const on = v.availableIntervals.includes(i);
+          return (
+            <label key={i} className="row" style={{ gap: 6 }}>
+              <input type="checkbox" checked={on} disabled={save.isPending} onChange={() => {
+                const available = (on ? v.availableIntervals.filter((x) => x !== i) : [...v.availableIntervals, i])
+                  .sort((a, b) => ALL_INTERVALS.indexOf(a as typeof ALL_INTERVALS[number]) - ALL_INTERVALS.indexOf(b as typeof ALL_INTERVALS[number]));
+                if (available.length === 0) return; // an installation always offers one interval
+                setEdited({ availableIntervals: available, defaultInterval: available.includes(v.defaultInterval) ? v.defaultInterval : available[0] });
+              }} />
+              {t(`comm.tasks.intervals.${i}`)}
+            </label>
+          );
+        })}
+      </div>
+      <div className="row" style={{ gap: 8, marginTop: 10 }}>
+        <label htmlFor="comm-def-interval" className="muted">{t("admin.comm.defaultInterval")}</label>
+        <select id="comm-def-interval" className="sel" value={v.defaultInterval} disabled={save.isPending}
+          onChange={(e) => setEdited({ availableIntervals: v.availableIntervals, defaultInterval: e.target.value })}>
+          {v.availableIntervals.map((i) => <option key={i} value={i}>{t(`comm.tasks.intervals.${i}`)}</option>)}
+        </select>
+        <button className="btn primary" disabled={!edited || save.isPending} onClick={() => edited && save.mutate(edited)}>{t("common.save")}</button>
+      </div>
+    </>
+  );
+}
+
+interface CollectIntervals { availableIntervals: string[]; defaultInterval: string }
+const ALL_INTERVALS = ["15m", "1h", "4h", "1d"] as const;
+
 /** The settings of the memory of communications: the switch, the retention in months, the models of the collection,
  * the compaction, the embeddings, the monthly limit, the limits of a run and which MCP servers are sources. */
 function CommSettings() {
@@ -128,6 +180,11 @@ function CommSettings() {
             onSave={(v) => save.mutate({ thinkingOff: v })} />
         )}
       </div>
+
+      {/* FTR.NAB.CMN-0003 R13: the intervals of the collection the installation offers and their default */}
+      <h4 style={{ margin: "22px 0 6px" }}>{t("admin.comm.intervals")}</h4>
+      <p className="small muted" style={{ margin: "0 0 8px" }}>{t("admin.comm.intervalsHint")}</p>
+      <Intervals />
 
       <h4 style={{ margin: "22px 0 6px" }}>{t("admin.comm.sources")}</h4>
       <p className="small muted" style={{ marginTop: 0 }}>{t("admin.comm.sourcesHint")}</p>
