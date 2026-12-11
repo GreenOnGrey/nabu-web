@@ -59,7 +59,7 @@ export function CatalogAdmin() {
         <div className="row" style={{ gap: 8 }}>
           <button className="btn sm" onClick={() => setEditing("skill")}><Icon name="plus" size={15} />{t("admin.catalog.addSkill")}</button>
           <button className="btn sm" onClick={() => setEditing("mcp")}><Icon name="plus" size={15} />{t("admin.catalog.addMcp")}</button>
-          <button className="btn primary sm" onClick={() => setEditing("context")}><Icon name="plus" size={15} />{t("admin.catalog.addContext")}</button>
+          <button className="btn sm" onClick={() => setEditing("context")}><Icon name="plus" size={15} />{t("admin.catalog.addContext")}</button>
         </div>
       </div>
       <div style={{ overflowX: "auto", marginTop: 14 }}>
