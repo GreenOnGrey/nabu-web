@@ -88,4 +88,9 @@ describe("FTR.NAB.CMN-0001 the result of a check", () => {
   it("skills tell how many came", () => {
     expect(actionResult(ru, { ...mcp, type: "skill", tools: [], skills: ["a", "b", "c", "d", "e"] }).title).toBe("Hammurapi синхронизирован · 5 скиллов");
   });
+  // FTR.NAB.CMN-0011: a context brings skills, not MCP tools; the count of tools is always 0.
+  it("a context tells how many skills came", () => {
+    const ctx = { ...mcp, type: "context", tools: [], skills: ["ch-sql", "gp-sql", "mart-ba", "metric-movement", "citydrive-brand"] } as unknown as AdminCatalogItem;
+    expect(actionResult(ru, ctx).title).toBe("Hammurapi синхронизирован · 5 скиллов");
+  });
 });

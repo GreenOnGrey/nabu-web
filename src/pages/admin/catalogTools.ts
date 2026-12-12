@@ -117,7 +117,8 @@ export function bytesToMb(b: number): string {
 export function actionResult(t: (k: string, o?: Record<string, unknown>) => string, it: AdminCatalogItem): { kind: "ok" | "error"; title: string } {
   const name = it.title || it.name;
   if (it.status === "error") return { kind: "error", title: t("admin.catalog.checkFailed", { name, reason: it.statusReason ?? "" }) };
-  if (it.type === "skill") return { kind: "ok", title: t("admin.catalog.synced", { name, count: it.skills.length }) };
+  if (it.type === "skill" || it.type === "context")
+    return { kind: "ok", title: t("admin.catalog.synced", { name, count: it.skills.length }) };
   const fresh = it.newTools?.length ?? 0;
   const title = t("admin.catalog.checked", { name, count: it.tools.length });
   return { kind: "ok", title: fresh > 0 ? `${title} · ${t("admin.catalog.checkedNew", { count: fresh })}` : title };
