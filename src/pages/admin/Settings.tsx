@@ -4,6 +4,8 @@ import { useTranslation } from "react-i18next";
 import { api } from "../../api/client";
 import type { Harness } from "../../api/types";
 import { errorText } from "../../lib/errors";
+import { bytes } from "../../lib/format";
+import { intlLocale } from "../../lib/i18n";
 import { Icon, Modal, useToast } from "@green-on-grey/ui-kit";
 
 interface Archive { retentionDays: number; willPurge?: number }
@@ -101,7 +103,8 @@ interface SpaceCleanup { items: { kind: string; files: number; bytes: number }[]
 
 /** FTR.NAB.SPC-0001 R12: the TTL of the space and a cleanup with a preview. */
 function SpaceSettings() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lng = intlLocale(i18n.language);
   const qc = useQueryClient();
   const toast = useToast();
   const cur = useQuery({ queryKey: ["admin", "settings", "space"], queryFn: () => api.get<SpaceRetention>("/admin/api/v1/settings/space") });
@@ -165,7 +168,7 @@ function SpaceSettings() {
           <button className="btn ghost" onClick={() => setPreview(null)}>{t("common.cancel")}</button>
           <button className="btn danger" disabled={run.isPending} onClick={() => run.mutate()}>{t("admin.settings.spaceCleanNow")}</button>
         </>}>
-          <p style={{ marginTop: 0 }}>{t("admin.settings.spaceWillDelete", { files: preview.total.files, bytes: preview.total.bytes })}</p>
+          <p style={{ marginTop: 0 }}>{t("admin.settings.spaceWillDelete", { files: preview.total.files, bytes: bytes(preview.total.bytes, lng) })}</p>
         </Modal>
       )}
     </>
