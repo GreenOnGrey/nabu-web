@@ -126,7 +126,7 @@ function Block({ section, title, icon, hint, actions, total, hidden, onDelete, o
 }) {
   const { i18n } = useTranslation();
   const lng = intlLocale(i18n.language);
-  const [open, setOpen] = useState(section !== "output");
+  const [open, setOpen] = useState(false);
   const root = section === "output" ? ".pi-output" : section === "context" ? ".context" : section === "skills" ? ".skills" : "";
   return (
     <div className="svc" style={{ marginBottom: 12 }}>
