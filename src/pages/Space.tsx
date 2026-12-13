@@ -137,7 +137,7 @@ function Block({ section, title, icon, hint, actions, total, hidden, onDelete, o
         {hint && <span className="small muted">{hint}</span>}
         <span style={{ flex: 1 }} />
         {total && <span className="small muted">{bytes(total.bytes, lng)} · {total.files}</span>}
-        {actions}
+        {actions && <span onClick={(e) => e.stopPropagation()}>{actions}</span>}
       </div>
       {open && <Tree section={section} path={root} depth={0} hidden={hidden} onDelete={onDelete} onView={onView} onEdit={onEdit} office={office} />}
     </div>
