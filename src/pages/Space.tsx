@@ -169,7 +169,7 @@ function Row({ e, section, depth, hidden, onDelete, onView, onEdit, office }: {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <div style={{ display: "grid", gridTemplateColumns: "56px minmax(160px,1fr) 90px 70px 120px 100px", gap: 8, alignItems: "center", padding: "6px 14px", borderTop: "1px solid var(--border)" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "56px minmax(160px,1fr) 90px 70px 160px 110px", gap: 8, alignItems: "center", padding: "6px 14px", borderTop: "1px solid var(--border)" }}>
         <span style={{ paddingLeft: depth * 16, color: "var(--muted)", cursor: e.isDir ? "pointer" : "default" }} onClick={() => e.isDir && setOpen(!open)}>
           {e.isDir ? (open ? "▾" : "▸") : ""}
         </span>
@@ -178,8 +178,8 @@ function Row({ e, section, depth, hidden, onDelete, onView, onEdit, office }: {
         </span>
         <span className="small muted" style={{ textAlign: "right" }}>{bytes(e.size, lng)}</span>
         <span className="small muted" style={{ textAlign: "right" }}>{e.isDir ? e.files : "—"}</span>
-        <span className="small muted" style={{ textAlign: "right" }}>{e.modifiedAt ? dateTime(e.modifiedAt, lng) : "—"}</span>
-        <span className="row" style={{ justifyContent: "flex-end", gap: 2 }}>
+        <span className="small muted" style={{ textAlign: "right", whiteSpace: "nowrap" }}>{e.modifiedAt ? dateTime(e.modifiedAt, lng) : "—"}</span>
+        <span className="row" style={{ justifyContent: "flex-end", gap: 2, flexWrap: "nowrap" }}>
           {!e.isDir && <PreviewButton e={e} office={office} onOpen={() => onView(spaceAttachment(e))} />}
           {!e.isDir && <a className="iconbtn" title={t("space.download")} href={contentUrl(e.path)}><Icon name="download" size={15} /></a>}
           {e.isDir && section === "skills" && e.path.split("/").length === 3 && <button className="iconbtn" title={t("space.skillEdit")} onClick={() => onEdit({ name: e.name, description: "", valid: true })}><Icon name="edit" size={15} /></button>}
