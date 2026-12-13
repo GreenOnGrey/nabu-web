@@ -305,7 +305,32 @@
     "empty": "Aún no hay archivos",
     "emptyHint": "Aquí aparecen los archivos que crea el agente y los que usted sube.",
     "linked": "El archivo del correo:",
-    "preview": "Vista previa de {name}"
+    "preview": "Vista previa de {name}",
+    "blocks": {
+      "output": "Salida de herramientas",
+      "context": "Contexto",
+      "skills": "Skills",
+      "other": "Otros archivos"
+    },
+    "contextHint": "Se gestiona desde el contexto en Conexiones",
+    "ttl": {
+      "output": "se elimina tras {days} días",
+      "other": "se elimina tras {days} días",
+      "never": "nunca se elimina"
+    },
+    "showHidden": "Mostrar ocultos",
+    "skillNew": "Nuevo skill",
+    "skillEdit": "Editar skill",
+    "skillName": "Nombre",
+    "skillNameHint": "minúsculas, cifras y guiones; no cambia tras crearlo",
+    "skillDescription": "Descripción",
+    "skillInstructions": "Instrucciones",
+    "skillSaved": "Skill guardado; aparecerá en la lista tras el siguiente mensaje",
+    "deleteFolder": "¿Eliminar la carpeta?",
+    "deleteText": "La carpeta {path} y {files} archivos se eliminarán para siempre.",
+    "emptyContext": "No hay contexto conectado",
+    "emptySkills": "Aún no hay skills personales",
+    "emptyOutput": "Aún no hay salida de herramientas"
   },
   "connections": {
     "title": "Conexiones",
@@ -1077,7 +1102,23 @@
       "version": "Versión",
       "harnessNames": {
         "pi": "Pi"
-      }
+      },
+      "space": "Espacio",
+      "piOutputDays": "Salida de herramientas, días",
+      "otherFileDays": "Otros archivos, días",
+      "bundleDays": "Bundles huérfanos, días",
+      "spaceDaysHint": "0 — no eliminar; por defecto 7",
+      "bundleDaysHint": "0 — no eliminar; por defecto 1; se revisa cada hora",
+      "spaceCleanup": "Limpieza del espacio",
+      "spaceCategory": {
+        "output": "Salida de herramientas",
+        "other": "Otros archivos",
+        "bundles": "Bundles huérfanos"
+      },
+      "spacePreview": "Vista previa",
+      "spaceCleanNow": "Limpiar ahora",
+      "spaceWillDelete": "Se eliminarán {files} archivos, {bytes} bytes.",
+      "spaceCleaned": "Limpieza terminada"
     },
     "agent-pods": {
       "title": "Agentes",

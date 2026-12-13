@@ -305,7 +305,32 @@
     "empty": "No files yet",
     "emptyHint": "Files the agent creates and files you upload appear here.",
     "linked": "The file from the letter:",
-    "preview": "Preview {name}"
+    "preview": "Preview {name}",
+    "blocks": {
+      "output": "Tool output",
+      "context": "Context",
+      "skills": "Skills",
+      "other": "Other files"
+    },
+    "contextHint": "Managed by the context in Connections",
+    "ttl": {
+      "output": "removed after {days} days",
+      "other": "removed after {days} days",
+      "never": "never removed"
+    },
+    "showHidden": "Show hidden",
+    "skillNew": "New skill",
+    "skillEdit": "Edit skill",
+    "skillName": "Name",
+    "skillNameHint": "lower-case words with dashes; it cannot change after creation",
+    "skillDescription": "Description",
+    "skillInstructions": "Instructions",
+    "skillSaved": "Skill saved; it appears in the list after the next message",
+    "deleteFolder": "Delete the folder?",
+    "deleteText": "The folder {path} and {files} files will be deleted permanently.",
+    "emptyContext": "No context connected",
+    "emptySkills": "No personal skills yet",
+    "emptyOutput": "No tool output yet"
   },
   "connections": {
     "title": "Connections",
@@ -1077,7 +1102,23 @@
       "version": "Version",
       "harnessNames": {
         "pi": "Pi"
-      }
+      },
+      "space": "Space",
+      "piOutputDays": "Tool output, days",
+      "otherFileDays": "Other files, days",
+      "bundleDays": "Orphaned bundles, days",
+      "spaceDaysHint": "0 — never remove; default 7",
+      "bundleDaysHint": "0 — never remove; default 1; checked hourly",
+      "spaceCleanup": "Space cleanup",
+      "spaceCategory": {
+        "output": "Tool output",
+        "other": "Other files",
+        "bundles": "Orphaned bundles"
+      },
+      "spacePreview": "Preview",
+      "spaceCleanNow": "Clean up now",
+      "spaceWillDelete": "{files} files, {bytes} bytes will be deleted.",
+      "spaceCleaned": "Cleanup finished"
     },
     "agent-pods": {
       "title": "Agents",

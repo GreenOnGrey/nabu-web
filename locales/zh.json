@@ -305,7 +305,32 @@
     "empty": "暂无文件",
     "emptyHint": "智能体创建的文件和你上传的文件会显示在这里。",
     "linked": "邮件中的文件：",
-    "preview": "预览 {name}"
+    "preview": "预览 {name}",
+    "blocks": {
+      "output": "工具输出",
+      "context": "上下文",
+      "skills": "技能",
+      "other": "其他文件"
+    },
+    "contextHint": "在“连接”中由上下文管理",
+    "ttl": {
+      "output": "{days} 天后清理",
+      "other": "{days} 天后清理",
+      "never": "不清理"
+    },
+    "showHidden": "显示隐藏文件",
+    "skillNew": "新建技能",
+    "skillEdit": "编辑技能",
+    "skillName": "名称",
+    "skillNameHint": "小写字母、数字和连字符；创建后不可更改",
+    "skillDescription": "描述",
+    "skillInstructions": "说明",
+    "skillSaved": "技能已保存；下一条消息后出现在列表中",
+    "deleteFolder": "删除文件夹？",
+    "deleteText": "文件夹 {path} 和 {files} 个文件将被永久删除。",
+    "emptyContext": "未连接上下文",
+    "emptySkills": "还没有个人技能",
+    "emptyOutput": "还没有工具输出"
   },
   "connections": {
     "title": "连接",
@@ -1077,7 +1102,23 @@
       "version": "版本",
       "harnessNames": {
         "pi": "Pi"
-      }
+      },
+      "space": "空间",
+      "piOutputDays": "工具输出，天",
+      "otherFileDays": "其他文件，天",
+      "bundleDays": "孤立包，天",
+      "spaceDaysHint": "0 — 不清理；默认 7",
+      "bundleDaysHint": "0 — 不清理；默认 1；每小时检查",
+      "spaceCleanup": "空间清理",
+      "spaceCategory": {
+        "output": "工具输出",
+        "other": "其他文件",
+        "bundles": "孤立包"
+      },
+      "spacePreview": "预览",
+      "spaceCleanNow": "立即清理",
+      "spaceWillDelete": "将删除 {files} 个文件，{bytes} 字节。",
+      "spaceCleaned": "清理完成"
     },
     "agent-pods": {
       "title": "代理",
