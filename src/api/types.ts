@@ -91,6 +91,8 @@ export interface Skill {
   description: string;
   itemId: string;
   itemTitle: string;
+  /** FTR.NAB.SPC-0001: catalog or own (a personal skill). */
+  source?: "catalog" | "own";
 }
 
 /** An event of a conversation (FTR.NAB.CHAT-0001 R1, R2, R16). */
@@ -596,6 +598,33 @@ export interface SpaceInfo {
   files: number;
   lastActivityAt: string | null;
   enabled: boolean;
+  /** FTR.NAB.SPC-0001: the totals of the four sections and their TTL. */
+  sections?: Record<"output" | "context" | "skills" | "other", { bytes: number; files: number }>;
+  retention?: { piOutputDays: number; otherFileDays: number; bundleDays: number };
+}
+
+export interface SpaceEntry {
+  name: string;
+  path: string;
+  isDir: boolean;
+  size: number;
+  files: number;
+  readOnly: boolean;
+  modifiedAt?: string;
+  modifiedBy?: "agent" | "user" | "system";
+}
+
+export interface SpaceTree {
+  items: SpaceEntry[];
+  totalBytes: number;
+  totalFiles: number;
+}
+
+export interface OwnSkill {
+  name: string;
+  description: string;
+  valid: boolean;
+  files?: string[];
 }
 
 export interface SpaceFile {
@@ -603,7 +632,7 @@ export interface SpaceFile {
   size: number;
   sha256: string;
   modifiedAt: string;
-  modifiedBy: "agent" | "user";
+  modifiedBy: "agent" | "user" | "system";
 }
 
 export interface ContextLink {

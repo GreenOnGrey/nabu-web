@@ -1,21 +1,23 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { apiUrl } from "../api/base";
 import { api, request } from "../api/client";
 import { keys } from "../api/queries";
-import type { List, SpaceFile, SpaceInfo } from "../api/types";
+import type { OwnSkill, SpaceEntry, SpaceInfo, SpaceTree } from "../api/types";
 import { useSession } from "../app/session";
 import { loadOfficePreview } from "../chat/preview";
 import { errorText } from "../lib/errors";
 import { intlLocale } from "../lib/i18n";
 import { bytes, dateTime } from "../lib/format";
-import { Empty, Icon, useToast } from "@green-on-grey/ui-kit";
+import { Icon, Modal, useToast } from "@green-on-grey/ui-kit";
 import { AttachmentPreview, previewIcon, previewKind, type ChatAttachment } from "@green-on-grey/ui-kit/chat";
 
-/** The personal space (R31, design §3.4): state, used space, upload; files
- * with path, size, when and by whom changed, download. */
+type Section = "output" | "context" | "skills" | "other";
+
+/** The personal space (FTR.NAB.SPC-0001 R1–R10): four blocks, a lazy tree,
+ * folder sizes and personal skills. */
 export function SpacePage() {
   const { t, i18n } = useTranslation();
   const lng = intlLocale(i18n.language);
@@ -23,24 +25,16 @@ export function SpacePage() {
   const toast = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
-  // FTR.NAB.CMN-0002 R8: letters link to files of the space that were too big to attach
+  const [hidden, setHidden] = useState(false);
+  const [viewing, setViewing] = useState<ChatAttachment | null>(null);
+  const [deleting, setDeleting] = useState<SpaceEntry | null>(null);
+  const [editing, setEditing] = useState<OwnSkill | "new" | null>(null);
   const [params] = useSearchParams();
   const linked = params.get("path");
-  const info = useQuery({ queryKey: keys.space, queryFn: () => api.get<SpaceInfo>("/api/v1/space") });
-  const [viewing, setViewing] = useState<ChatAttachment | null>(null);
-  // FTR.NAB.CHAT-0003 R13: documents and spreadsheets of the space open in the preview as well
   const office = !!useSession().config.previewOffice;
-  const files = useInfiniteQuery({
-    queryKey: keys.files,
-    initialPageParam: "",
-    queryFn: ({ pageParam }) => api.get<List<SpaceFile>>(`/api/v1/space/files?limit=200${pageParam ? `&cursor=${pageParam}` : ""}`),
-    getNextPageParam: (l) => l.nextCursor ?? undefined,
-  });
-  const del = useMutation({
-    mutationFn: (p: string) => api.del(`/api/v1/space/files?path=${encodeURIComponent(p)}`),
-    onSuccess: () => qc.invalidateQueries({ queryKey: keys.files }),
-    onError: (e) => toast({ kind: "error", title: errorText(t, e) }),
-  });
+  const info = useQuery({ queryKey: keys.space, queryFn: () => api.get<SpaceInfo>("/api/v1/space") });
+  const s = info.data;
+
   const upload = async (list: FileList | null) => {
     if (!list?.length) return;
     setUploading(true);
@@ -53,25 +47,44 @@ export function SpacePage() {
     }
     setUploading(false);
     if (fileRef.current) fileRef.current.value = "";
-    qc.invalidateQueries({ queryKey: keys.files });
+    qc.invalidateQueries({ queryKey: ["tree"] });
     qc.invalidateQueries({ queryKey: keys.space });
   };
-  const s = info.data;
-  const items = files.data?.pages.flatMap((p) => p.items) ?? [];
+
+  const del = useMutation({
+    mutationFn: (p: string) => api.del(`/api/v1/space/files?path=${encodeURIComponent(p)}&recursive=1`),
+    onSuccess: () => {
+      setDeleting(null);
+      qc.invalidateQueries({ queryKey: ["tree"] });
+      qc.invalidateQueries({ queryKey: keys.space });
+    },
+    onError: (e) => toast({ kind: "error", title: errorText(t, e) }),
+  });
+
+  const blocks: { key: Section; title: string; icon: "terminal" | "spark" | "box"; hint?: string; actions?: ReactNode }[] = [
+    { key: "output", title: t("space.blocks.output"), icon: "terminal", hint: ttl(t, s?.retention?.piOutputDays, "space.ttl.output") },
+    { key: "context", title: t("space.blocks.context"), icon: "spark", hint: t("space.contextHint") },
+    {
+      key: "skills", title: t("space.blocks.skills"), icon: "spark",
+      actions: <button className="btn sm" onClick={() => setEditing("new")}><Icon name="plus" size={14} />{t("space.skillNew")}</button>,
+    },
+    {
+      key: "other", title: t("space.blocks.other"), icon: "box", hint: ttl(t, s?.retention?.otherFileDays, "space.ttl.other"),
+      actions: <label className="small muted row" style={{ gap: 6 }}><input type="checkbox" checked={hidden} onChange={(e) => setHidden(e.target.checked)} />{t("space.showHidden")}</label>,
+    },
+  ];
+
   return (
     <div className="page">
       <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
-        <div>
-          <h1>{t("space.title")}</h1>
-          <p className="lead">{t("space.lead")}</p>
-        </div>
+        <div><h1>{t("space.title")}</h1><p className="lead">{t("space.lead")}</p></div>
         <button className="btn primary sm" disabled={uploading} onClick={() => fileRef.current?.click()}><Icon name="upload" size={15} />{t("space.upload")}</button>
         <input ref={fileRef} type="file" multiple hidden onChange={(e) => upload(e.target.files)} />
       </div>
       {linked && (
         <div className="hintbox"><Icon name="files" />
           <span>{t("space.linked")} <span className="mono">{linked}</span>{" "}
-            <a className="btn sm" href={apiUrl(`/api/v1/space/files/content?path=${encodeURIComponent(linked)}`)}><Icon name="download" size={14} />{t("space.download")}</a></span>
+            <a className="btn sm" href={contentUrl(linked)}><Icon name="download" size={14} />{t("space.download")}</a></span>
         </div>
       )}
       {s && (
@@ -81,55 +94,172 @@ export function SpacePage() {
           <span className="quota" aria-hidden><i style={{ width: `${Math.min(100, (s.usedBytes / Math.max(1, s.quotaBytes)) * 100)}%` }} /></span>
         </div>
       )}
-      {items.length === 0 && !files.isLoading && <Empty icon="box" title={t("space.empty")}>{t("space.emptyHint")}</Empty>}
-      {items.length > 0 && (
-        <div style={{ overflowX: "auto" }}>
-          <table className="t">
-            <thead><tr><th>{t("space.cols.path")}</th><th>{t("space.cols.size")}</th><th>{t("space.cols.changed")}</th><th /></tr></thead>
-            <tbody>
-              {items.map((f) => (
-                <tr key={f.path}>
-                  <td className="mono">{f.path}</td>
-                  <td>{bytes(f.size, lng)}</td>
-                  <td>{dateTime(f.modifiedAt, lng)} · {f.modifiedBy === "agent" ? t("space.byAgent") : t("space.byUser")}</td>
-                  <td>
-                    <div className="file-actions">
-                      <PreviewButton file={f} office={office} onOpen={() => setViewing(spaceAttachment(f))} />
-                      <a className="btn sm" href={contentUrl(f.path)}><Icon name="download" size={14} />{t("space.download")}</a>
-                      <button className="iconbtn" aria-label={t("common.delete")} onClick={() => del.mutate(f.path)}><Icon name="trash" size={16} /></button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      {blocks.map((b) => (
+        <Block key={b.key} section={b.key} title={b.title} icon={b.icon} hint={b.hint} actions={b.actions}
+          total={s?.sections?.[b.key]} hidden={hidden}
+          onDelete={setDeleting} onView={setViewing} onEdit={setEditing} office={office} />
+      ))}
+      {editing && <SkillModal skill={editing === "new" ? null : editing} onClose={() => setEditing(null)} />}
+      {deleting && (
+        <Modal title={t("space.deleteFolder")} onClose={() => setDeleting(null)} footer={<>
+          <button className="btn ghost" onClick={() => setDeleting(null)}>{t("common.cancel")}</button>
+          <button className="btn danger" disabled={del.isPending} onClick={() => del.mutate(deleting.path)}>{t("common.delete")}</button>
+        </>}>
+          <p style={{ marginTop: 0 }}>{t("space.deleteText", { path: deleting.path, files: deleting.files })}</p>
+        </Modal>
       )}
-      {files.hasNextPage && <button className="btn ghost sm" onClick={() => files.fetchNextPage()}>{t("common.more")}</button>}
       {viewing && <AttachmentPreview a={viewing} load={loadSpaceFile} loadPreview={office ? loadSpacePreview : undefined} onClose={() => setViewing(null)} />}
     </div>
   );
 }
 
-/** FTR.NAB.CHAT-0001 R34: a file with a preview opens it; the icon is the one of its kind. Others have none. */
-function PreviewButton({ file, office, onOpen }: { file: SpaceFile; office: boolean; onOpen: () => void }) {
+function ttl(t: (k: string, o?: Record<string, unknown>) => string, days: number | undefined, key: string) {
+  if (days === undefined) return undefined;
+  return days === 0 ? t("space.ttl.never") : t(key, { days });
+}
+
+function Block({ section, title, icon, hint, actions, total, hidden, onDelete, onView, onEdit, office }: {
+  section: Section; title: string; icon: "terminal" | "spark" | "box"; hint?: string; actions?: ReactNode;
+  total?: { bytes: number; files: number }; hidden: boolean;
+  onDelete: (e: SpaceEntry) => void; onView: (a: ChatAttachment) => void; onEdit: (s: OwnSkill | "new") => void;
+  office: boolean;
+}) {
+  const { i18n } = useTranslation();
+  const lng = intlLocale(i18n.language);
+  const [open, setOpen] = useState(section !== "output");
+  const root = section === "output" ? ".pi-output" : section === "context" ? ".context" : section === "skills" ? ".skills" : "";
+  return (
+    <div className="svc" style={{ marginBottom: 12 }}>
+      <div className="h" style={{ cursor: "pointer" }} onClick={() => setOpen(!open)}>
+        <span style={{ color: "var(--muted)" }}>{open ? "▾" : "▸"}</span>
+        <Icon name={icon} size={16} />
+        <b>{title}</b>
+        {hint && <span className="small muted">{hint}</span>}
+        <span style={{ flex: 1 }} />
+        {total && <span className="small muted">{bytes(total.bytes, lng)} · {total.files}</span>}
+        {actions && <span onClick={(e) => e.stopPropagation()}>{actions}</span>}
+      </div>
+      {open && <Tree section={section} path={root} depth={0} hidden={hidden} onDelete={onDelete} onView={onView} onEdit={onEdit} office={office} />}
+    </div>
+  );
+}
+
+function Tree({ section, path, depth, hidden, onDelete, onView, onEdit, office }: {
+  section: Section; path: string; depth: number; hidden: boolean;
+  onDelete: (e: SpaceEntry) => void; onView: (a: ChatAttachment) => void; onEdit: (s: OwnSkill | "new") => void; office: boolean;
+}) {
   const { t } = useTranslation();
-  const kind = previewKind({ fileName: file.path }, office);
+  const q = useQuery({
+    queryKey: ["tree", section, path, hidden],
+    queryFn: () => api.get<SpaceTree>(`/api/v1/space/tree?section=${section}&path=${encodeURIComponent(path)}${hidden ? "&hidden=1" : ""}`),
+  });
+  if (q.isLoading) return <div className="emptypad">{t("common.loading")}</div>;
+  if (q.error) return <div className="emptypad">{errorText(t, q.error)}</div>;
+  const items = q.data?.items ?? [];
+  if (items.length === 0) return <div className="emptypad">{emptyText(t, section)}</div>;
+  return <div>{items.map((e) => <Row key={e.path} e={e} section={section} depth={depth} hidden={hidden} onDelete={onDelete} onView={onView} onEdit={onEdit} office={office} />)}</div>;
+}
+
+function Row({ e, section, depth, hidden, onDelete, onView, onEdit, office }: {
+  e: SpaceEntry; section: Section; depth: number; hidden: boolean;
+  onDelete: (e: SpaceEntry) => void; onView: (a: ChatAttachment) => void; onEdit: (s: OwnSkill | "new") => void; office: boolean;
+}) {
+  const { t, i18n } = useTranslation();
+  const lng = intlLocale(i18n.language);
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <div style={{ display: "grid", gridTemplateColumns: "56px minmax(160px,1fr) 90px 70px 120px 100px", gap: 8, alignItems: "center", padding: "6px 14px", borderTop: "1px solid var(--border)" }}>
+        <span style={{ paddingLeft: depth * 16, color: "var(--muted)", cursor: e.isDir ? "pointer" : "default" }} onClick={() => e.isDir && setOpen(!open)}>
+          {e.isDir ? (open ? "▾" : "▸") : ""}
+        </span>
+        <span className="mono" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={e.path}>
+          {e.isDir ? <Icon name="box" size={14} /> : <Icon name="files" size={14} />} {e.name}
+        </span>
+        <span className="small muted" style={{ textAlign: "right" }}>{bytes(e.size, lng)}</span>
+        <span className="small muted" style={{ textAlign: "right" }}>{e.isDir ? e.files : "—"}</span>
+        <span className="small muted" style={{ textAlign: "right" }}>{e.modifiedAt ? dateTime(e.modifiedAt, lng) : "—"}</span>
+        <span className="row" style={{ justifyContent: "flex-end", gap: 2 }}>
+          {!e.isDir && <PreviewButton e={e} office={office} onOpen={() => onView(spaceAttachment(e))} />}
+          {!e.isDir && <a className="iconbtn" title={t("space.download")} href={contentUrl(e.path)}><Icon name="download" size={15} /></a>}
+          {e.isDir && section === "skills" && e.path.split("/").length === 3 && <button className="iconbtn" title={t("space.skillEdit")} onClick={() => onEdit({ name: e.name, description: "", valid: true })}><Icon name="edit" size={15} /></button>}
+          {!e.readOnly && <button className="iconbtn" title={t("common.delete")} onClick={() => onDelete(e)}><Icon name="trash" size={15} /></button>}
+          {e.readOnly && <Icon name="lock" size={14} />}
+        </span>
+      </div>
+      {e.isDir && open && <Tree section={section} path={e.path} depth={depth + 1} hidden={hidden} onDelete={onDelete} onView={onView} onEdit={onEdit} office={office} />}
+    </>
+  );
+}
+
+function emptyText(t: (k: string) => string, section: Section) {
+  switch (section) {
+    case "context": return t("space.emptyContext");
+    case "skills": return t("space.emptySkills");
+    case "output": return t("space.emptyOutput");
+    default: return t("space.emptyHint");
+  }
+}
+
+function PreviewButton({ e, office, onOpen }: { e: SpaceEntry; office: boolean; onOpen: () => void }) {
+  const { t } = useTranslation();
+  const kind = previewKind({ fileName: e.name }, office);
   if (!kind) return null;
-  const label = t("space.preview", { name: file.path });
-  return <button className="iconbtn" aria-label={label} title={label} onClick={onOpen}><Icon name={previewIcon(kind)} size={16} /></button>;
+  return <button className="iconbtn" title={t("space.preview", { name: e.name })} onClick={onOpen}><Icon name={previewIcon(kind)} size={15} /></button>;
+}
+
+function SkillModal({ skill, onClose }: { skill: OwnSkill | null; onClose: () => void }) {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const toast = useToast();
+  const [name, setName] = useState(skill?.name ?? "");
+  const [description, setDescription] = useState(skill?.description ?? "");
+  const [instructions, setInstructions] = useState("");
+  const full = useQuery({
+    queryKey: ["space-skill", skill?.name],
+    queryFn: () => api.get<{ name: string; description: string; instructions: string }>(`/api/v1/space/skills/${encodeURIComponent(skill!.name)}`),
+    enabled: !!skill,
+  });
+  useEffect(() => {
+    if (full.data) {
+      setDescription(full.data.description);
+      setInstructions(full.data.instructions);
+    }
+  }, [full.data]);
+  const save = useMutation({
+    mutationFn: () => skill
+      ? api.put(`/api/v1/space/skills/${encodeURIComponent(skill.name)}`, { description, instructions })
+      : api.post("/api/v1/space/skills", { name, description, instructions }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["tree", "skills"] });
+      qc.invalidateQueries({ queryKey: ["skills"] });
+      onClose();
+      toast({ kind: "ok", title: t("space.skillSaved") });
+    },
+    onError: (e) => toast({ kind: "error", title: errorText(t, e) }),
+  });
+  return (
+    <Modal title={skill ? t("space.skillEdit") : t("space.skillNew")} onClose={onClose} footer={<>
+      <button className="btn ghost" onClick={onClose}>{t("common.cancel")}</button>
+      <button className="btn primary" disabled={save.isPending || !name || !description} onClick={() => save.mutate()}>{t("common.save")}</button>
+    </>}>
+      <div className="field"><label>{t("space.skillName")}</label>
+        <input className="inp" value={name} disabled={!!skill} onChange={(e) => setName(e.target.value)} />
+        <div className="hint">{t("space.skillNameHint")}</div></div>
+      <div className="field"><label>{t("space.skillDescription")}</label>
+        <input className="inp" value={description} onChange={(e) => setDescription(e.target.value)} /></div>
+      <div className="field"><label>{t("space.skillInstructions")}</label>
+        <textarea className="inp" value={instructions} onChange={(e) => setInstructions(e.target.value)} /></div>
+    </Modal>
+  );
 }
 
 const contentPath = (path: string) => `/api/v1/space/files/content?path=${encodeURIComponent(path)}`;
 const contentUrl = (path: string) => apiUrl(contentPath(path));
 
-/** A file of the space as a file of the kit's preview: the id is its path, the name its last part. */
-function spaceAttachment(f: SpaceFile): ChatAttachment {
-  return { id: f.path, fileName: f.path.slice(f.path.lastIndexOf("/") + 1), href: contentUrl(f.path), size: f.size };
+function spaceAttachment(e: SpaceEntry): ChatAttachment {
+  return { id: e.path, fileName: e.name, href: contentUrl(e.path), size: e.size };
 }
 
-/** Loads a file of the space for the preview with the session of the user. */
 const loadSpaceFile = (a: ChatAttachment) => api.blob(contentPath(a.id));
-
-/** The preview of a document or a spreadsheet of the space (FTR.NAB.CHAT-0003 R13). */
 const loadSpacePreview = (a: ChatAttachment) => loadOfficePreview({ path: a.id }, a.fileName);
