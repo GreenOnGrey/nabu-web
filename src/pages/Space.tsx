@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -215,6 +215,17 @@ function SkillModal({ skill, onClose }: { skill: OwnSkill | null; onClose: () =>
   const [name, setName] = useState(skill?.name ?? "");
   const [description, setDescription] = useState(skill?.description ?? "");
   const [instructions, setInstructions] = useState("");
+  const full = useQuery({
+    queryKey: ["space-skill", skill?.name],
+    queryFn: () => api.get<{ name: string; description: string; instructions: string }>(`/api/v1/space/skills/${encodeURIComponent(skill!.name)}`),
+    enabled: !!skill,
+  });
+  useEffect(() => {
+    if (full.data) {
+      setDescription(full.data.description);
+      setInstructions(full.data.instructions);
+    }
+  }, [full.data]);
   const save = useMutation({
     mutationFn: () => skill
       ? api.put(`/api/v1/space/skills/${encodeURIComponent(skill.name)}`, { description, instructions })
