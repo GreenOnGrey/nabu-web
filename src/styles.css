@@ -477,7 +477,9 @@ table.comm-t td:nth-child(1),table.comm-t td:nth-child(2){display:inline-block;w
 .taskside-hd{display:flex;align-items:center;gap:8px;padding:12px 14px 12px 16px;border-bottom:1px solid var(--border)}
 .taskside-sp{flex:1}
 .taskside-bd{flex:1;overflow:auto;padding:14px 16px 18px}
-.taskside-ft{display:flex;align-items:center;gap:8px;padding:12px 16px;border-top:1px solid var(--border);flex-wrap:wrap}
+.taskside-ft{display:flex;align-items:center;gap:6px;padding:12px 16px;border-top:1px solid var(--border);flex-wrap:nowrap}
+.taskside-ft .task-foot-btn{width:32px;min-width:32px;flex:none;padding:0;justify-content:center}
+.taskside-ft .task-foot-save{flex:none;white-space:nowrap}
 .taskside-instruction{min-height:96px;resize:vertical}
 .taskside-row{display:flex;gap:8px;align-items:center;margin-bottom:6px;flex-wrap:wrap}
 .taskside-time{width:146px;flex:none}
