@@ -421,25 +421,30 @@ function TaskPanel({ id, lng, onClose, onCancel }: { id: string; lng: string; on
             <div className="taskside-ft">
               {memory ? (
                 <>
-                  <Link className="btn sm" to="/memory?tab=tasks">{t("tasks.memory.configure")}</Link>
+                  <Link className="btn sm task-foot-btn" to="/memory?tab=tasks"
+                    title={t("tasks.memory.configure")} aria-label={t("tasks.memory.configure")}><Icon name="gear" size={15} /></Link>
                   {task.data.status === "paused"
-                    ? <button type="button" className="btn" onClick={() => act.mutate("resume")}>{t("tasks.resume")}</button>
-                    : task.data.status === "active" && <button type="button" className="btn ghost" onClick={() => act.mutate("pause")}>{t("tasks.memory.pause")}</button>}
+                    ? <button type="button" className="btn task-foot-btn" onClick={() => act.mutate("resume")}
+                      title={t("tasks.resume")} aria-label={t("tasks.resume")}><Icon name="refresh" size={15} /></button>
+                    : task.data.status === "active" && <button type="button" className="btn ghost task-foot-btn" onClick={() => act.mutate("pause")}
+                      title={t("tasks.memory.pause")} aria-label={t("tasks.memory.pause")}><Icon name="pause" size={15} /></button>}
                 </>
               ) : editable ? (
                 <>
-                  <button type="button" className="btn danger" onClick={() => onCancel(task.data)}>{t("tasks.cancel")}</button>
+                  <button type="button" className="btn danger task-foot-btn" onClick={() => onCancel(task.data)}
+                    title={t("tasks.cancel")} aria-label={t("tasks.cancel")}><Icon name="x" size={15} /></button>
                   {task.data.status === "paused"
-                    ? <button type="button" className="btn ghost" onClick={() => act.mutate("resume")}>{t("tasks.resume")}</button>
-                    : <button type="button" className="btn ghost" onClick={() => act.mutate("pause")}>{t("tasks.panel.pause")}</button>}
-                  <button type="button" className="btn ghost" disabled={runNow.isPending} onClick={() => runNow.mutate()}>
-                    <Icon name="play" size={14} />{t("tasks.runNow.panel")}
-                  </button>
+                    ? <button type="button" className="btn ghost task-foot-btn" onClick={() => act.mutate("resume")}
+                      title={t("tasks.resume")} aria-label={t("tasks.resume")}><Icon name="refresh" size={15} /></button>
+                    : <button type="button" className="btn ghost task-foot-btn" onClick={() => act.mutate("pause")}
+                      title={t("tasks.panel.pause")} aria-label={t("tasks.panel.pause")}><Icon name="pause" size={15} /></button>}
+                  <button type="button" className="btn ghost task-foot-btn" disabled={runNow.isPending} onClick={() => runNow.mutate()}
+                    title={t("tasks.runNow.panel")} aria-label={t("tasks.runNow.panel")}><Icon name="play" size={15} /></button>
                 </>
               ) : null}
               <span className="taskside-sp" />
               {editable && (
-                <button type="button" className="btn primary" disabled={!dirtyNow || save.isPending} onClick={submit}>
+                <button type="button" className="btn primary task-foot-save" disabled={!dirtyNow || save.isPending} onClick={submit}>
                   {save.isPending ? t("tasks.panel.saving") : t("common.save")}
                 </button>
               )}
