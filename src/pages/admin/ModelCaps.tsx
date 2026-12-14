@@ -11,6 +11,7 @@ export function ModelCaps({ m }: { m: ModelDef }) {
       {m.embeddings ? <span className="mcap">{t("models.cap.embeddings")}</span> : <>
         {m.input?.includes("image") && <span className="mcap"><Icon name="image" size={11} />{t("models.cap.image")}</span>}
         {m.reasoning && <span className="mcap"><Icon name="brain" size={11} />{t("models.cap.reasoning")}</span>}
+        {m.codemode && <span className="mcap">{t("models.cap.codemode")}</span>}
         {m.tools === false && <span className="mcap err">{t("models.cap.noTools")}</span>}
       </>}
       {m.contextWindow > 0 && <span className="mcap" title={m.sources?.contextWindow

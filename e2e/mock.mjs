@@ -214,7 +214,7 @@ const mdef = (id, name, extra = {}) => ({ id, name, contextWindow: 128000, maxTo
 const providerModels = [
   mdef("deepseek-v4.1-flash", "DeepSeek V4.1 Flash", { input: ["text", "image"], reasoning: true, contextWindow: 1000000,
     cost: { input: 53.23, output: 159.67999999999998, cacheRead: 5.32, cacheWrite: 0 } }),
-  mdef("GLM-5.3", "GLM-5.3", { reasoning: true, contextWindow: 200000, maxTokens: 200000,
+  mdef("GLM-5.3", "GLM-5.3", { reasoning: true, codemode: true, contextWindow: 200000, maxTokens: 200000,
     cost: { input: 141.92999999999998, output: 496.7599999999993, cacheRead: 0, cacheWrite: 0 } }),
   mdef("qwen3.8-27b", "qwen3.8-27b", { reasoning: true, contextWindow: 262144 }),
   mdef("nemotron-embed-1b", "nemotron-embed-1b", { embeddings: true, tools: false }),

@@ -567,6 +567,7 @@
         "image": "图片",
         "tools": "工具",
         "reasoning": "推理",
+        "codemode": "Codemode",
         "contextWindow": "上下文窗口",
         "maxTokens": "最长回答",
         "cost": "每百万价格（USD）：输入 / 输出 / 缓存读取 / 缓存写入",
@@ -1954,6 +1955,7 @@
     "cap": {
       "image": "图片",
       "reasoning": "推理",
+      "codemode": "codemode",
       "noTools": "无工具",
       "embeddings": "嵌入"
     },

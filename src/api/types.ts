@@ -838,6 +838,8 @@ export interface ModelDef {
   /** FTR.NAB.CHAT-0001 R8: the model calls tools; it only answers /embeddings; other ids. */
   tools?: boolean;
   embeddings?: boolean;
+  /** Optional codemode mode of the model: administrator's manual setting. */
+  codemode?: boolean;
   aliases?: string[];
   /** R7: where each capability came from; the fields an administrator set; the provider no longer lists it. */
   sources?: Record<string, "provider" | "catalog" | "probe" | "manual" | "default">;
@@ -850,6 +852,7 @@ export interface CapsPatch {
   image?: boolean;
   tools?: boolean;
   reasoning?: boolean;
+  codemode?: boolean;
   contextWindow?: number;
   maxTokens?: number;
   cost?: { input: number; output: number; cacheRead: number; cacheWrite: number };
