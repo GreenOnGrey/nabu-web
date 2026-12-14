@@ -138,11 +138,18 @@ function TaskRow({ task, lng, selected, onOpen, onRun, running, onCancel, onResu
       </td>
       <td>{t(`channels.${task.channel}`, { defaultValue: task.channel })}</td>
       <td className="task-actions">
-        {memory && active && <Link className="btn sm task-action" to="/memory?tab=tasks" onClick={(e) => e.stopPropagation()}><Icon name="gear" size={14} />{t("tasks.memory.configure")}</Link>}{" "}
-        {!memory && active && <button className="btn sm task-action" disabled={running} onClick={(e) => stop(e, onRun)}><Icon name="play" size={14} />{t("tasks.runNow.button")}</button>}{" "}
-        {task.status === "paused" && <button className="btn sm task-action" onClick={(e) => stop(e, onResume)}><Icon name="play" size={14} />{t("tasks.resume")}</button>}{" "}
-        {memory && task.status === "active" && <button className="btn ghost sm task-action" onClick={(e) => stop(e, onPause)}><Icon name="pause" size={14} />{t("tasks.memory.pause")}</button>}
-        {!memory && active && <button className="btn sm danger task-action" onClick={(e) => stop(e, onCancel)}>{t("tasks.cancel")}</button>}
+        <div className="task-actions-inner">
+          {memory && active && <Link className="btn sm task-action task-action-icon" to="/memory?tab=tasks" onClick={(e) => e.stopPropagation()}
+            title={t("tasks.memory.configure")} aria-label={t("tasks.memory.configure")}><Icon name="gear" size={15} /></Link>}
+          {!memory && active && <button className="btn sm task-action task-action-icon" disabled={running} onClick={(e) => stop(e, onRun)}
+            title={t("tasks.runNow.button")} aria-label={t("tasks.runNow.button")}><Icon name="play" size={15} /></button>}
+          {task.status === "paused" && <button className="btn sm task-action task-action-icon" onClick={(e) => stop(e, onResume)}
+            title={t("tasks.resume")} aria-label={t("tasks.resume")}><Icon name="refresh" size={15} /></button>}
+          {memory && task.status === "active" && <button className="btn ghost sm task-action task-action-icon" onClick={(e) => stop(e, onPause)}
+            title={t("tasks.memory.pause")} aria-label={t("tasks.memory.pause")}><Icon name="pause" size={15} /></button>}
+          {!memory && active && <button className="btn sm danger task-action task-action-icon" onClick={(e) => stop(e, onCancel)}
+            title={t("tasks.cancel")} aria-label={t("tasks.cancel")}><Icon name="x" size={15} /></button>}
+        </div>
       </td>
     </tr>
   );

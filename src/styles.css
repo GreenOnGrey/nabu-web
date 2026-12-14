@@ -30,8 +30,9 @@ table.tasks-t td.task-cell{white-space:normal;min-width:240px}
 table.tasks-t td.task-last{min-width:180px;max-width:260px}
 table.tasks-t .task-run-note{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:pre-line}
 /* the actions are a column of buttons: «Настроить в Памяти» must not widen the table */
-table.tasks-t td.task-actions{white-space:normal;width:150px;min-width:120px}
-table.tasks-t td.task-actions .task-action{white-space:normal;text-align:left;max-width:100%}
+table.tasks-t td.task-actions{white-space:nowrap;width:1%;min-width:0}
+.task-actions-inner{display:flex;align-items:center;justify-content:flex-end;gap:6px}
+table.tasks-t td.task-actions .task-action-icon{width:30px;min-width:30px;padding:0;justify-content:center;text-align:center}
 /* .iconbtn is a block of the kit: the row keeps it next to the download */
 .file-actions{display:flex;gap:4px;flex-wrap:nowrap;justify-content:flex-end}
 .task-text{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:440px}
