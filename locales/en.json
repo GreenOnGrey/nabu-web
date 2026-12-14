@@ -567,6 +567,7 @@
         "image": "Images",
         "tools": "Tools",
         "reasoning": "Reasoning",
+        "codemode": "Codemode",
         "contextWindow": "Context window",
         "maxTokens": "Longest answer",
         "cost": "Price per 1M, USD: in / out / cache read / cache write",
@@ -1954,6 +1955,7 @@
     "cap": {
       "image": "images",
       "reasoning": "reasoning",
+      "codemode": "codemode",
       "noTools": "no tools",
       "embeddings": "embeddings"
     },

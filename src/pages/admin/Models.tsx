@@ -213,8 +213,10 @@ function ModelTable({ models, picked, edits, onToggle, onEdit }: {
                     <td />
                     <td colSpan={3}>
                       <div className="caps-grid">
-                        {(["image", "tools", "reasoning"] as const).map((f) => {
-                          const cur = f === "image" ? m.input?.includes("image") : f === "tools" ? m.tools !== false : m.reasoning;
+                        {(["image", "tools", "reasoning", "codemode"] as const).map((f) => {
+                          const cur = f === "image" ? m.input?.includes("image")
+                            : f === "tools" ? m.tools !== false
+                            : f === "reasoning" ? m.reasoning : !!m.codemode;
                           const v = e[f] ?? cur;
                           return (
                             <div key={f}>

@@ -567,6 +567,7 @@
         "image": "Bilder",
         "tools": "Werkzeuge",
         "reasoning": "Reasoning",
+        "codemode": "Codemode",
         "contextWindow": "Kontextfenster",
         "maxTokens": "Längste Antwort",
         "cost": "Preis pro 1 Mio., USD: Ein / Aus / Cache-Lesen / Cache-Schreiben",
@@ -1954,6 +1955,7 @@
     "cap": {
       "image": "Bilder",
       "reasoning": "Reasoning",
+      "codemode": "codemode",
       "noTools": "ohne Werkzeuge",
       "embeddings": "Embeddings"
     },

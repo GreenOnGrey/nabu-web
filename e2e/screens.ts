@@ -238,6 +238,13 @@ export const SCREENS: Screen[] = [
     await page.getByRole("button", { name: "Загрузить модели" }).click();
     await page.getByRole("dialog").getByRole("checkbox", { name: "GLM-5.3" }).waitFor();
   } },
+  // FTR.NAB.CHAT-0001 design §3.4: the codemode switch of a model and its chip
+  { name: "admin-models-codemode", path: "/admin/models", act: async (page) => {
+    await page.getByRole("button", { name: "Изменить модели" }).first().click();
+    await page.getByRole("button", { name: "Возможности GLM-5.3", exact: true }).click();
+    await page.getByText("Codemode", { exact: true }).waitFor();
+    if (!(await page.getByText("codemode", { exact: true }).first().isVisible())) throw new Error("the codemode chip is not in the list");
+  } },
   // FTR.NAB.CMN-0008 design §3: the card of a package, the profiles
   { name: "admin-sandbox-package", path: "/admin/sandbox-images", only: "desktop", act: async (page) => { await page.getByText("opencv-python").first().click(); } },
   { name: "admin-sandbox-profiles", path: "/admin/sandbox-images", act: async (page) => { await page.getByRole("tab", { name: "Профили" }).click(); } },

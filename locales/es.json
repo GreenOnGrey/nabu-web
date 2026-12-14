@@ -567,6 +567,7 @@
         "image": "Imágenes",
         "tools": "Herramientas",
         "reasoning": "Razonamiento",
+        "codemode": "Codemode",
         "contextWindow": "Ventana de contexto",
         "maxTokens": "Respuesta máxima",
         "cost": "Precio por 1 M, USD: entrada / salida / lectura / escritura de caché",
@@ -1954,6 +1955,7 @@
     "cap": {
       "image": "imágenes",
       "reasoning": "razonamiento",
+      "codemode": "codemode",
       "noTools": "sin herramientas",
       "embeddings": "embeddings"
     },
