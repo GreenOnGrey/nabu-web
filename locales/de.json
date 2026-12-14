@@ -231,7 +231,9 @@
       "running": "Läuft",
       "succeeded": "Erledigt",
       "failed": "Fehler",
-      "modelUnavailable": "das gewählte Modell war nicht verfügbar — der Lauf nutzte das Standardmodell"
+      "modelUnavailable": "das gewählte Modell war nicht verfügbar — der Lauf nutzte das Standardmodell",
+      "manual": "manuell",
+      "suppressed": "ohne Benachrichtigung"
     },
     "cancel": "Abbrechen",
     "resume": "Fortsetzen",
@@ -262,6 +264,11 @@
       "truncatedChat": "{chat} — die letzten {count} gelesen",
       "rateLimited": "Die Quelle begrenzt die Anfragerate: Der nächste Lauf wiederholt die Sammlung",
       "busy": "Die vorherige Sammlung läuft noch: der Lauf wurde übersprungen"
+    },
+    "runNow": {
+      "button": "Starten",
+      "panel": "Jetzt starten",
+      "started": "Lauf gestartet"
     }
   },
   "memory": {
@@ -1345,6 +1352,7 @@
       "channels": "Kanäle",
       "mcp": "MCP",
       "skills": "Skills",
+      "contexts": "Kontexte",
       "name": "Name",
       "description": "Beschreibung",
       "up": "Höher",

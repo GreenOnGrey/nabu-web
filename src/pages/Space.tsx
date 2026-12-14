@@ -63,12 +63,12 @@ export function SpacePage() {
   });
 
   const blocks: { key: Section; title: string; icon: "terminal" | "spark" | "box"; hint?: string; actions?: ReactNode }[] = [
-    { key: "output", title: t("space.blocks.output"), icon: "terminal", hint: ttl(t, s?.retention?.piOutputDays, "space.ttl.output") },
     { key: "context", title: t("space.blocks.context"), icon: "spark", hint: t("space.contextHint") },
     {
       key: "skills", title: t("space.blocks.skills"), icon: "spark",
       actions: <button className="btn sm" onClick={() => setEditing("new")}><Icon name="plus" size={14} />{t("space.skillNew")}</button>,
     },
+    { key: "output", title: t("space.blocks.output"), icon: "terminal", hint: ttl(t, s?.retention?.piOutputDays, "space.ttl.output") },
     {
       key: "other", title: t("space.blocks.other"), icon: "box", hint: ttl(t, s?.retention?.otherFileDays, "space.ttl.other"),
       actions: <label className="small muted row" style={{ gap: 6 }}><input type="checkbox" checked={hidden} onChange={(e) => setHidden(e.target.checked)} />{t("space.showHidden")}</label>,

@@ -11,7 +11,7 @@ import { channelLabel } from "./Channels";
 import { groupName } from "./groupName";
 import { ModelCaps } from "./ModelCaps";
 
-const TABS = ["members", "models", "channels", "mcp", "skills"] as const;
+const TABS = ["members", "models", "channels", "mcp", "skills", "contexts"] as const;
 type Tab = (typeof TABS)[number];
 
 const toggle = <T,>(list: T[], v: T, eq: (a: T, b: T) => boolean) => (list.some((x) => eq(x, v)) ? list.filter((x) => !eq(x, v)) : [...list, v]);
@@ -62,6 +62,7 @@ export function GroupsAdmin() {
             <thead><tr>
               <th /><th>{t("admin.groups.group")}</th><th>{t("admin.groups.members")}</th><th>{t("admin.groups.models")}</th>
               <th>{t("admin.groups.channels")}</th><th>{t("admin.groups.mcp")}</th><th>{t("admin.groups.skills")}</th>
+              <th>{t("admin.groups.contexts")}</th>
             </tr></thead>
             <tbody>
               {items.map((g) => {
@@ -82,7 +83,7 @@ export function GroupsAdmin() {
                     <td><b>{groupName(t, g)}</b>{g.description && <div className="small muted">{g.description}</div>}</td>
                     <td>{g.builtin === "all" ? t("admin.groups.everyone") : g.builtin === "admins" ? t("admin.groups.byRole", { count: g.memberCount }) : g.memberCount}</td>
                     {g.allEnabled ? (
-                      <td colSpan={4}><span className="pchip">{t("admin.groups.allEnabled")}</span></td>
+                      <td colSpan={5}><span className="pchip">{t("admin.groups.allEnabled")}</span></td>
                     ) : (
                       <>
                         <td>{g.grants?.models.length ?? 0}{g.grants?.defaultModel && <div className="small muted mono">{g.grants.defaultModel.model}</div>}</td>
@@ -112,12 +113,12 @@ export function GroupsAdmin() {
   );
 }
 
-/** The numbers of MCP items and skills of a group: a cell under each header. */
+/** The numbers of MCP items, skills and contexts of a group: a cell under each header. */
 function ItemCounts({ ids }: { ids: string[] }) {
   const catalog = useAdminCatalog();
   const items = (catalog.data?.items ?? []).filter((c) => ids.includes(c.id));
-  const mcp = items.filter((c) => c.type === "mcp").length;
-  return <><td>{mcp}</td><td>{items.length - mcp}</td></>;
+  return <><td>{items.filter((c) => c.type === "mcp").length}</td><td>{items.filter((c) => c.type === "skill").length}</td>
+    <td>{items.filter((c) => c.type === "context").length}</td></>;
 }
 
 function CreateGroup({ onClose }: { onClose: (id?: string) => void }) {
@@ -194,7 +195,9 @@ function GroupPanel({ group, onClose, onDirty }: { group: UserGroup; onClose: ()
   });
   // design §3.2: «Administrators» show everything enabled, without ticks
   const readOnly = group.allEnabled;
-  const items = (catalog.data?.items ?? []).filter((c) => (tab === "mcp" ? c.type === "mcp" : c.type === "skill") && (!readOnly || c.published));
+  const items = (catalog.data?.items ?? []).filter((c) => (
+    tab === "mcp" ? c.type === "mcp" : tab === "skills" ? c.type === "skill" : tab === "contexts" ? c.type === "context" : false
+  ) && (!readOnly || c.published));
   const title = (id: string) => catalog.data?.items.find((c) => c.id === id)?.title ?? id;
   return (
     <aside className="group-panel" aria-label={groupName(t, group)}>
@@ -240,7 +243,7 @@ function GroupPanel({ group, onClose, onDirty }: { group: UserGroup; onClose: ()
           {!readOnly && <Switch on={draft.channels.includes(c.kind)} onChange={() => edit({ ...draft, channels: toggle(draft.channels, c.kind, same) })} />}
         </label>
       ))}
-      {(tab === "mcp" || tab === "skills") && items.map((c) => (
+      {(tab === "mcp" || tab === "skills" || tab === "contexts") && items.map((c) => (
         <div key={c.id} className={`grp-row${c.published ? "" : " off"}`} title={c.published ? undefined : t("admin.groups.itemUnpublished")}>
           {!readOnly && <input type="checkbox" checked={draft.catalogItems.includes(c.id)} aria-label={c.title}
             onChange={() => edit({ ...draft, catalogItems: toggle(draft.catalogItems, c.id, same) })} />}

@@ -3,7 +3,7 @@ import { cardActions, connectAction, connectionStatus } from "./Connections";
 
 describe("connection access status", () => {
   it("FTR.NAB.CMN-0001 CAT-16 maps every state to one footer", () => {
-    const base = { connected: true, mode: "personal" as const, expiresAt: null };
+    const base = { connected: true, mode: "personal" as const, expiresAt: null, type: "mcp" as const };
     expect(connectionStatus({ ...base, accessState: "valid", expiresAt: "2026-12-05T12:00:00Z" })).toEqual({ key: "connections.expiresAt", tone: "muted" });
     expect(connectionStatus({ ...base, accessState: "no_expiry" })).toEqual({ key: "connections.noExpiry", tone: "muted" });
     expect(connectionStatus({ ...base, accessState: "expired" })).toEqual({ key: "connections.expired", tone: "muted" });
@@ -12,6 +12,9 @@ describe("connection access status", () => {
     expect(connectionStatus({ ...base, accessState: "none" })).toEqual({ key: "connections.reconnectRequired", tone: "err-t" });
     expect(connectionStatus({ ...base, accessState: "valid" })).toEqual({ key: "connections.reconnectRequired", tone: "err-t" });
     expect(connectionStatus({ ...base, connected: false, accessState: "none" })).toBeNull();
+    // a connected skill or context has no personal credential: no footer
+    expect(connectionStatus({ ...base, type: "skill", mode: null, accessState: "none" })).toBeNull();
+    expect(connectionStatus({ ...base, type: "context", mode: null, accessState: "none" })).toBeNull();
   });
 });
 

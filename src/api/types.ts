@@ -589,6 +589,12 @@ export interface TaskRun {
   model: string | null;
   /** model_unavailable: the task asked for a model that was gone, the run went on the default one. */
   modelNote?: "model_unavailable" | null;
+  /** FTR.NAB.CMN-0001 R37: the run was started by «Run now» without changing the schedule. */
+  manual?: boolean;
+  /** FTR.NAB.CMN-0001 R37: false — the run called task_result with notify=false and sent no message. */
+  notify?: boolean;
+  /** Full result recorded by task_result. */
+  result?: string | null;
 }
 
 export interface SpaceInfo {

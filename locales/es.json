@@ -231,7 +231,9 @@
       "running": "En curso",
       "succeeded": "Hecho",
       "failed": "Error",
-      "modelUnavailable": "el modelo elegido no estaba disponible: la ejecución usó el predeterminado"
+      "modelUnavailable": "el modelo elegido no estaba disponible: la ejecución usó el predeterminado",
+      "manual": "manual",
+      "suppressed": "sin notificación"
     },
     "cancel": "Cancelar",
     "resume": "Reanudar",
@@ -262,6 +264,11 @@
       "truncatedChat": "{chat}: leídos los últimos {count}",
       "rateLimited": "La fuente limita la frecuencia de solicitudes: la próxima ejecución repetirá la recopilación",
       "busy": "La recopilación anterior sigue en curso: se omitió la ejecución"
+    },
+    "runNow": {
+      "button": "Ejecutar",
+      "panel": "Ejecutar ahora",
+      "started": "Ejecución iniciada"
     }
   },
   "memory": {
@@ -1345,6 +1352,7 @@
       "channels": "Canales",
       "mcp": "MCP",
       "skills": "Skills",
+      "contexts": "Contextos",
       "name": "Nombre",
       "description": "Descripción",
       "up": "Más arriba",
