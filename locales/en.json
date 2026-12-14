@@ -231,7 +231,9 @@
       "running": "Running",
       "succeeded": "Done",
       "failed": "Failed",
-      "modelUnavailable": "the chosen model was unavailable, the run used the default one"
+      "modelUnavailable": "the chosen model was unavailable, the run used the default one",
+      "manual": "manual",
+      "suppressed": "no notification"
     },
     "cancel": "Cancel",
     "resume": "Resume",
@@ -262,6 +264,11 @@
       "truncatedChat": "{chat} — the latest {count} read",
       "rateLimited": "The source limits the rate of requests: the next run repeats",
       "busy": "The previous collection is still going: the run was skipped"
+    },
+    "runNow": {
+      "button": "Run",
+      "panel": "Run now",
+      "started": "Run started"
     }
   },
   "memory": {
@@ -1345,6 +1352,7 @@
       "channels": "Channels",
       "mcp": "MCP",
       "skills": "Skills",
+      "contexts": "Contexts",
       "name": "Name",
       "description": "Description",
       "up": "Higher",

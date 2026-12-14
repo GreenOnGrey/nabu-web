@@ -414,9 +414,9 @@ function UserAccess({ id }: { id: string }) {
           {a.channels.length === 0 && <div className="small muted">{t("admin.access.onlyWeb")}</div>}
           {a.channels.map((c) => <div key={c.kind} className="acc-row"><span>{channelLabel(t, c.kind)}</span><span className="small muted">{via(c.via)}</span></div>)}
         </div>
-        {(["mcp", "skill"] as const).map((type) => (
+        {(["mcp", "skill", "context"] as const).map((type) => (
           <div key={type} className="svc">
-            <div className="h"><b>{t(type === "mcp" ? "admin.groups.mcp" : "admin.groups.skills")}</b></div>
+            <div className="h"><b>{t(type === "mcp" ? "admin.groups.mcp" : type === "skill" ? "admin.groups.skills" : "admin.groups.contexts")}</b></div>
             {a.catalogItems.filter((i) => i.type === type).map((i) => (
               <div key={i.id} className="acc-row"><span>{i.title}</span><span className="small muted">{via(i.via)}</span></div>
             ))}

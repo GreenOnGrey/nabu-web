@@ -12,8 +12,10 @@ import { Empty, Icon, Modal, useToast } from "@green-on-grey/ui-kit";
 
 const FILTERS = ["all", "connected", "mcp", "skill", "context"] as const;
 
-export function connectionStatus(item: Pick<CatalogItem, "connected" | "accessState" | "mode" | "expiresAt">) {
+export function connectionStatus(item: Pick<CatalogItem, "connected" | "accessState" | "mode" | "expiresAt" | "type">) {
   if (!item.connected) return null;
+  // a skill or a context has no personal credential to expire or to renew
+  if (item.type !== "mcp") return null;
   switch (item.accessState) {
     case "valid":
       return item.expiresAt

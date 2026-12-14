@@ -231,7 +231,9 @@
       "running": "运行中",
       "succeeded": "已完成",
       "failed": "失败",
-      "modelUnavailable": "所选模型不可用，本次运行使用默认模型"
+      "modelUnavailable": "所选模型不可用，本次运行使用默认模型",
+      "manual": "手动",
+      "suppressed": "不通知"
     },
     "cancel": "取消",
     "resume": "恢复",
@@ -262,6 +264,11 @@
       "truncatedChat": "{chat}：已读取最近 {count} 条",
       "rateLimited": "来源限制了请求频率：下次运行将重试",
       "busy": "上一次收集仍在进行：已跳过本次运行"
+    },
+    "runNow": {
+      "button": "运行",
+      "panel": "立即运行",
+      "started": "运行已开始"
     }
   },
   "memory": {
@@ -1345,6 +1352,7 @@
       "channels": "渠道",
       "mcp": "MCP",
       "skills": "技能",
+      "contexts": "上下文",
       "name": "名称",
       "description": "描述",
       "up": "上移",

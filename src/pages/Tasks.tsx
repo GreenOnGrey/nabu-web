@@ -40,6 +40,23 @@ export function TasksPage() {
     },
     onError: (e) => toast({ kind: "error", title: errorText(t, e) }),
   });
+  const runNow = useMutation({
+    mutationFn: (id: string) => api.post<TaskRun>(`/api/v1/tasks/${id}/run`),
+    onSuccess: (_d, id) => {
+      qc.invalidateQueries({ queryKey: ["tasks"] });
+      qc.invalidateQueries({ queryKey: ["task", id] });
+      qc.invalidateQueries({ queryKey: ["taskRuns", id] });
+      toast({ kind: "ok", title: t("tasks.runNow.started") });
+    },
+    onError: (e) => toast({ kind: "error", title: errorText(t, e) }),
+  });
+  useEvent("task.run.finished", () => {
+    qc.invalidateQueries({ queryKey: ["tasks"] });
+    if (selected) {
+      qc.invalidateQueries({ queryKey: ["task", selected] });
+      qc.invalidateQueries({ queryKey: ["taskRuns", selected] });
+    }
+  });
   const lng = intlLocale(i18n.language);
   const open = (id: string) => setParams((p) => { const n = new URLSearchParams(p); n.set("task", id); return n; });
   const close = () => setParams((p) => { const n = new URLSearchParams(p); n.delete("task"); return n; });
@@ -63,6 +80,7 @@ export function TasksPage() {
             <tbody>
               {tasks.data!.items.map((task) => (
                 <TaskRow key={task.id} task={task} lng={lng} selected={selected === task.id} onOpen={() => open(task.id)}
+                  onRun={() => runNow.mutate(task.id)} running={runNow.isPending && runNow.variables === task.id}
                   onCancel={() => setCancelling(task)} onResume={() => act.mutate({ id: task.id, action: "resume" })}
                   onPause={() => act.mutate({ id: task.id, action: "pause" })} />
               ))}
@@ -83,8 +101,8 @@ export function TasksPage() {
   );
 }
 
-function TaskRow({ task, lng, selected, onOpen, onCancel, onResume, onPause }: {
-  task: Task; lng: string; selected: boolean; onOpen: () => void; onCancel: () => void; onResume: () => void; onPause: () => void;
+function TaskRow({ task, lng, selected, onOpen, onRun, running, onCancel, onResume, onPause }: {
+  task: Task; lng: string; selected: boolean; onOpen: () => void; onRun: () => void; running: boolean; onCancel: () => void; onResume: () => void; onPause: () => void;
 }) {
   const { t } = useTranslation();
   const active = task.status === "active" || task.status === "paused";
@@ -121,6 +139,7 @@ function TaskRow({ task, lng, selected, onOpen, onCancel, onResume, onPause }: {
       <td>{t(`channels.${task.channel}`, { defaultValue: task.channel })}</td>
       <td className="task-actions">
         {memory && active && <Link className="btn sm task-action" to="/memory?tab=tasks" onClick={(e) => e.stopPropagation()}><Icon name="gear" size={14} />{t("tasks.memory.configure")}</Link>}{" "}
+        {!memory && active && <button className="btn sm task-action" disabled={running} onClick={(e) => stop(e, onRun)}><Icon name="play" size={14} />{t("tasks.runNow.button")}</button>}{" "}
         {task.status === "paused" && <button className="btn sm task-action" onClick={(e) => stop(e, onResume)}><Icon name="play" size={14} />{t("tasks.resume")}</button>}{" "}
         {memory && task.status === "active" && <button className="btn ghost sm task-action" onClick={(e) => stop(e, onPause)}><Icon name="pause" size={14} />{t("tasks.memory.pause")}</button>}
         {!memory && active && <button className="btn sm danger task-action" onClick={(e) => stop(e, onCancel)}>{t("tasks.cancel")}</button>}
@@ -290,6 +309,16 @@ function TaskPanel({ id, lng, onClose, onCancel }: { id: string; lng: string; on
     },
     onError: (e) => setError(e),
   });
+  const runNow = useMutation({
+    mutationFn: () => api.post<TaskRun>(`/api/v1/tasks/${id}/run`),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["tasks"] });
+      qc.invalidateQueries({ queryKey: ["task", id] });
+      qc.invalidateQueries({ queryKey: ["taskRuns", id] });
+      toast({ kind: "ok", title: t("tasks.runNow.started") });
+    },
+    onError: (e) => setError(e),
+  });
   const discard = () => {
     dirty.current = false;
     setChanged(false);
@@ -396,6 +425,9 @@ function TaskPanel({ id, lng, onClose, onCancel }: { id: string; lng: string; on
                   {task.data.status === "paused"
                     ? <button type="button" className="btn ghost" onClick={() => act.mutate("resume")}>{t("tasks.resume")}</button>
                     : <button type="button" className="btn ghost" onClick={() => act.mutate("pause")}>{t("tasks.panel.pause")}</button>}
+                  <button type="button" className="btn ghost" disabled={runNow.isPending} onClick={() => runNow.mutate()}>
+                    <Icon name="play" size={14} />{t("tasks.runNow.panel")}
+                  </button>
                 </>
               ) : null}
               <span className="taskside-sp" />
@@ -609,7 +641,9 @@ function Runs({ task, lng }: { task: Task; lng: string }) {
         <div className="r" key={r.id}>
           <span>{dateTime(r.startedAt, lng)}</span>
           <span className={r.status === "succeeded" ? "ok-t" : r.status === "failed" ? "err-t" : "muted"}>{t(`tasks.run.${r.status}`)}</span>
-          <span className="t2" style={{ whiteSpace: "pre-line" }}>{r.errorText ?? (task.kind !== "agent" ? memorySummary(t, r.summary) : r.summary) ?? ""}
+          <span className="t2" style={{ whiteSpace: "pre-line" }}>{r.errorText ?? (task.kind !== "agent" ? memorySummary(t, r.summary) : r.result ?? r.summary) ?? ""}
+            {r.manual && <span className="small muted"> · {t("tasks.run.manual")}</span>}
+            {r.status === "succeeded" && r.notify === false && <span className="small muted"> · {t("tasks.run.suppressed")}</span>}
             {r.deliveryNote === "channel_unavailable" && <span className="small warn-t"> · {t("tasks.channelUnavailable")}</span>}
             {r.model && <span className="small muted"> · {r.model}</span>}
             {r.modelNote === "model_unavailable" && <span className="small warn-t"> · {t("tasks.run.modelUnavailable")}</span>}
