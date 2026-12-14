@@ -1117,7 +1117,7 @@
       },
       "spacePreview": "Vorschau",
       "spaceCleanNow": "Jetzt bereinigen",
-      "spaceWillDelete": "{files} Dateien, {bytes} Bytes werden gelöscht.",
+      "spaceWillDelete": "{files} Dateien, {bytes}, werden gelöscht.",
       "spaceCleaned": "Bereinigung abgeschlossen"
     },
     "agent-pods": {

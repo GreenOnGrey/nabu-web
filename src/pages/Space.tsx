@@ -10,8 +10,8 @@ import { useSession } from "../app/session";
 import { loadOfficePreview } from "../chat/preview";
 import { errorText } from "../lib/errors";
 import { intlLocale } from "../lib/i18n";
-import { bytes, dateTime } from "../lib/format";
-import { Icon, Modal, useToast } from "@green-on-grey/ui-kit";
+import { bytes } from "../lib/format";
+import { FileTree, Icon, Modal, useToast, type FileTreeItem } from "@green-on-grey/ui-kit";
 import { AttachmentPreview, previewIcon, previewKind, type ChatAttachment } from "@green-on-grey/ui-kit/chat";
 
 type Section = "output" | "context" | "skills" | "other";
@@ -26,6 +26,7 @@ export function SpacePage() {
   const fileRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [hidden, setHidden] = useState(false);
+  const [treeRev, setTreeRev] = useState(0);
   const [viewing, setViewing] = useState<ChatAttachment | null>(null);
   const [deleting, setDeleting] = useState<SpaceEntry | null>(null);
   const [editing, setEditing] = useState<OwnSkill | "new" | null>(null);
@@ -47,7 +48,7 @@ export function SpacePage() {
     }
     setUploading(false);
     if (fileRef.current) fileRef.current.value = "";
-    qc.invalidateQueries({ queryKey: ["tree"] });
+    setTreeRev((v) => v + 1);
     qc.invalidateQueries({ queryKey: keys.space });
   };
 
@@ -55,7 +56,7 @@ export function SpacePage() {
     mutationFn: (p: string) => api.del(`/api/v1/space/files?path=${encodeURIComponent(p)}&recursive=1`),
     onSuccess: () => {
       setDeleting(null);
-      qc.invalidateQueries({ queryKey: ["tree"] });
+      setTreeRev((v) => v + 1);
       qc.invalidateQueries({ queryKey: keys.space });
     },
     onError: (e) => toast({ kind: "error", title: errorText(t, e) }),
@@ -96,10 +97,11 @@ export function SpacePage() {
       )}
       {blocks.map((b) => (
         <Block key={b.key} section={b.key} title={b.title} icon={b.icon} hint={b.hint} actions={b.actions}
-          total={s?.sections?.[b.key]} hidden={hidden}
+          total={s?.sections?.[b.key]} hidden={hidden} treeRev={treeRev}
           onDelete={setDeleting} onView={setViewing} onEdit={setEditing} office={office} />
       ))}
-      {editing && <SkillModal skill={editing === "new" ? null : editing} onClose={() => setEditing(null)} />}
+      {editing && <SkillModal skill={editing === "new" ? null : editing} onClose={() => setEditing(null)}
+        onSaved={() => setTreeRev((v) => v + 1)} />}
       {deleting && (
         <Modal title={t("space.deleteFolder")} onClose={() => setDeleting(null)} footer={<>
           <button className="btn ghost" onClick={() => setDeleting(null)}>{t("common.cancel")}</button>
@@ -118,13 +120,13 @@ function ttl(t: (k: string, o?: Record<string, unknown>) => string, days: number
   return days === 0 ? t("space.ttl.never") : t(key, { days });
 }
 
-function Block({ section, title, icon, hint, actions, total, hidden, onDelete, onView, onEdit, office }: {
+function Block({ section, title, icon, hint, actions, total, hidden, treeRev, onDelete, onView, onEdit, office }: {
   section: Section; title: string; icon: "terminal" | "spark" | "box"; hint?: string; actions?: ReactNode;
-  total?: { bytes: number; files: number }; hidden: boolean;
+  total?: { bytes: number; files: number }; hidden: boolean; treeRev: number;
   onDelete: (e: SpaceEntry) => void; onView: (a: ChatAttachment) => void; onEdit: (s: OwnSkill | "new") => void;
   office: boolean;
 }) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const lng = intlLocale(i18n.language);
   const [open, setOpen] = useState(false);
   const root = section === "output" ? ".pi-output" : section === "context" ? ".context" : section === "skills" ? ".skills" : "";
@@ -139,55 +141,28 @@ function Block({ section, title, icon, hint, actions, total, hidden, onDelete, o
         {total && <span className="small muted">{bytes(total.bytes, lng)} · {total.files}</span>}
         {actions && <span onClick={(e) => e.stopPropagation()}>{actions}</span>}
       </div>
-      {open && <Tree section={section} path={root} depth={0} hidden={hidden} onDelete={onDelete} onView={onView} onEdit={onEdit} office={office} />}
+      {open && (
+        <FileTree root={root} reloadKey={treeRev} empty={emptyText(t, section)} error={(e) => errorText(t, e)}
+          load={(path) => api.get<SpaceTree>(`/api/v1/space/tree?section=${section}&path=${encodeURIComponent(path)}${hidden ? "&hidden=1" : ""}`).then((r) => r.items)}
+          actions={(item) => <RowActions item={item} section={section} office={office}
+            onDelete={onDelete} onView={onView} onEdit={onEdit} />} />
+      )}
     </div>
   );
 }
 
-function Tree({ section, path, depth, hidden, onDelete, onView, onEdit, office }: {
-  section: Section; path: string; depth: number; hidden: boolean;
-  onDelete: (e: SpaceEntry) => void; onView: (a: ChatAttachment) => void; onEdit: (s: OwnSkill | "new") => void; office: boolean;
+function RowActions({ item, section, office, onDelete, onView, onEdit }: {
+  item: FileTreeItem; section: Section; office: boolean;
+  onDelete: (e: SpaceEntry) => void; onView: (a: ChatAttachment) => void; onEdit: (s: OwnSkill | "new") => void;
 }) {
   const { t } = useTranslation();
-  const q = useQuery({
-    queryKey: ["tree", section, path, hidden],
-    queryFn: () => api.get<SpaceTree>(`/api/v1/space/tree?section=${section}&path=${encodeURIComponent(path)}${hidden ? "&hidden=1" : ""}`),
-  });
-  if (q.isLoading) return <div className="emptypad">{t("common.loading")}</div>;
-  if (q.error) return <div className="emptypad">{errorText(t, q.error)}</div>;
-  const items = q.data?.items ?? [];
-  if (items.length === 0) return <div className="emptypad">{emptyText(t, section)}</div>;
-  return <div>{items.map((e) => <Row key={e.path} e={e} section={section} depth={depth} hidden={hidden} onDelete={onDelete} onView={onView} onEdit={onEdit} office={office} />)}</div>;
-}
-
-function Row({ e, section, depth, hidden, onDelete, onView, onEdit, office }: {
-  e: SpaceEntry; section: Section; depth: number; hidden: boolean;
-  onDelete: (e: SpaceEntry) => void; onView: (a: ChatAttachment) => void; onEdit: (s: OwnSkill | "new") => void; office: boolean;
-}) {
-  const { t, i18n } = useTranslation();
-  const lng = intlLocale(i18n.language);
-  const [open, setOpen] = useState(false);
+  const e = item as SpaceEntry;
   return (
     <>
-      <div style={{ display: "grid", gridTemplateColumns: "56px minmax(160px,1fr) 90px 70px 160px 110px", gap: 8, alignItems: "center", padding: "6px 14px", borderTop: "1px solid var(--border)" }}>
-        <span style={{ paddingLeft: depth * 16, color: "var(--muted)", cursor: e.isDir ? "pointer" : "default" }} onClick={() => e.isDir && setOpen(!open)}>
-          {e.isDir ? (open ? "▾" : "▸") : ""}
-        </span>
-        <span className="mono" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={e.path}>
-          {e.isDir ? <Icon name="box" size={14} /> : <Icon name="files" size={14} />} {e.name}
-        </span>
-        <span className="small muted" style={{ textAlign: "right" }}>{bytes(e.size, lng)}</span>
-        <span className="small muted" style={{ textAlign: "right" }}>{e.isDir ? e.files : "—"}</span>
-        <span className="small muted" style={{ textAlign: "right", whiteSpace: "nowrap" }}>{e.modifiedAt ? dateTime(e.modifiedAt, lng) : "—"}</span>
-        <span className="row" style={{ justifyContent: "flex-end", gap: 2, flexWrap: "nowrap" }}>
-          {!e.isDir && <PreviewButton e={e} office={office} onOpen={() => onView(spaceAttachment(e))} />}
-          {!e.isDir && <a className="iconbtn" title={t("space.download")} href={contentUrl(e.path)}><Icon name="download" size={15} /></a>}
-          {e.isDir && section === "skills" && e.path.split("/").length === 3 && <button className="iconbtn" title={t("space.skillEdit")} onClick={() => onEdit({ name: e.name, description: "", valid: true })}><Icon name="edit" size={15} /></button>}
-          {!e.readOnly && <button className="iconbtn" title={t("common.delete")} onClick={() => onDelete(e)}><Icon name="trash" size={15} /></button>}
-          {e.readOnly && <Icon name="lock" size={14} />}
-        </span>
-      </div>
-      {e.isDir && open && <Tree section={section} path={e.path} depth={depth + 1} hidden={hidden} onDelete={onDelete} onView={onView} onEdit={onEdit} office={office} />}
+      {!item.isDir && <PreviewButton e={e} office={office} onOpen={() => onView(spaceAttachment(e))} />}
+      {!item.isDir && <a className="iconbtn" title={t("space.download")} href={contentUrl(item.path)}><Icon name="download" size={15} /></a>}
+      {item.isDir && section === "skills" && item.path.split("/").length === 3 && <button className="iconbtn" title={t("space.skillEdit")} onClick={() => onEdit({ name: item.name, description: "", valid: true })}><Icon name="edit" size={15} /></button>}
+      {!item.readOnly && <button className="iconbtn" title={t("common.delete")} onClick={() => onDelete(e)}><Icon name="trash" size={15} /></button>}
     </>
   );
 }
@@ -208,7 +183,7 @@ function PreviewButton({ e, office, onOpen }: { e: SpaceEntry; office: boolean; 
   return <button className="iconbtn" title={t("space.preview", { name: e.name })} onClick={onOpen}><Icon name={previewIcon(kind)} size={15} /></button>;
 }
 
-function SkillModal({ skill, onClose }: { skill: OwnSkill | null; onClose: () => void }) {
+function SkillModal({ skill, onClose, onSaved }: { skill: OwnSkill | null; onClose: () => void; onSaved: () => void }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const toast = useToast();
@@ -231,8 +206,8 @@ function SkillModal({ skill, onClose }: { skill: OwnSkill | null; onClose: () =>
       ? api.put(`/api/v1/space/skills/${encodeURIComponent(skill.name)}`, { description, instructions })
       : api.post("/api/v1/space/skills", { name, description, instructions }),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["tree", "skills"] });
       qc.invalidateQueries({ queryKey: ["skills"] });
+      onSaved();
       onClose();
       toast({ kind: "ok", title: t("space.skillSaved") });
     },

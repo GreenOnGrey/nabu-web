@@ -1117,7 +1117,7 @@
       },
       "spacePreview": "预览",
       "spaceCleanNow": "立即清理",
-      "spaceWillDelete": "将删除 {files} 个文件，{bytes} 字节。",
+      "spaceWillDelete": "将删除 {files} 个文件，共 {bytes}。",
       "spaceCleaned": "清理完成"
     },
     "agent-pods": {
