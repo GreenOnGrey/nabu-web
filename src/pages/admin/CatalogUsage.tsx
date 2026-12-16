@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { api, qs } from "../../api/client";
 import { useAdminGroups } from "../../api/queries";
@@ -390,7 +391,9 @@ function CandidatesPanel({ candidates, reasons, showAll, onShowAll, onOpen, meta
               {check.unavailable
                 ? (check.lastOkAt ? t("admin.catalogUsage.candidates.lastOk", { date: dateTime(check.lastOkAt, lng) }) : t("admin.catalogUsage.candidates.neverOk"))
                 : t("admin.catalogUsage.candidates.calls", { count: c.calls })}
-              {c.authShare !== null && meta && hasManyAuth(c.authShare, c.calls, meta) && <> {" · "}{t("admin.catalogUsage.candidates.toConnections")}</>}
+              {c.reasons.includes("many_auth") && c.authShare !== null && meta && hasManyAuth(c.authShare, c.calls, meta) && (
+                <> {" · "}<Link to="/connections" className="linklike small">{t("admin.catalogUsage.candidates.toConnections")}</Link></>
+              )}
             </div>
             <button className="btn sm" onClick={() => onOpen(c)}>{t("admin.catalogUsage.candidates.open")}</button>
           </div>
@@ -518,10 +521,12 @@ function Row({ row, filters, expanded, onExpand, onOpen, onUnpublish, onPublish,
         <td>{row.lastCallAt ? dateTime(row.lastCallAt, lng) : <span className="muted">—</span>}</td>
         <td className="nb-cu-num">{row.itemType === "unknown" ? "—" : n(row.calls90)}</td>
         <td className="nb-cu-rowactions">
-          <button className="btn sm" onClick={onOpen}>{t("admin.catalogUsage.open")}</button>
-          {action === "unpublish" && <button className="btn sm" onClick={onUnpublish}>{t("admin.catalogUsage.unpublish")}</button>}
-          {action === "publish" && <button className="btn sm" onClick={onPublish}>{t("admin.catalogUsage.publish")}</button>}
-          {row.itemType === "mcp" && row.published && <button className="btn ghost sm" onClick={onPin}>{t("admin.catalogUsage.pin")}</button>}
+          {row.itemType !== "unknown" && <>
+            <button className="btn sm" onClick={onOpen}>{t("admin.catalogUsage.open")}</button>
+            {action === "unpublish" && <button className="btn sm" onClick={onUnpublish}>{t("admin.catalogUsage.unpublish")}</button>}
+            {action === "publish" && <button className="btn sm" onClick={onPublish}>{t("admin.catalogUsage.publish")}</button>}
+            {row.itemType === "mcp" && row.published && <button className="btn ghost sm" onClick={onPin}>{t("admin.catalogUsage.pin")}</button>}
+          </>}
         </td>
       </tr>
       {expanded && meta && (
@@ -581,6 +586,7 @@ function ItemCardDialog({ row, meta, filters, showImplicit, onClose, onUnpublish
   });
   const data = card.data;
   const info = publicationInfo(data?.publications ?? [], meta?.thresholds.unusedDays ?? 30, now);
+  const estimated = info.estimated || Boolean(data?.item.publishedEstimated);
   const note = withdrawnNote(info);
   const skill = skillTelemetry(data?.item ?? { skillActivations: null, skillSessions: null });
   const times = data ? checkTimes(data.item) : { lastCheckAt: null, lastOkAt: null };
@@ -602,7 +608,7 @@ function ItemCardDialog({ row, meta, filters, showImplicit, onClose, onUnpublish
           <div className="nb-cu-kv"><span>{t("admin.catalogUsage.card.published")}</span><span>{info.publishedAt ? dateOnly(info.publishedAt, lng) : "—"}</span></div>
           <div className="nb-cu-kv"><span>{t("admin.catalogUsage.card.withdrawn")}</span><span>{info.unpublishedAt ? dateOnly(info.unpublishedAt, lng) : "—"}</span></div>
           {note && <div className="nb-cu-kv"><span>{t("admin.catalogUsage.card.interval")}</span><span>{t("admin.catalogUsage.card.withdrawnNote", { count: note.removedDays, date: dateOnly(note.returnedAt, lng) })}</span></div>}
-          {info.estimated && <div className="small muted">{t("admin.catalogUsage.card.estimated")}</div>}
+          {estimated && <div className="small muted">{t("admin.catalogUsage.card.estimated")}</div>}
           <div className="small muted">{t("admin.catalogUsage.card.modeHistory")}</div>
           <div className="small muted">{t("admin.catalogUsage.card.availableDays", { count: info.availableDays, days: row.availableDays })}</div>
           {isUnavailable(data?.item.status ?? null) && <div className="small nb-cu-bad">{t("admin.catalogUsage.card.unavailable")}</div>}
@@ -722,7 +728,7 @@ function UnpublishDialog({ row, onClose, onDone }: { row: UsageRow; onClose: () 
   const error = data ? unpublishError({ name: data.item.name, reason, confirmName, connections: data.connections }) : null;
   const counts = data ? impactCounts(data) : null;
   const warnings = data ? impactWarnings(data) : [];
-  const returned = data?.publication.removedDays != null && data.publication.publishedAt
+  const returned = data?.publication.removedDays != null && data.publication.removedDays > 0 && data.publication.publishedAt
     ? t("admin.catalogUsage.card.withdrawnNote", { count: data.publication.removedDays, date: dateOnly(data.publication.publishedAt, lng) })
     : null;
   return (
@@ -786,6 +792,7 @@ function PublishDialog({ row, onClose, onDone }: { row: UsageRow; onClose: () =>
       <button className="btn primary" disabled={reason.trim() === "" || act.isPending} onClick={() => act.mutate()}>{t("admin.catalogUsage.publish")}</button>
     </>}>
       <p className="small">{t("admin.catalogUsage.publishText")}</p>
+      {row.itemType === "skill" && <div className="small nb-cu-chip-amber">{t("admin.catalogUsage.skillImpact")}</div>}
       <p className="small muted">{t("admin.catalogUsage.publishTasks", { count: tasks.length })}</p>
       {tasks.map((task) => (
         <div key={task.taskId} className="nb-cu-kv"><span>{task.title}</span><span>{task.agentName ?? ""}</span></div>

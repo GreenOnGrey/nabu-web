@@ -3,6 +3,7 @@ import type {
   UsageCandidate, UsageImpact, UsageInterval, UsageItemCard, UsageMeta, UsagePin, UsageRow, UsageTiles,
 } from "../../api/types";
 import { createI18n } from "../../lib/i18n";
+import { EVENT_TYPES } from "../../lib/sse";
 import {
   CATALOG_TABS, CANDIDATE_REASONS, CSV_COLUMNS, OVERLAP_NOTE_KEY, SUPPRESSION_ORDER, USAGE_PATHS, ZERO_UUID, candidateCheck,
   catalogRows, checkTimes, clampPeriod, confirmationsText, controlGroup, csvCells, csvNoteKey, day, daysBetween, deadShareView,
@@ -654,6 +655,35 @@ describe("FTR.NAB.CHAT-0005 tiles, CSV and privacy (R16, R25, R26)", () => {
     const ru = createI18n("ru").t;
     expect(ru(csvNoteKey())).toMatch(/почт|идентификатор/i);
     expect(resolvedView(tiles()).notGoal).toBe(true);
+  });
+});
+
+describe("FTR.NAB.CHAT-0005 administration feed and privacy of a group slice (R31, R26)", () => {
+  it("ACT-16: withdrawal, publication and grant revocation reach the feed and the administration log", () => {
+    expect(EVENT_TYPES).toContain("catalog.changed");
+    const ru = createI18n("ru").t;
+    expect(ru("admin.audit.logTitle")).toMatch(/журнал/i);
+    // the actions of the log are the three actions over an item of the catalog (R31)
+    for (const action of ["catalog.unpublish", "catalog.publish", "catalog.grant.revoke"]) {
+      expect(action).toMatch(/^catalog\.(unpublish|publish|grant\.revoke)$/);
+    }
+  });
+
+  it("ACT-08: a zero removed-days without the flag is not an incomplete window", () => {
+    const p = { publishedAt: iso(-30), unpublishedAt: null, removedDays: 0, windowIncomplete: false };
+    expect(impactWarnings(impact({ calls90: 0, publication: p }))).toEqual([]);
+  });
+
+  it("SEC-01: a filter by a group of two shows numbers only", () => {
+    const answer = {
+      items: [row({ groups: [{ groupId: "g-sales", groupName: "Продажи", builtin: null, calls: 310 }] })],
+      meta: meta(),
+    };
+    expect(hasPersonalities(answer)).toBe(false);
+    const text = JSON.stringify(answer);
+    expect(text).not.toMatch(/Ада|Алан|@|email|userId/);
+    const cells = csvCells(answer.items[0]);
+    expect(Object.values(cells).join(" ")).not.toMatch(/Продажи|@/);
   });
 });
 

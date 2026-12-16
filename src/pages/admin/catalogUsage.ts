@@ -288,8 +288,9 @@ export function deletedRows(rows: UsageRow[]): UsageRow[] {
 /** Badges of hints and the «затихла» mark (R8–R11, REF-01); a skill never gets «unused» (R24). */
 export function rowBadges(row: Pick<UsageRow, "itemType" | "hints" | "state">): string[] {
   if (row.itemType === "skill") return row.state === "pinned" ? ["pinned"] : [];
-  const out: string[] = [...row.hints];
-  if (row.state === "dormant" && !out.includes("dormant")) out.unshift("dormant");
+  // R11: «затихла» leads the badges — the item is not offered for withdrawal first
+  const out: string[] = row.hints.filter((h) => h !== "dormant");
+  if (row.state === "dormant" || row.hints.includes("dormant")) out.unshift("dormant");
   if (row.state === "pinned" && !out.includes("pinned")) out.push("pinned");
   return out;
 }
@@ -564,11 +565,15 @@ export function impactCounts(impact: UsageImpact): {
 }
 
 /** The warnings of the confirmation (R27, ACT-07, ACT-08): the calls of the 90-day window
- * and the incomplete window of an item that has just come back. */
+ * and the incomplete window of an item that has just come back. The server sends
+ * `windowIncomplete`; `removedDays` covers an answer that omits the flag. */
 export function impactWarnings(impact: Pick<UsageImpact, "calls90" | "lastCallAt" | "publication">): string[] {
   const out: string[] = [];
   if (impact.calls90 > 0) out.push("calls90");
-  if (impact.publication.windowIncomplete || impact.publication.removedDays !== undefined) out.push("incompleteWindow");
+  const p = impact.publication;
+  if (p.windowIncomplete === true || (p.windowIncomplete === undefined && (p.removedDays ?? 0) > 0)) {
+    out.push("incompleteWindow");
+  }
   return out;
 }
 
