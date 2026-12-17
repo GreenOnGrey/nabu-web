@@ -130,7 +130,7 @@ export function ConnectionsPage() {
               {it.type === "mcp" && it.mode === "platform" && <span className="mode">{it.readOnly ? t("connections.platformRead") : t("connections.platform")}</span>}
               {it.type === "skill" && <span className="mode">{t("connections.skill")}</span>}
               {it.type === "context" && <span className="mode">{t("connections.context")}</span>}
-              {it.inDevelopment && <span className="mode dev">{t("connections.inDevelopment")}</span>}
+              {it.type === "context" && <span className="mode">{t("connections.context")}</span>}
             </div>
             <div className="d">
               {it.description}
@@ -202,7 +202,7 @@ function CardActions({ item, pending, onConnect, onDisconnect }: {
         <button className="btn sm" onClick={onDisconnect}>{item.mode === "personal" ? t("connections.revoke") : t("connections.disable")}</button>
       )}
       {actions.connect && (
-        <button className="btn sm primary" disabled={item.inDevelopment || pending} onClick={onConnect}>{t("connections.connect")}</button>
+        <button className="btn sm primary" disabled={pending} onClick={onConnect}>{t("connections.connect")}</button>
       )}
     </div>
   );

@@ -376,8 +376,7 @@
     "disable": "Deaktivieren",
     "status": {
       "available": "Verfügbar",
-      "unavailable": "Nicht verfügbar",
-      "in_development": "Demnächst"
+      "unavailable": "Nicht verfügbar"
     },
     "empty": "Der Katalog ist leer",
     "tokenTitle": "Zugriff auf {name}",
@@ -1340,8 +1339,7 @@
       "tabs": {
         "settings": "Einstellungen",
         "stats": "Statistik"
-      },
-      "noContent": "Der Inhalt der Notizen ist für den Administrator nicht zugänglich."
+      }
     },
     "groups": {
       "title": "Gruppen",

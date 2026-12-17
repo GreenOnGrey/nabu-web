@@ -376,8 +376,7 @@
     "disable": "停用",
     "status": {
       "available": "可用",
-      "unavailable": "不可用",
-      "in_development": "即将推出"
+      "unavailable": "不可用"
     },
     "empty": "目录为空",
     "tokenTitle": "访问 {name}",
@@ -1340,8 +1339,7 @@
       "tabs": {
         "settings": "设置",
         "stats": "统计"
-      },
-      "noContent": "管理员无法查看笔记内容。"
+      }
     },
     "groups": {
       "title": "群组",

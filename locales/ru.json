@@ -376,8 +376,7 @@
     "disable": "Отключить",
     "status": {
       "available": "Доступно",
-      "unavailable": "Недоступно",
-      "in_development": "Скоро"
+      "unavailable": "Недоступно"
     },
     "empty": "Каталог пуст",
     "tokenTitle": "Доступ к {name}",
@@ -1340,8 +1339,7 @@
       "tabs": {
         "settings": "Настройки",
         "stats": "Статистика"
-      },
-      "noContent": "Содержимое заметок администратору недоступно."
+      }
     },
     "groups": {
       "title": "Группы",

@@ -11,7 +11,7 @@ import { channelLabel } from "./Channels";
 import { groupName } from "./groupName";
 import { ModelCaps } from "./ModelCaps";
 
-const TABS = ["members", "models", "channels", "mcp", "skills"] as const;
+const TABS = ["members", "models", "channels", "mcp", "skills", "contexts"] as const;
 type Tab = (typeof TABS)[number];
 
 const toggle = <T,>(list: T[], v: T, eq: (a: T, b: T) => boolean) => (list.some((x) => eq(x, v)) ? list.filter((x) => !eq(x, v)) : [...list, v]);
@@ -62,6 +62,7 @@ export function GroupsAdmin() {
             <thead><tr>
               <th /><th>{t("admin.groups.group")}</th><th>{t("admin.groups.members")}</th><th>{t("admin.groups.models")}</th>
               <th>{t("admin.groups.channels")}</th><th>{t("admin.groups.mcp")}</th><th>{t("admin.groups.skills")}</th>
+              <th>{t("admin.groups.contexts")}</th>
             </tr></thead>
             <tbody>
               {items.map((g) => {
@@ -82,7 +83,7 @@ export function GroupsAdmin() {
                     <td><b>{groupName(t, g)}</b>{g.description && <div className="small muted">{g.description}</div>}</td>
                     <td>{g.builtin === "all" ? t("admin.groups.everyone") : g.builtin === "admins" ? t("admin.groups.byRole", { count: g.memberCount }) : g.memberCount}</td>
                     {g.allEnabled ? (
-                      <td colSpan={4}><span className="pchip">{t("admin.groups.allEnabled")}</span></td>
+                      <td colSpan={5}><span className="pchip">{t("admin.groups.allEnabled")}</span></td>
                     ) : (
                       <>
                         <td>{g.grants?.models.length ?? 0}{g.grants?.defaultModel && <div className="small muted mono">{g.grants.defaultModel.model}</div>}</td>
@@ -112,12 +113,12 @@ export function GroupsAdmin() {
   );
 }
 
-/** The numbers of MCP items and skills of a group: a cell under each header. */
+/** The numbers of MCP items, skills and contexts of a group: a cell under each header. */
 function ItemCounts({ ids }: { ids: string[] }) {
   const catalog = useAdminCatalog();
   const items = (catalog.data?.items ?? []).filter((c) => ids.includes(c.id));
-  const mcp = items.filter((c) => c.type === "mcp").length;
-  return <><td>{mcp}</td><td>{items.length - mcp}</td></>;
+  return <><td>{items.filter((c) => c.type === "mcp").length}</td><td>{items.filter((c) => c.type === "skill").length}</td>
+    <td>{items.filter((c) => c.type === "context").length}</td></>;
 }
 
 function CreateGroup({ onClose }: { onClose: (id?: string) => void }) {
@@ -194,7 +195,9 @@ function GroupPanel({ group, onClose, onDirty }: { group: UserGroup; onClose: ()
   });
   // design §3.2: «Administrators» show everything enabled, without ticks
   const readOnly = group.allEnabled;
-  const items = (catalog.data?.items ?? []).filter((c) => (tab === "mcp" ? c.type === "mcp" : c.type === "skill") && (!readOnly || c.published));
+  const items = (catalog.data?.items ?? []).filter((c) => (
+    tab === "mcp" ? c.type === "mcp" : tab === "skills" ? c.type === "skill" : tab === "contexts" ? c.type === "context" : false
+  ) && (!readOnly || c.published));
   const title = (id: string) => catalog.data?.items.find((c) => c.id === id)?.title ?? id;
   return (
     <aside className="group-panel" aria-label={groupName(t, group)}>
@@ -240,7 +243,7 @@ function GroupPanel({ group, onClose, onDirty }: { group: UserGroup; onClose: ()
           {!readOnly && <Switch on={draft.channels.includes(c.kind)} onChange={() => edit({ ...draft, channels: toggle(draft.channels, c.kind, same) })} />}
         </label>
       ))}
-      {(tab === "mcp" || tab === "skills") && items.map((c) => (
+      {(tab === "mcp" || tab === "skills" || tab === "contexts") && items.map((c) => (
         <div key={c.id} className={`grp-row${c.published ? "" : " off"}`} title={c.published ? undefined : t("admin.groups.itemUnpublished")}>
           {!readOnly && <input type="checkbox" checked={draft.catalogItems.includes(c.id)} aria-label={c.title}
             onChange={() => edit({ ...draft, catalogItems: toggle(draft.catalogItems, c.id, same) })} />}
@@ -275,8 +278,8 @@ function GroupPanel({ group, onClose, onDirty }: { group: UserGroup; onClose: ()
   );
 }
 
-/** The members of a group by pages (tech §2): «All users» is everyone, «Administrators»
- * follow the role; the members of an ordinary group are added several at once. */
+/** The members of a group by pages (tech §2, qa GRP-09): «All users» is everyone, «Administrators»
+ * follow the role; the members of an ordinary group are added several at once, and the search folds the case. */
 function Members({ group }: { group: UserGroup }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
@@ -305,15 +308,25 @@ function Members({ group }: { group: UserGroup }) {
   return (
     <>
       {!group.builtin && (
-        <div className="field">
-          <input className="inp" placeholder={t("admin.groups.addMember")} aria-label={t("admin.groups.addMember")} value={find} onChange={(e) => setFind(e.target.value)} />
-          {found.map((u) => (
-            <label key={u.id} className="grp-row">
-              <input type="checkbox" checked={chosen.includes(u.id)} onChange={() => setChosen((c) => toggle(c, u.id, same))} />
-              <Avatar name={u.name || u.email} small />
-              <span className="grp-name">{u.name || u.email} <span className="small muted">{u.email}</span></span>
-            </label>
-          ))}
+        // FTR.NAB.CMN-0007 design §3.2: the search of a member with its suggestions, apart from the field of the kit —
+        // inside .field the rule of its label makes every row a block (the rows of the panel are ours)
+        <div className="grp-find">
+          <div className="search">
+            <Icon name="search" />
+            <input placeholder={t("admin.groups.addMember")} aria-label={t("admin.groups.addMember")} value={find} onChange={(e) => setFind(e.target.value)} />
+          </div>
+          {find.trim().length < 2 && <div className="grp-hint small muted">{t("admin.groups.minChars")}</div>}
+          {found.length > 0 && (
+            <div className="grp-suggest">
+              {found.map((u) => (
+                <label key={u.id} className="grp-row">
+                  <input type="checkbox" checked={chosen.includes(u.id)} onChange={() => setChosen((c) => toggle(c, u.id, same))} />
+                  <Avatar name={u.name || u.email} small />
+                  <span className="grp-name">{u.name || u.email} <span className="small muted">{u.email}</span></span>
+                </label>
+              ))}
+            </div>
+          )}
           {chosen.length > 0 && (
             <button className="btn sm primary" disabled={add.isPending} onClick={() => add.mutate(chosen)}>
               <Icon name="plus" size={14} />{t("admin.groups.addChosen", { count: chosen.length })}
@@ -321,7 +334,10 @@ function Members({ group }: { group: UserGroup }) {
           )}
         </div>
       )}
-      <input className="inp grp-search" placeholder={t("common.search")} aria-label={t("common.search")} value={q} onChange={(e) => setQ(e.target.value)} />
+      <div className="search grp-search">
+        <Icon name="search" />
+        <input placeholder={t("admin.groups.searchMember")} aria-label={t("admin.groups.searchMember")} value={q} onChange={(e) => setQ(e.target.value)} />
+      </div>
       {list.map((m) => (
         <div key={m.id} className="grp-row">
           <Avatar name={m.name || m.email} small />

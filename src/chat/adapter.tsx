@@ -1,15 +1,16 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { Icon, useToast, type IconName } from "@green-on-grey/ui-kit";
 import { tokens, type ChatAttachment, type ChatCommand, type ChatConfirmation, type ChatConversation, type ChatMark, type ChatMessage, type ChatProps,
   type ChatUpload } from "@green-on-grey/ui-kit/chat";
-import { apiUrl } from "../api/base";
+import { apiUrl, getApiBase } from "../api/base";
 import { api, ApiError } from "../api/client";
 import { keys } from "../api/queries";
 import type { Agent, AgentWait, Confirmation, ContextFill, Conversation, List, Message, Skill, Tone, ToolStep } from "../api/types";
 import { useSession } from "../app/session";
+import { openDictation, streamBase, type Dictation } from "./dictation";
 import { loadOfficePreview } from "./preview";
 import { errorText } from "../lib/errors";
 import { relativeTime } from "../lib/format";
@@ -118,6 +119,36 @@ function chatAttachments(m: Message): ChatAttachment[] {
 }
 
 const attachmentPath = (id: string) => `/api/v1/attachments/${id}`;
+
+/** FTR.NAB.CHAT-0004 R13: an answer the server may still be writing. An answer older
+ * than the timeout of a turn belongs to a turn that died: the site must not wait for
+ * it forever, even when the server has not closed it yet. `after` is a moment in ms. */
+export function liveAnswer(m: Pick<Message, "role" | "status" | "createdAt">, after: number): boolean {
+  return m.role === "assistant" && (m.status === "streaming" || m.status === "pending") && Date.parse(m.createdAt) > after;
+}
+
+/** FTR.NAB.CHAT-0004 R13: an answer older than the timeout of a turn is suspect,
+ * not dead: the site re-reads the conversation before calling it so. `rechecked`
+ * holds what the site already knows about each re-read. */
+export type Recheck = "asked" | "resynced";
+
+/** An answer the server may still be writing. */
+function unfinished(m: Pick<Message, "role" | "status">): boolean {
+  return m.role === "assistant" && (m.status === "streaming" || m.status === "pending");
+}
+
+/** FTR.NAB.CHAT-0004 R13: the answer is older than the threshold and the server
+ * was not asked about it yet — the site re-reads the conversation once. */
+export function needsResync(m: Pick<Message, "id" | "role" | "status" | "createdAt">, after: number, rechecked: ReadonlyMap<string, Recheck>): boolean {
+  return unfinished(m) && !liveAnswer(m, after) && !rechecked.has(m.id);
+}
+
+/** FTR.NAB.CHAT-0004 R13: the error of a turn that died is shown only after the
+ * server was asked and still reports the answer as writing; a finished answer is
+ * shown finished, even when the event with its end was lost. */
+export function deadAnswer(m: Pick<Message, "id" | "role" | "status" | "createdAt">, after: number, rechecked: ReadonlyMap<string, Recheck>): boolean {
+  return unfinished(m) && !liveAnswer(m, after) && rechecked.get(m.id) === "resynced";
+}
 
 /** Loads a file of a message for the preview with the session of the user (FTR.NAB.CHAT-0001 R34). */
 export const loadAttachment = (a: ChatAttachment) => api.blob(attachmentPath(a.id));
@@ -245,17 +276,26 @@ export function useConversation(conv: Conversation, modelWindow = 0): Pick<ChatP
   "messages" | "loading" | "hasOlder" | "loadingOlder" | "busy" | "confirmations" | "upload"
   | "onSend" | "onLoadOlder" | "onRetry" | "onConfirm" | "onUpload" | "onTranscribe" | "loadAttachment" | "loadPreview"
   | "commands" | "onCommand" | "context" | "onCompact" | "onReset" | "voiceMaxSeconds" | "onPendingChange"
-  | "allowQueue" | "onCancelQueued" | "onStop"> & {
+  | "allowQueue" | "onCancelQueued" | "onStop" | "onVoiceFrame" | "onVoiceStart" | "voiceText" | "onVoiceEnd"> & {
   unarchive: () => void;
   /** Images are attached to the message being written (R11). */
   pendingImages: boolean;
 } {
   const { t, i18n } = useTranslation();
-  const { config } = useSession();
+  const { config, me } = useSession();
   const qc = useQueryClient();
   const toast = useToast();
   const [overrides, setOverrides] = useState<Record<string, Message>>({});
   const [busy, setBusy] = useState(false);
+  // FTR.NAB.CHAT-0004 R13: the age after which an answer is not live — the same
+  // threshold as the server (GET /config → turnStaleSeconds). The clock moves, so
+  // an answer that dies while the page is open stops being live too.
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 60_000);
+    return () => clearInterval(t);
+  }, []);
+  const liveAfter = now - (config.turnStaleSeconds || 1860) * 1000;
   const fail = (e: unknown, text?: string) => toast({ kind: "error", title: errorText(t, e), text });
 
   // UI-04: opening a mail topic resets its unread counter.
@@ -302,7 +342,7 @@ export function useConversation(conv: Conversation, modelWindow = 0): Pick<ChatP
     return [...byId.values()].toSorted((a, b) => a.createdAt.localeCompare(b.createdAt) || (a.role === "user" ? -1 : 1));
   }, [history.data, overrides, conv.id, cancelled]);
 
-  const streaming = raw.some((m) => m.role === "assistant" && (m.status === "streaming" || m.status === "pending"));
+  const streaming = raw.some((m) => liveAnswer(m, liveAfter));
   const [wasStreaming, setWasStreaming] = useState(streaming);
   if (wasStreaming !== streaming) {
     setWasStreaming(streaming);
@@ -324,7 +364,7 @@ export function useConversation(conv: Conversation, modelWindow = 0): Pick<ChatP
     if (m?.conversationId && m.conversationId !== conv.id) return false;
     if (m && !m.truncated) return false;
     // the live copy of the answer goes once the history has the saved one
-    const live = (x: Message) => (m?.id ? x.id === m.id : x.role === "assistant" && (x.status === "streaming" || x.status === "pending"));
+    const live = (x: Message) => (m?.id ? x.id === m.id : liveAnswer(x, liveAfter));
     void qc.refetchQueries({ queryKey: keys.messages(conv.id) }).then(() =>
       setOverrides((o) => Object.fromEntries(Object.entries(o).filter(([, x]) => !live(x)))));
     return true;
@@ -353,15 +393,23 @@ export function useConversation(conv: Conversation, modelWindow = 0): Pick<ChatP
       return { ...o, [d.messageId]: { ...cur, text: (cur.text ?? "") + d.delta, status: "streaming" } };
     });
   });
-  useEvent("tool.step", (d: { messageId: string; conversationId: string; step: ToolStep }) => {
+  useEvent("tool.step", (d: { messageId: string; conversationId: string; step?: ToolStep }) => {
+    // a stub of an event too large for the bus carries no step: the saved message is read again (decision 23)
+    if (!d?.step) {
+      if (d?.conversationId && d.conversationId !== conv.id) return;
+      if (d?.messageId) reread({ id: d.messageId, conversationId: d.conversationId, truncated: true });
+      else void qc.refetchQueries({ queryKey: keys.messages(conv.id) });
+      return;
+    }
     if (d.conversationId !== conv.id) return;
+    const step = d.step;
     setOverrides((o) => {
       const cur = o[d.messageId] ?? raw.find((x) => x.id === d.messageId);
       if (!cur) return o;
-      const steps = (cur.toolSteps ?? []).filter((s) => s.id !== d.step.id);
-      const idx = (cur.toolSteps ?? []).findIndex((s) => s.id === d.step.id);
-      if (idx >= 0) steps.splice(idx, 0, d.step);
-      else steps.push(d.step);
+      const steps = (cur.toolSteps ?? []).filter((s) => s.id !== step.id);
+      const idx = (cur.toolSteps ?? []).findIndex((s) => s.id === step.id);
+      if (idx >= 0) steps.splice(idx, 0, step);
+      else steps.push(step);
       return { ...o, [d.messageId]: { ...cur, toolSteps: steps } };
     });
   });
@@ -377,11 +425,62 @@ export function useConversation(conv: Conversation, modelWindow = 0): Pick<ChatP
     qc.invalidateQueries({ queryKey: ["conversations"] });
   });
 
+  // FTR.NAB.CHAT-0004 R13: an answer older than the threshold of the turn is not
+  // called dead by the local copy. The site re-reads the conversation once and
+  // shows the error only when the server still reports the answer as writing:
+  // the stream is a refresh signal, not the source of truth.
+  const [rechecked, setRechecked] = useState<ReadonlyMap<string, Recheck>>(() => new Map());
+  useEffect(() => {
+    const ids = raw.filter((m) => needsResync(m, liveAfter, rechecked)).map((m) => m.id);
+    if (ids.length === 0) return;
+    setRechecked((s) => new Map([...s, ...ids.map((id) => [id, "asked"] as const)]));
+    void qc.refetchQueries({ queryKey: keys.messages(conv.id) }).then(() => {
+      // the saved messages are the truth now: the live copy of a re-read answer
+      // must not shadow them (the delta handler kept it streaming)
+      if (qc.getQueryState(keys.messages(conv.id))?.status !== "error") {
+        setOverrides((o) => Object.fromEntries(Object.entries(o).filter(([id]) => !ids.includes(id))));
+      }
+      // a failed re-read leaves the local copy in charge, as before the change
+      setRechecked((s) => new Map([...s, ...ids.map((id) => [id, "resynced"] as const)]));
+    });
+  }, [raw, liveAfter, rechecked, qc, conv.id]);
+
   const lng = i18n.language;
-  const messages = useMemo(() => raw.map((m) => ({ ...toChatMessage(t, m, wait, lng), retryQueued: retrying.has(m.id) || undefined })), [raw, wait, t, lng, retrying]);
+  const messages = useMemo(() => raw.map((m) => {
+    // R13: the answer of a turn that died is a failure with Retry, not one being written forever
+    const dead = deadAnswer(m, liveAfter, rechecked);
+    const view = toChatMessage(t, dead ? { ...m, status: "failed", errorClass: "agent_crashed" } : m, wait, lng);
+    return { ...view, retryQueued: retrying.has(m.id) || undefined };
+  }), [raw, wait, t, lng, retrying, liveAfter, rechecked]);
 
   const context = useContextFill(conv, modelWindow);
   const commands = useCommands(conv);
+  // FTR.NAB.CHAT-0007 R1: live dictation where the recogniser serves the language of the user; otherwise the
+  // microphone records a file, as before. The stream is opened before the sound (R4) and its text is shown
+  // as it comes; the message is never sent by itself (R1)
+  const [voiceText, setVoiceText] = useState("");
+  const voiceStream = useRef<Dictation | null>(null);
+  const stream = config.voiceStream;
+  const dictate = config.voice && !!stream?.enabled && (stream.languages ?? []).includes(me.language);
+  useEffect(() => () => void voiceStream.current?.end("cancel"), []);
+  const voice: Pick<ChatProps, "onVoiceFrame" | "onVoiceStart" | "voiceText" | "onVoiceEnd"> = dictate ? {
+    onVoiceStart: async () => {
+      const d = await openDictation(me.language, {
+        onText: setVoiceText,
+        onError: () => toast({ kind: "error", title: t("chat.dictation.interrupted"), text: t("chat.dictation.interruptedHint") }),
+      }, streamBase(getApiBase(), window.location.origin));
+      voiceStream.current = d;
+      return d !== null;
+    },
+    onVoiceFrame: (frame) => voiceStream.current?.push(frame),
+    voiceText,
+    onVoiceEnd: async (reason) => {
+      const d = voiceStream.current;
+      voiceStream.current = null;
+      setVoiceText("");
+      return d ? await d.end(reason) : null;
+    },
+  } : {};
   // R11: which of the attached files are images
   const [imageIds, setImageIds] = useState<Set<string>>(new Set());
   const [pendingImages, setPendingImages] = useState(false);
@@ -395,7 +494,7 @@ export function useConversation(conv: Conversation, modelWindow = 0): Pick<ChatP
 
   return {
     messages, confirmations, busy, allowQueue: true,
-    ...commands, pendingImages, onPendingChange, context,
+    ...commands, ...voice, pendingImages, onPendingChange, context,
     voiceMaxSeconds: config.voiceMaxSeconds || 300,
     loading: history.isLoading,
     hasOlder: history.hasNextPage,
@@ -439,7 +538,7 @@ export function useConversation(conv: Conversation, modelWindow = 0): Pick<ChatP
       try {
         await api.post(`/api/v1/messages/${messageId}/retry`);
         const old = raw.find((x) => x.id === messageId);
-        const behind = raw.some((x) => (x.role === "assistant" && (x.status === "streaming" || x.status === "pending")) || x.queued);
+        const behind = raw.some((x) => liveAnswer(x, liveAfter) || x.queued);
         if (old && behind) setRetrying((r) => new Set(r).add(old.id));
       } catch (e) {
         fail(e);
@@ -447,11 +546,12 @@ export function useConversation(conv: Conversation, modelWindow = 0): Pick<ChatP
         setBusy(false);
       }
     },
-    async onUpload(file) {
+    // design §6.5 of the kit (FTR.NAB.CMN-0005): the share of the body goes to the chip of the file in the composer
+    async onUpload(file, onProgress) {
       const form = new FormData();
       form.append("file", file);
       try {
-        const a = await api.upload<{ attachmentId: string }>("/api/v1/attachments", form);
+        const a = await api.upload<{ attachmentId: string }>("/api/v1/attachments", form, onProgress);
         if (file.type.startsWith("image/")) setImageIds((s) => new Set(s).add(a.attachmentId));
         return { id: a.attachmentId, fileName: file.name };
       } catch (e) {

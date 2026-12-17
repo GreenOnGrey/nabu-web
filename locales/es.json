@@ -376,8 +376,7 @@
     "disable": "Desactivar",
     "status": {
       "available": "Disponible",
-      "unavailable": "No disponible",
-      "in_development": "Próximamente"
+      "unavailable": "No disponible"
     },
     "empty": "El catálogo está vacío",
     "tokenTitle": "Acceso a {name}",
@@ -1340,8 +1339,7 @@
       "tabs": {
         "settings": "Ajustes",
         "stats": "Estadísticas"
-      },
-      "noContent": "El contenido de las notas no está disponible para el administrador."
+      }
     },
     "groups": {
       "title": "Grupos",

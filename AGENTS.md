@@ -4,10 +4,10 @@ Guide for coding agents and developers working in this repository.
 
 ## Workspace
 
-Nabu is `nabu-core` (Go backend), `nabu-web` (this SPA) and `nabu` (docs, charts, deploy), checked
-out next to Hammurapi; the specifications are `hammurapi-specs/specs/NAB/CMN/FTR.NAB.CMN-0001/` and
-`FTR.NAB.CMN-0002/` (channels and accounts), `FTR.NAB.CMN-0003/` (memory of communications) and
-`FTR.NAB.CMN-0004/` (agent pods);
+Nabu is `nabu-core` (Go backend), `nabu-web` (this SPA), `nabu` (docs, charts, deploy) and `nabu-asr`
+(speech recognition service), checked out next to Hammurapi; the specifications are `hammurapi-specs/specs/NAB/CMN/FTR.NAB.CMN-0001/` and
+`FTR.NAB.CMN-0002/` (channels and accounts), `FTR.NAB.CMN-0003/` (memory of communications), `FTR.NAB.CMN-0004/` (agent pods)
+and `FTR.NAB.MEM-0002`/`0003` (commitments and meetings);
 `design/mockups.html` of each defines the screens.
 
 - Every change implements the feature specification; refer to it in comments as
@@ -96,3 +96,9 @@ of the `nabu` repo pinned by `DEPLOY_WORKFLOW_REF` in `deploy/versions.env` (run
 `deploy/sync-ref.sh` after changing it); `CHART_VERSION` is the `installer` release with the
 chart `nabu-web`. The container writes `/config.json` with the API address at
 start (`deploy/05-nabu-config.sh`), so one image fits any domain.
+
+## Commits and pull requests
+
+Every commit and every pull request is written in English. The subject of a commit starts with the feature id,
+for example `FTR.NAB.MEM-0003: hide the chart table button by default`; a change of several features names the
+primary one in the subject and the rest in the body.

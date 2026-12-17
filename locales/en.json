@@ -376,8 +376,7 @@
     "disable": "Disable",
     "status": {
       "available": "Available",
-      "unavailable": "Unavailable",
-      "in_development": "Coming soon"
+      "unavailable": "Unavailable"
     },
     "empty": "The catalog is empty",
     "tokenTitle": "Access to {name}",
@@ -1340,8 +1339,7 @@
       "tabs": {
         "settings": "Settings",
         "stats": "Statistics"
-      },
-      "noContent": "The content of notes is not available to the administrator."
+      }
     },
     "groups": {
       "title": "Groups",

@@ -667,7 +667,7 @@ export interface CatalogItem {
   mode: "personal" | "platform" | null;
   authKind?: string;
   readOnly: boolean;
-  status: "available" | "in_development" | "unavailable";
+  status: "available" | "unavailable";
   inDevelopment?: boolean;
   connected: boolean;
   connectedAt: string | null;
@@ -945,7 +945,6 @@ export interface AdminCatalogItem {
   readOnly: boolean;
   exposure: string;
   published: boolean;
-  inDevelopment?: boolean;
   status: string | null;
   statusReason: string | null;
   tools: CatalogTool[];
