@@ -105,7 +105,9 @@
       "hide": "Contraer",
       "empty": "No hay acuerdos abiertos",
       "all": "Todos los acuerdos",
-      "count": "{count, plural, one {# acuerdo} other {# acuerdos}}"
+      "count": "{count, plural, one {# acuerdo} other {# acuerdos}}",
+      "subordinates": "Subordinados",
+      "subordinatesHint": "Muestra los compromisos de subordinados; la recogida se configura en Memoria."
     },
     "event": {
       "reset": "Contexto restablecido",
@@ -114,6 +116,10 @@
       "model": "Modelo: {name}"
     },
     "voiceMark": "voz",
+    "dictation": {
+      "interrupted": "Dictado interrumpido",
+      "interruptedHint": "Se perdió la conexión con el reconocedor. El texto que apareció se quedó en el campo."
+    },
     "cmd": {
       "new": "Empezar con un contexto limpio",
       "compact": "Compactar el contexto"
@@ -132,6 +138,7 @@
       "unavailable": "El modelo no está disponible temporalmente. Reintente más tarde.",
       "bad_request": "El modelo rechazó la solicitud.",
       "context_overflow": "La conversación es demasiado larga para el modelo. Empiece un tema nuevo.",
+      "timeout": "El trabajo no terminó en el tiempo previsto. Se reintentará más tarde.",
       "agent_crashed": "El agente se detuvo inesperadamente. Reintente.",
       "agent_busy": "El agente está ocupado. Reintente en un minuto.",
       "agent_not_configured": "El agente no está configurado: un administrador debe añadir una conexión de modelos.",
@@ -146,6 +153,63 @@
   },
   "tasks": {
     "title": "Tareas",
+    "status": {
+      "active": "Activa",
+      "paused": "En pausa",
+      "done": "Terminada",
+      "cancelled": "Cancelada"
+    },
+    "fields": {
+      "title": "Título",
+      "instruction": "Instrucción",
+      "schedule": "Horario",
+      "next": "Próxima ejecución",
+      "channel": "Canal de entrega",
+      "model": "Modelo"
+    },
+    "schedule": {
+      "once": "Una vez",
+      "regular": "Recurrente",
+      "daily": "Cada día",
+      "weekdays": "De lunes a viernes",
+      "day": "Un día concreto",
+      "minutes": "Cada N minutos",
+      "cron": "Expresión propia",
+      "preset": "Repetición",
+      "time": "Hora",
+      "weekday": "Día de la semana",
+      "step": "Minutos",
+      "expression": "Expresión cron",
+      "errTime": "Indique una hora.",
+      "errPast": "La hora ya pasó.",
+      "errCron": "Una expresión cron tiene 5 campos.",
+      "errStep": "El intervalo es de al menos 15 minutos."
+    },
+    "model": {
+      "default": "Predeterminado ({model})",
+      "unavailable": "no disponible",
+      "unavailableHint": "El modelo elegido no está disponible: las ejecuciones usan el modelo del agente. Elija otro modelo o Predeterminado.",
+      "price": "entrada ${input} · salida ${output} por 1 M de tokens"
+    },
+    "panel": {
+      "title": "Tarea",
+      "changed": "La tarea cambió",
+      "changedText": "La cambiaron en la conversación mientras la editaba.",
+      "keepMine": "Mantener mis cambios",
+      "reload": "Recargar",
+      "runs": "Ejecuciones",
+      "pause": "Pausar",
+      "saving": "Guardando…",
+      "discardTitle": "¿Cerrar sin guardar?",
+      "discardText": "La tarea tiene cambios sin guardar.",
+      "keepEditing": "Seguir editando",
+      "discard": "Cerrar sin guardar",
+      "notFound": "No se encontró la tarea",
+      "memoryHint": "Una tarea de memoria preparada: se configura en Memoria → Tareas de memoria.",
+      "finishedHint": "La tarea está terminada y no cambia.",
+      "channelUnavailable": "No disponibles: {channels}.",
+      "more": "Mostrar más"
+    },
     "hint": "Las tareas se crean en la conversación con el agente: pídale que le recuerde algo una vez o que haga algo con regularidad.",
     "example": "«Cada lunes a las 10:00 envíame por Telegram un resumen de métricas»",
     "filters": {
@@ -166,7 +230,10 @@
     "run": {
       "running": "En curso",
       "succeeded": "Hecho",
-      "failed": "Error"
+      "failed": "Error",
+      "modelUnavailable": "el modelo elegido no estaba disponible: la ejecución usó el predeterminado",
+      "manual": "manual",
+      "suppressed": "sin notificación"
     },
     "cancel": "Cancelar",
     "resume": "Reanudar",
@@ -187,12 +254,21 @@
       "memory_collect_text": "Correo y mensajería",
       "memory_digest_day_text": "Compromisos de hoy",
       "memory_digest_week_text": "Compromisos de la semana",
-      "configure": "Configurar en Memoria",
+      "configure": "Configurar",
       "pause": "Pausar",
       "collected": "Mensajes: {messages}, notas nuevas: {notes}",
       "items": "{count, plural, one {# punto} other {# puntos}}",
       "nothing": "Nada que recordar",
-      "nothingNew": "Nada nuevo"
+      "nothingNew": "Nada nuevo",
+      "truncated": "No leído por el volumen: {chats}",
+      "truncatedChat": "{chat}: leídos los últimos {count}",
+      "rateLimited": "La fuente limita la frecuencia de solicitudes: la próxima ejecución repetirá la recopilación",
+      "busy": "La recopilación anterior sigue en curso: se omitió la ejecución"
+    },
+    "runNow": {
+      "button": "Ejecutar",
+      "panel": "Ejecutar ahora",
+      "started": "Ejecución iniciada"
     }
   },
   "memory": {
@@ -236,7 +312,32 @@
     "empty": "Aún no hay archivos",
     "emptyHint": "Aquí aparecen los archivos que crea el agente y los que usted sube.",
     "linked": "El archivo del correo:",
-    "preview": "Vista previa de {name}"
+    "preview": "Vista previa de {name}",
+    "blocks": {
+      "output": "Salida de herramientas",
+      "context": "Contexto",
+      "skills": "Skills",
+      "other": "Otros archivos"
+    },
+    "contextHint": "Se gestiona desde el contexto en Conexiones",
+    "ttl": {
+      "output": "se elimina tras {days} días",
+      "other": "se elimina tras {days} días",
+      "never": "nunca se elimina"
+    },
+    "showHidden": "Mostrar ocultos",
+    "skillNew": "Nuevo skill",
+    "skillEdit": "Editar skill",
+    "skillName": "Nombre",
+    "skillNameHint": "minúsculas, cifras y guiones; no cambia tras crearlo",
+    "skillDescription": "Descripción",
+    "skillInstructions": "Instrucciones",
+    "skillSaved": "Skill guardado; aparecerá en la lista tras el siguiente mensaje",
+    "deleteFolder": "¿Eliminar la carpeta?",
+    "deleteText": "La carpeta {path} y {files} archivos se eliminarán para siempre.",
+    "emptyContext": "No hay contexto conectado",
+    "emptySkills": "Aún no hay skills personales",
+    "emptyOutput": "Aún no hay salida de herramientas"
   },
   "connections": {
     "title": "Conexiones",
@@ -247,21 +348,36 @@
       "all": "Todo",
       "connected": "Conectado",
       "mcp": "MCP",
-      "skill": "Skills"
+      "skill": "Skills",
+      "context": "Contextos"
+    },
+    "context": "contexto",
+    "syncedAt": "Sincronizado {date}",
+    "missingPrefix": "No conectado:",
+    "contextOnly": "Solo se puede usar un contexto a la vez",
+    "replace": {
+      "title": "¿Reemplazar el contexto?",
+      "text": "Ahora está conectado «{current}» ({skills, plural, one {# skill} other {# skills}}, sincronizado {when}). Se desconectará y en su lugar se conectará «{next}» ({nextSkills, plural, one {# skill} other {# skills}}, sincronizado {nextWhen}). Los archivos del contexto anterior desaparecerán del espacio del agente.",
+      "confirm": "Reemplazar"
     },
     "personal": "personal",
     "platform": "plataforma",
     "platformRead": "plataforma · lectura",
     "skill": "skill",
-    "inDevelopment": "en desarrollo",
     "connected": "Conectado",
+    "reconnectRequired": "Hay que reconectar",
+    "reconnect": "Reconectar",
+    "expiresAt": "Válido hasta {date}",
+    "noExpiry": "Sin caducidad",
+    "expired": "Caducado; se renovará al usarlo",
+    "sharedAccess": "Acceso compartido",
     "connect": "Conectar",
     "revoke": "Revocar acceso",
     "disable": "Desactivar",
     "status": {
       "available": "Disponible",
-      "in_development": "Próximamente",
-      "unavailable": "No disponible"
+      "unavailable": "No disponible",
+      "in_development": "Próximamente"
     },
     "empty": "El catálogo está vacío",
     "tokenTitle": "Acceso a {name}",
@@ -289,7 +405,8 @@
     "copied": "Copiado",
     "noLinking": "No requiere vinculación",
     "emailHint": "Escriba al bot desde su dirección corporativa. El bot responde por correo solo si es el único destinatario; si no, la respuesta espera en Nabu.",
-    "vkteamsHint": "Añada el bot a sus contactos o escríbale primero: le reconoce por el correo de su cuenta."
+    "vkteamsHint": "Añada el bot a sus contactos o escríbale primero: le reconoce por el correo de su cuenta.",
+    "inDevelopment": "en desarrollo"
   },
   "admin": {
     "title": "Administración",
@@ -301,7 +418,18 @@
       "search": "Buscar por nombre o correo",
       "user": "Usuario",
       "channels": "Canales",
-      "role": "Rol",
+      "groupColumn": "Grupos",
+      "actions": "Acciones",
+      "blockTitle": "¿Bloquear este usuario?",
+      "blockText": "{name} ({email}) pierde el acceso a Nabu de inmediato: el sitio y el agente lo rechazan. El bloqueo se puede levantar en cualquier momento.",
+      "channelCol": "Canal",
+      "accessCol": "Acceso",
+      "reasonCol": "Motivo",
+      "whyInactive": "la cuenta no está activa",
+      "whyInvited": "el usuario aún no ha iniciado sesión",
+      "whyBlocked": "la cuenta está bloqueada",
+      "whyOff": "desactivado en los ajustes",
+      "whyNotGranted": "ningún grupo del usuario lo concede",
       "admin": "Administrador",
       "lastSeen": "Última actividad",
       "status": "Estado",
@@ -364,7 +492,8 @@
         "group": "concedido a un grupo"
       },
       "available": "disponible",
-      "notAvailable": "no disponible"
+      "notAvailable": "no disponible",
+      "role": "Rol"
     },
     "models": {
       "title": "Conexiones de modelos",
@@ -384,7 +513,7 @@
       "modelsHint": "Identificadores de modelos separados por comas.",
       "embeddingsModel": "modelo de embeddings",
       "editModels": "Editar modelos",
-      "editModelsHint": "Un modelo eliminado deja de ofrecerse a los usuarios; los agentes y ajustes que lo usan deben reconfigurarse.",
+      "editModelsHint": "Un modelo eliminado deja de ofrecerse a los usuarios: sale de todos los grupos y, si era el predeterminado, el grupo pasa a tener otro modelo disponible como predeterminado.",
       "enabled": "Activada",
       "check": "Comprobar",
       "replaceKey": "Sustituir clave",
@@ -441,22 +570,42 @@
         "image": "Imágenes",
         "tools": "Herramientas",
         "reasoning": "Razonamiento",
+        "codemode": "Codemode",
         "contextWindow": "Ventana de contexto",
         "maxTokens": "Respuesta máxima",
-        "cost": "Precio entrada / salida por 1 M",
-        "cost_input": "Precio de entrada",
-        "cost_output": "Precio de salida"
+        "cost": "Precio por 1 M, USD: entrada / salida / lectura / escritura de caché",
+        "cost_input": "Precio de la entrada por 1 M",
+        "cost_output": "Precio de la salida por 1 M",
+        "cost_cacheRead": "Precio de la lectura de caché por 1 M",
+        "cost_cacheWrite": "Precio de la escritura de caché por 1 M"
       },
       "availableByGroups": "Los modelos que pueden elegir los usuarios se conceden a grupos.",
       "latency": "{ms, number} ms",
       "resetField": "Restablecer",
       "unfold": "Capacidades de {model}",
-      "fold": "Ocultar las capacidades de {model}"
+      "fold": "Ocultar las capacidades de {model}",
+      "limitsHint": "La ventana y la respuesta más larga vienen del proveedor (LiteLLM) y luego del directorio; si ninguno las indica, quedan 128 000 y 16 000. Los precios son en dólares por millón de tokens: la lectura de caché se incluye, la escritura solo se muestra aquí.",
+      "priceLegend": "Precio por 1 M, USD: entrada / salida / lectura de caché"
     },
     "catalog": {
       "title": "Catálogo",
       "addMcp": "Añadir MCP",
       "addSkill": "Añadir skills",
+      "addContext": "Añadir contexto",
+      "contextLine": "{skills, plural, one {# skill} other {# skills}} · {mb} MB · {files, plural, one {# archivo} other {# archivos}} · sincronizado {date}",
+      "repoHint": "`owner/repo` en GitHub, `host/group/repo` en el host de la empresa o una dirección completa. La forma corta se guarda completa",
+      "contextCard": "Ruta a la tarjeta",
+      "contextCardHint": "Como máximo 10 KB; vacío — sin instrucciones",
+      "contextSkills": "Ruta a los skills",
+      "contextSkillsHint": "Vacío — sin skills",
+      "contextExclude": "Exclusiones",
+      "contextExcludeHint": "Una ruta o máscara por línea; .git siempre se excluye",
+      "contextConnections": "Conexiones de context.yaml",
+      "contextStates": {
+        "ok": "Listo",
+        "error": "Error de sincronización",
+        "none": "Sin sincronizar"
+      },
       "item": "Elemento",
       "source": "Origen",
       "mode": "Acceso",
@@ -493,7 +642,8 @@
       "auth": {
         "oauth": "OAuth",
         "token": "Token personal",
-        "delegation": "Delegación"
+        "delegation": "Delegación",
+        "mcp_oauth": "OAuth MCP (automático)"
       },
       "audience": "Audiencia",
       "delegationHint": "Nabu firma un token para esta audiencia y pasa el correo del usuario; el producto verifica la firma con las claves de Nabu.",
@@ -538,7 +688,25 @@
       "checkedNew": "{count, plural, one {# nueva} other {# nuevas}}",
       "checkFailed": "{name}: {reason}",
       "synced": "{name} sincronizado · {count, plural, one {# skill} other {# skills}}",
-      "syncing": "Sincronizando…"
+      "syncing": "Sincronizando…",
+      "deleteTitle": "¿Eliminar {name}?",
+      "deleteText": "{name} sale del catálogo. Con él se van las conexiones de los usuarios, los accesos concedidos y sus herramientas: el agente deja de verlas de inmediato.",
+      "deleteWarning": "No se puede deshacer. Un elemento que ya no se necesita se elimina; uno solo apagado se retira de la publicación.",
+      "deleted": "{name} eliminado",
+      "mcpOAuth": {
+        "hint": "Nabu encuentra el servidor de autorización y registra su cliente por sí mismo.",
+        "pending": "El cliente se registra al guardar",
+        "saving": "Registrando el cliente…",
+        "issuer": "Servidor de autorización",
+        "client": "Cliente",
+        "registered": "registrado el {date}",
+        "reregister": "Volver a registrar el cliente",
+        "confirm": "Las conexiones de los usuarios se restablecerán: deberán volver a conectarse y, hasta entonces, su recopilación de comunicaciones se pausa.",
+        "done": "El cliente se registró de nuevo",
+        "manual": "Rellenar manualmente"
+      },
+      "contextSync": "Sincronización",
+      "contextExcludeWarning": "El agente recibirá todo el árbol, pruebas y aceptación incluidas. Compruebe que el repositorio no tenga trampas ni claves."
     },
     "service-agents": {
       "title": "Agentes de servicio",
@@ -847,6 +1015,11 @@
       "via": "a través de {client}",
       "empty": "Sin registros",
       "system": "Sistema",
+      "args": "Argumentos",
+      "error": "Error",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "copyFailed": "No se pudo copiar",
       "logTitle": "Registro de administración",
       "logAction": "Acción",
       "logTarget": "Objeto",
@@ -938,11 +1111,30 @@
       "voiceDown": "No disponible",
       "voiceOff": "No configurado",
       "voiceHint": "La opción NABU_WHISPER del entorno despliega el reconocedor.",
+      "dictationOn": "Dictado: en vivo · {engine} · {model} · {languages}",
+      "dictationOff": "Dictado: como archivo",
+      "dictationLoading": "el modelo se está cargando",
       "harness": "Harness del agente {name}",
       "version": "Versión",
       "harnessNames": {
         "pi": "Pi"
-      }
+      },
+      "space": "Espacio",
+      "piOutputDays": "Salida de herramientas, días",
+      "otherFileDays": "Otros archivos, días",
+      "bundleDays": "Bundles huérfanos, días",
+      "spaceDaysHint": "0 — no eliminar; por defecto 7",
+      "bundleDaysHint": "0 — no eliminar; por defecto 1; se revisa cada hora",
+      "spaceCleanup": "Limpieza del espacio",
+      "spaceCategory": {
+        "output": "Salida de herramientas",
+        "other": "Otros archivos",
+        "bundles": "Bundles huérfanos"
+      },
+      "spacePreview": "Vista previa",
+      "spaceCleanNow": "Limpiar ahora",
+      "spaceWillDelete": "Se eliminarán {files} archivos, {bytes}.",
+      "spaceCleaned": "Limpieza terminada"
     },
     "agent-pods": {
       "title": "Agentes",
@@ -1019,16 +1211,27 @@
       "warmAll": "Reserva activa · todos los activos"
     },
     "comm": {
+      "intervals": "Intervalos de recopilación",
+      "intervalsHint": "Los intervalos que el recopilador de memoria ofrece a los usuarios; una tarea nueva toma el predeterminado.",
+      "defaultInterval": "Intervalo predeterminado",
       "title": "Memoria de comunicaciones",
       "lead": "Los usuarios activan ellos mismos la recopilación de su correo y mensajería, tras su consentimiento.",
       "enabled": "Permitir la memoria de comunicaciones",
       "retention": "Conservación de las notas",
-      "retentionHint": "Se cuenta desde el último mensaje. Una nota con un compromiso abierto se conserva hasta que se cierre.",
+      "retentionHint": "Los registros mensuales y los hilos de correo. Los diarios y semanales se guardan hasta la unión.",
       "model": "Modelo de la recopilación",
       "notChosen": "No elegido",
       "modelMissing": "Sin modelo la recopilación no se ejecuta.",
       "limit": "Límite mensual por usuario",
       "limitHint": "Al agotarse, la recopilación se pausa hasta el próximo mes; los resúmenes siguen funcionando. 0 — sin límite.",
+      "collectTitle": "Recopilación",
+      "runTimeout": "Tiempo para un lote",
+      "minutes": "minutos",
+      "runTimeoutHint": "Cuánto trabaja el recopilador en un lote de mensajes antes de que el lote cuente como fallido. Se aplica a los lotes iniciados después de guardar.",
+      "batchThreads": "Hilos por lote",
+      "batchThreadsHint": "Menos hilos acortan el lote para que quepa en su tiempo; más hilos significan menos ejecuciones del modelo. Se aplica desde la próxima recopilación.",
+      "byDefault": "Por defecto: {value} (ajuste de la instalación)",
+      "reset": "Restablecer valor por defecto",
       "sources": "Fuentes de comunicaciones",
       "sourcesHint": "Un servidor MCP personal pasa a ser fuente cuando existe un adaptador para él.",
       "server": "Servidor MCP",
@@ -1042,11 +1245,103 @@
       "runs": "Ejecuciones",
       "cost": "Coste",
       "user": "Usuario",
-      "noContent": "El contenido de las notas no está disponible para el administrador.",
       "embeddings": "Modelo de la búsqueda por significado",
       "embeddingsHint": "Un modelo de embeddings de una conexión. Tras un cambio los vectores se recalculan en segundo plano.",
       "wordsOnly": "La búsqueda funciona solo por palabras: elija un modelo de embeddings.",
-      "noVectors": "La base de datos no tiene la extensión vector: la búsqueda funciona solo por palabras."
+      "noVectors": "La base de datos no tiene la extensión vector: la búsqueda funciona solo por palabras.",
+      "thinkingOff": "Desactivar el razonamiento",
+      "thinkingWay": "Forma",
+      "thinkingChatTemplate": "chat_template_kwargs — Qwen con vLLM o LiteLLM",
+      "thinkingReasoningEffort": "reasoning_effort = none — compatibles con OpenAI",
+      "thinkingHint": "Se aplica a la recopilación y a la compactación: cada solicitud lleva un parámetro que desactiva el razonamiento. En el chat el modelo funciona como antes.",
+      "thinkingAllowHint": "Desactivado: no se envía el parámetro, el modelo funciona con el valor por defecto del proveedor.",
+      "thinkingProvider": "La forma la define el proveedor: el parámetro thinking con el valor disabled.",
+      "thinkingGigachat": "La API pública de GigaChat no permite gestionar el razonamiento.",
+      "thinkingNoReasoning": "El modelo no admite razonamiento.",
+      "months": "meses",
+      "compactModel": "Modelo de la unión",
+      "compactModelHint": "Vacío — el modelo de la recopilación.",
+      "use": {
+        "month": "Mes",
+        "users": "Usuarios",
+        "activeUsers": "{count} activos",
+        "records": "Registros",
+        "levelsShort": "D {day} · S {week} · M {month} · H {thread} · R {meeting}",
+        "compaction": "Unión",
+        "ratio": "×{ratio}",
+        "ratioHint": "{in} → {out} caracteres",
+        "costTitle": "Coste",
+        "costSplit": "Recogida {collect} · compactación {compact} · reuniones {meetings}",
+        "broken": "La unión no funciona",
+        "brokenFilter": "Mostrar solo estos usuarios",
+        "charts": {
+          "cost": "Coste, $",
+          "volume": "Mensajes y registros",
+          "levels": "Registros por nivel",
+          "meetings": "Grabaciones de voz compactadas"
+        },
+        "series": {
+          "collect": "Recopilación",
+          "compact": "Unión",
+          "messages": "Mensajes",
+          "created": "Registros creados",
+          "meetingRecords": "Registros de reuniones",
+          "meetingMinutes": "Minutos"
+        },
+        "collectBlock": "Recopilación",
+        "outcomes": {
+          "ok": "Hecho",
+          "busy": "Ocupado",
+          "rate_limited": "Limitado",
+          "source_access": "Sin acceso",
+          "timeout": "Tiempo agotado",
+          "error": "Error"
+        },
+        "bySource": "Mensajes leídos por fuente",
+        "compactBlock": "Unión",
+        "lastNight": "Última noche: {date}",
+        "okCount": "Con éxito: {count}",
+        "failedCount": "Con error: {count}",
+        "commitmentsBlock": "Compromisos",
+        "commitmentsOpen": "Abiertos: {count}",
+        "commitmentsClosed": "Cerrados este mes: {count}",
+        "commitmentsOverdue": "Vencidos: {count}",
+        "cols": {
+          "user": "Usuario",
+          "notes": "Registros",
+          "runs": "Ejecuciones",
+          "lastCollect": "Última recopilación",
+          "costCollect": "Coste de la recopilación",
+          "costCompact": "Coste de la unión",
+          "limit": "Límite",
+          "lastCompact": "Última unión",
+          "openCommitments": "Abiertos",
+          "meetings": "Reuniones",
+          "meetingMinutes": "Minutos"
+        },
+        "noData": "No hay datos de este mes",
+        "chip": "Solo {email}",
+        "chipClear": "Mostrar a todos",
+        "shares": "{count} · {pct} %",
+        "chips": {
+          "lastNight": "Última noche",
+          "ok": "Con éxito",
+          "failed": "Con error",
+          "open": "Abiertos",
+          "closed": "Cerrados este mes",
+          "overdue": "Vencidos",
+          "meetingCount": "Reuniones",
+          "meetingMinutes": "Minutos",
+          "meetingCost": "Coste",
+          "meetingFailed": "Fallidas"
+        },
+        "meetingsBlock": "Reuniones"
+      },
+      "tabs": {
+        "settings": "Ajustes",
+        "stats": "Estadísticas"
+      },
+      "noContent": "El contenido de las notas no está disponible para el administrador."
     },
     "groups": {
       "title": "Grupos",
@@ -1067,6 +1362,7 @@
       "channels": "Canales",
       "mcp": "MCP",
       "skills": "Skills",
+      "contexts": "Contextos",
       "name": "Nombre",
       "description": "Descripción",
       "up": "Más arriba",
@@ -1078,7 +1374,9 @@
       "deleteText": "¿Eliminar el grupo «{name}»? {count} miembros perderán el acceso que concede.",
       "mcpRevokeTitle": "Se eliminarán conexiones",
       "mcpRevoke": "{count} miembros perderán el acceso a «{item}». Sus conexiones se eliminarán: tendrán que conectarse de nuevo.",
-      "addMember": "Buscar un usuario por nombre o correo",
+      "addMember": "Nombre o correo",
+      "minChars": "Escriba al menos 2 caracteres",
+      "searchMember": "Buscar un miembro",
       "add": "Añadir",
       "remove": "Quitar",
       "unsavedTitle": "Cambios sin guardar",
@@ -1342,6 +1640,7 @@
     "user_blocked": "El acceso de su cuenta está cerrado.",
     "agent_not_configured": "El agente aún no está configurado.",
     "agent_unavailable": "El agente no está disponible temporalmente.",
+    "access_unavailable": "No se pudo renovar el acceso: el proveedor no respondió. Inténtalo de nuevo.",
     "model_not_available": "El modelo no está disponible.",
     "conversation_archived": "El tema está archivado.",
     "empty_message": "El mensaje está vacío.",
@@ -1358,9 +1657,15 @@
     "cannot_demote_self": "No puede cambiar su propio rol ni bloquearse.",
     "task_not_active": "La tarea no está activa.",
     "task_not_paused": "Solo se puede reanudar una tarea en pausa.",
+    "invalid_title": "Título no válido.",
+    "invalid_instruction": "Falta la instrucción.",
+    "invalid_schedule": "El horario no es válido: {reason}",
+    "invalid_channel": "El canal no es válido.",
+    "memory_task_locked": "Es una tarea de memoria: se configura en Memoria → Tareas de memoria.",
     "confirmation_required": "Se requiere confirmación.",
     "transcription_unavailable": "La entrada de voz no está configurada.",
     "transcription_failed": "No se reconoció el mensaje de voz.",
+    "transcription_empty": "La grabación no contiene voz: mantenga pulsado el micrófono y hable.",
     "invalid_json": "Solicitud no válida.",
     "sync_failed": "La sincronización falló.",
     "invalid_source": "Origen no válido.",
@@ -1369,7 +1674,6 @@
     "invalid_url": "URL no válida.",
     "invalid_type": "Tipo no válido.",
     "invalid_name": "Nombre no válido.",
-    "invalid_title": "Título no válido.",
     "invalid_text": "Texto no válido.",
     "invalid_mode": "Modo de acceso no válido.",
     "invalid_auth": "Ajustes de acceso no válidos.",
@@ -1396,6 +1700,7 @@
     "invalid_owner": "El nuevo propietario debe ser miembro del grupo con acceso al canal.",
     "invalid_transfer": "Los agentes de grupo se transfieren a un administrador activo.",
     "invalid_retention": "La retención es de 1 a 3650 días.",
+    "invalid_collect_limit": "El tiempo para un lote es de 1 a 120 minutos y los hilos por lote, de 1 a 100.",
     "identity_conflict": "Otra identidad del proveedor de acceso está vinculada a esta cuenta.",
     "emails_required": "Indique al menos un correo.",
     "too_many_emails": "Como máximo 500 correos por llamada.",
@@ -1427,7 +1732,6 @@
     "invalid_note": "El título y el resumen son obligatorios; el resumen admite hasta 4000 caracteres.",
     "invalid_topics": "Una nota tiene de uno a cinco temas.",
     "invalid_tag": "La etiqueta no es válida.",
-    "invalid_channel": "El canal no es válido.",
     "invalid_exclusion": "Una exclusión es una dirección o un identificador sin espacios, comillas ni paréntesis.",
     "catalog_tool_unknown": "La herramienta no está en la última comprobación del elemento. Compruébelo de nuevo.",
     "catalog_file_arg_invalid": "Solo un argumento de texto de una herramienta permitida puede ser un archivo del espacio.",
@@ -1518,6 +1822,30 @@
     "bad_archive": "El archivo de la copia de trabajo está dañado o tiene rutas fuera de su directorio",
     "workspace_too_large": "La copia de trabajo supera el límite: {files, number} archivos, {bytes, number} bytes; como máximo {maxFiles, number} archivos y {maxBytes, number} bytes",
     "expired": "Los archivos de la ejecución ya se eliminaron",
+    "mcp_oauth_discovery_failed": "El servidor no ofrece metadatos de su autorización.",
+    "mcp_oauth_registration_unsupported": "El servidor no admite el registro automático de un cliente.",
+    "mcp_oauth_registration_failed": "El servidor de autorización rechazó registrar el cliente.",
+    "mcp_oauth_only": "Solo un elemento con OAuth MCP registra su cliente.",
+    "source_access": "Sin acceso a la fuente. Vuelva a conectarla en Conexiones.",
+    "source_unavailable": "La fuente no respondió.",
+    "invalid_thinking_off": "Forma desconocida de desactivar el razonamiento",
+    "meeting_too_long": "La grabación es más larga de lo permitido.",
+    "meeting_too_large": "El archivo es más grande de lo permitido.",
+    "meeting_language": "Este idioma no es compatible.",
+    "meeting_no_model": "Un administrador debe elegir el modelo de resumen.",
+    "meeting_not_ready": "La reunión aún no está lista.",
+    "meeting_not_found": "Reunión no encontrada.",
+    "meeting_busy": "Esta reunión ya se está procesando.",
+    "comm_budget": "Se agotó el límite mensual de la memoria.",
+    "invalid_subordinate": "Solo una persona con email puede ser subordinada.",
+    "context_exists": "Ya hay un contexto conectado: reemplace el actual",
+    "context_path_invalid": "La ruta debe ser relativa y estar dentro del repositorio",
+    "context_snapshot_too_large": "La instantánea supera el límite: 64 MB o 5000 archivos",
+    "context_skills_invalid": "Un directorio de skills no tiene el formato esperado: minúsculas con guiones y SKILL.md dentro",
+    "context_card_missing": "El archivo de la tarjeta no está en el repositorio",
+    "context_card_too_large": "La tarjeta supera los 10 KB",
+    "context_secret_file": "El repositorio contiene un archivo de entorno o una clave: instantánea rechazada",
+    "context_read_only": "El contexto es de solo lectura: cámbielo en su repositorio",
     "reason_required": "Se requiere un motivo",
     "name_mismatch": "El nombre no coincide",
     "review_at_past": "La fecha de revisión está en el pasado",
@@ -1546,7 +1874,8 @@
       "gmail": "Gmail",
       "vkmail": "VK WorkMail",
       "vkteams": "VK Teams",
-      "mail": "Correo"
+      "mail": "Correo",
+      "meeting": "Reunión"
     },
     "search": "Buscar en las notas",
     "retry": "Reintentar",
@@ -1571,7 +1900,8 @@
       "source": "Fuente",
       "summary": "Resumen",
       "open": "Abiertos",
-      "openTitle": "Compromisos abiertos"
+      "openTitle": "Compromisos abiertos",
+      "volume": "Volumen"
     },
     "invite": {
       "title": "Aquí aparecerá su correspondencia de trabajo",
@@ -1589,12 +1919,14 @@
     "graph": {
       "aria": "Grafo de personas y temas",
       "node": "{count, plural, one {{label}, # nota} other {{label}, # notas}}",
-      "shown": "{shown} de {total} nodos",
+      "shown": "Mostrados: {nodes} de {totalNodes} nodos, {edges} de {totalEdges} enlaces",
       "few": "Aún hay pocos vínculos",
       "linked": "Vinculado con",
       "panel": "Notas de la selección",
       "showAll": "{count, plural, one {Mostrar # en la tabla} other {Mostrar los # en la tabla}}",
-      "minLinks": "{count, plural, one {Mostrar desde # vínculo} other {Mostrar desde # vínculos}}"
+      "minLinks": "{count, plural, one {Mostrar desde # vínculo} other {Mostrar desde # vínculos}}",
+      "notShown": "El nodo no se muestra: pocos enlaces",
+      "nodeDays": "{label}, {count, plural, one {# día} other {# días}} de conversación"
     },
     "note": {
       "aria": "Nota",
@@ -1602,6 +1934,8 @@
       "tags": "Personas y temas",
       "removeTag": "Quitar la etiqueta",
       "addTopic": "Añadir un tema",
+      "addPerson": "Añadir una persona",
+      "addPersonByEmail": "Añadir {email}",
       "messages": "{count, plural, one {# mensaje} other {# mensajes}}",
       "editHint": "Tras su edición el recopilador ya no reescribe el texto: lo nuevo se añade abajo como bloque aparte.",
       "appended": "Añadido en la recopilación",
@@ -1609,7 +1943,14 @@
       "open": "Abrir",
       "more": "{count, plural, one {# más} other {# más}}",
       "deleteTitle": "¿Eliminar la nota?",
-      "deleteText": "Se eliminarán la nota y sus compromisos. Este hilo no volverá a recopilarse."
+      "deleteText": "Se eliminarán la nota y sus compromisos. Este hilo no volverá a recopilarse.",
+      "compacted": "Unido de {count, plural, one {# registro} other {# registros}} · {date}",
+      "openThread": "Abrir el hilo",
+      "openChat": "Abrir el chat",
+      "allMessages": "Todos los mensajes ({count})",
+      "openSource": "Abrir en la fuente",
+      "prev": "La nota anterior",
+      "next": "La nota siguiente"
     },
     "cm": {
       "mine": "yo debo",
@@ -1630,7 +1971,8 @@
         "mine": "Yo debo",
         "theirs": "Me deben",
         "open": "Abiertos",
-        "closed": "Cerrados"
+        "closed": "Cerrados",
+        "subordinate": "Deben los subordinados"
       },
       "group": {
         "overdue": "Vencidos",
@@ -1639,7 +1981,13 @@
         "later": "Más tarde",
         "undated": "Sin plazo",
         "closed": "Cerrados"
-      }
+      },
+      "fromChat": "del chat",
+      "openChat": "Abrir la conversación",
+      "subordinate": "deben los subordinados",
+      "emptySubordinate": "No hay compromisos abiertos de subordinados",
+      "fromMeeting": "de una reunión",
+      "moment": "momento de la grabación"
     },
     "digest": {
       "day": "No olvidar hoy",
@@ -1698,6 +2046,7 @@
       },
       "sources": "Fuentes",
       "notConnected": "no conectada",
+      "channelUnavailable": "no disponible",
       "interval": "Frecuencia",
       "intervals": {
         "15m": "Cada 15 minutos",
@@ -1741,16 +2090,113 @@
         "failed": "En pausa tras fallos. Vea el motivo en la sección Tareas."
       },
       "collected": "Recopilado",
-      "collectedText": "Notas: {notes}, compromisos abiertos: {commitments} · se conserva {days} días",
+      "collectedText": "Registros: {notes}, compromisos abiertos: {commitments} · se guarda {months} meses",
       "deleteAll": "Eliminar lo recopilado",
       "deleteAllTitle": "¿Eliminar todo lo recopilado?",
-      "deleteAllText": "Se eliminan las notas ({notes}), los compromisos ({commitments}), las personas y los temas, y se desactivan las tareas de memoria. Los hechos se conservan."
-    }
+      "deleteAllText": "Se eliminan las notas ({notes}), los compromisos ({commitments}), las personas y los temas, y se desactivan las tareas de memoria. Los hechos se conservan.",
+      "muted": {
+        "title": "Los grupos silenciados no se recopilan",
+        "search": "Nombre de un grupo silenciado",
+        "included": "Se recopilan aunque estén silenciados",
+        "none": "No se encontraron grupos silenciados",
+        "error": "No se pudo leer la lista de grupos: vuelva a conectar VK WorkSpace"
+      },
+      "lastCompact": "Última unión: {date}",
+      "noCompact": "Aún no hubo unión",
+      "subordinates": {
+        "title": "Compromisos de subordinados",
+        "switch": "Recoger compromisos de subordinados",
+        "empty": "Todavía no hay nadie elegido. La lista sale de sus comunicaciones.",
+        "hint": "La lista sale de sus comunicaciones. Hasta 20 personas; hace falta un email.",
+        "limit": "Hasta 20 personas.",
+        "none": "Aún no hay personas con email en sus comunicaciones; aparecerán tras la recogida.",
+        "add": "Añadir un subordinado: nombre o email",
+        "needsEmail": "hace falta email",
+        "remove": "Quitar al subordinado"
+      }
+    },
+    "level": {
+      "day": "Día",
+      "week": "Semana",
+      "month": "Mes",
+      "thread": "Hilo",
+      "meeting": "Reunión"
+    },
+    "days": "{count, plural, one {# día} other {# días}}",
+    "filterPersonTopic": "Persona o tema",
+    "meetings": {
+      "upload": "Subir una reunión",
+      "uploadTitle": "Subir una reunión",
+      "uploadAction": "Subir",
+      "chooseFile": "Arrastre un audio aquí o elija un archivo",
+      "limits": "mp3, m4a, wav, ogg, opus · hasta {maxHours} h y {maxMb} MB",
+      "hint": "La grabación va al reconocedor y al modelo. La transcripción no se guarda; el resumen y los compromisos quedan en la memoria.",
+      "field": {
+        "title": "Título",
+        "time": "Fecha y hora",
+        "language": "Idioma"
+      },
+      "language": {
+        "ru": "Ruso",
+        "en": "Inglés",
+        "auto": "Detectar"
+      },
+      "queued": "Reunión en cola",
+      "openAudio": "Abrir la grabación",
+      "retry": "Reintentar",
+      "status": {
+        "queued": "En cola",
+        "transcribing": "Reconociendo",
+        "summarizing": "Preparando el resumen",
+        "ready": "Listo",
+        "failed": "Error",
+        "cancelled": "Cancelado"
+      },
+      "error": {
+        "asr": "el reconocimiento falló",
+        "model": "el modelo no está disponible",
+        "timeout": "se agotó el tiempo",
+        "quota": "no queda espacio",
+        "cancelled": "cancelado"
+      },
+      "fileProblem": {
+        "format": "Esto no es audio. Suba mp3, m4a, wav, ogg u opus.",
+        "size": "El archivo supera {maxMb} MB — elija una grabación de menos de {maxHours} h.",
+        "duration": "La grabación dura más de {maxHours} h — elija una más corta."
+      },
+      "queue": {
+        "summary": "{count, plural, one {# reunión en cola} other {# reuniones en cola}} · se procesa una",
+        "position": "{position} de {total}",
+        "eta": "unos {minutes} min"
+      },
+      "proposals": "Compromisos propuestos",
+      "proposal": {
+        "saved": "guardado",
+        "skipped": "omitido",
+        "take": "Tomar la propuesta",
+        "text": "Texto del compromiso",
+        "mine": "Debo yo",
+        "moment": "momento de la grabación",
+        "saveSelected": "Guardar seleccionados",
+        "skip": "Omitir",
+        "savedCount": "{count, plural, one {# compromiso guardado} other {# compromisos guardados}}",
+        "subordinate": "{name} es un subordinado: el compromiso se guardará como «deben los subordinados».",
+        "newPerson": "Persona nueva",
+        "person": "Debe la persona"
+      },
+      "addPerson": "Añadir «{name}»",
+      "note": {
+        "deleteText": "La nota, su audio y sus compromisos se eliminarán. Se liberará espacio."
+      }
+    },
+    "morePeople": "{count, plural, one {# persona más: {names}} other {# personas más: {names}}}",
+    "moreTopics": "{count, plural, one {# tema más: {names}} other {# temas más: {names}}}"
   },
   "models": {
     "cap": {
       "image": "imágenes",
       "reasoning": "razonamiento",
+      "codemode": "codemode",
       "noTools": "sin herramientas",
       "embeddings": "embeddings"
     },
@@ -1761,6 +2207,7 @@
       "manual": "manual",
       "default": "predeterminado"
     },
-    "unconfirmed": "no confirmado"
+    "unconfirmed": "no confirmado",
+    "windowSource": "La ventana viene de: {source}"
   }
 }

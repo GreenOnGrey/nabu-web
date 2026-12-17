@@ -7,9 +7,18 @@
 .ccard .ct{display:flex;align-items:center;gap:8px;font-weight:600}
 .ccard .d{font-size:13px;color:var(--text-2);flex:1}
 .ccard .acts{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-top:6px}
+.ccard .conn-status{font-size:12px;margin-top:auto;align-self:flex-end;text-align:right}
+/* FTR.NAB.CMN-0001 R11: a refused card has the single action «Reconnect»; its
+   state is drawn once, by the footer. */
 .mode{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--surface-2);color:var(--text-2);white-space:nowrap}
+/* FTR.NAB.CMN-0011 design §3.4: the state of a catalog item. The kit styles .st and
+   .st.draft only; the product owns the ready/failed variants until the kit has them. */
+.cat-status{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.cat-status::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.cat-status.ok{background:var(--green-soft);color:var(--green)}
+.cat-status.review{background:var(--red-soft);color:var(--red)}
+.cat-status.draft{background:var(--surface-2);color:var(--text-2)}
 .mode.p{background:var(--violet-soft);color:var(--violet-text)}
-.mode.dev{background:var(--amber-soft);color:var(--amber)}
 .memrow{display:grid;grid-template-columns:1fr 170px auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-size:14px}
 .channels{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-bottom:24px}
 .runs{border-top:1px solid var(--border);margin-top:10px;padding-top:10px}
@@ -17,9 +26,16 @@
 .task-sched{display:flex;align-items:center;gap:6px}
 /* the kit keeps the first column of a table on one line; the instruction of a task wraps */
 table.tasks-t td.task-cell{white-space:normal;min-width:240px}
+/* the last run is a status and two lines of its note, not a place to read it */
+table.tasks-t td.task-last{min-width:180px;max-width:260px}
+table.tasks-t .task-run-note{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:pre-line}
+/* the actions are a column of buttons: «Настроить в Памяти» must not widen the table */
+table.tasks-t td.task-actions{white-space:nowrap;width:1%;min-width:0}
+.task-actions-inner{display:flex;align-items:center;justify-content:flex-end;gap:6px}
+table.tasks-t td.task-actions .task-action-icon{width:30px;min-width:30px;padding:0;justify-content:center;text-align:center}
 /* .iconbtn is a block of the kit: the row keeps it next to the download */
 .file-actions{display:flex;gap:4px;flex-wrap:nowrap;justify-content:flex-end}
-.task-text{display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:520px}
+.task-text{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:440px}
 .statebadge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500}
 .statebadge::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--muted)}
 .statebadge.running::before{background:var(--green)}
@@ -27,6 +43,9 @@ table.tasks-t td.task-cell{white-space:normal;min-width:240px}
 .quota{height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden;width:220px}
 .quota i{display:block;height:100%;background:var(--violet)}
 .secret-once{font-family:var(--mono);font-size:13px;padding:10px 12px;border-radius:var(--r-m);background:var(--amber-soft);color:var(--amber);word-break:break-all}
+/* FTR.NAB.ADM-0001 design §3.1: «Перерегистрировать клиента» — ссылка, а не кнопка:
+   вторичная кнопка терялась рядом с блоком клиента, и администратор её не находил. */
+.underlink{text-decoration:underline;text-underline-offset:2px}
 @media (max-width:860px){
 .memrow{grid-template-columns:1fr auto}
 .memrow .when{display:none}
@@ -64,8 +83,6 @@ table.tasks-t td.task-cell{white-space:normal;min-width:240px}
 @media (min-width:861px){
 .mtabs button.end{margin-left:auto}}
 .mtabs .n{font-size:11px;background:var(--surface-2);border-radius:999px;padding:0 6px;color:var(--text-2);font-weight:400}
-.cbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.cbar .cm-search{flex:0 1 260px;max-width:none;padding:6px 10px}
 .view-seg{margin-left:auto;display:inline-flex}
 .view-seg button{display:inline-flex;align-items:center;gap:6px}
 .tgs{display:flex;gap:4px;flex-wrap:wrap}
@@ -73,10 +90,16 @@ table.tasks-t td.task-cell{white-space:normal;min-width:240px}
 .tg.p>svg:first-child,.tg.p .tg-b>svg{color:var(--green)}
 .tg.t>svg:first-child,.tg.t .tg-b>svg{color:var(--violet)}
 .tg-b{border:0;background:none;padding:0;color:inherit;font:inherit;display:inline-flex;align-items:center;gap:4px;cursor:pointer;overflow:hidden;text-overflow:ellipsis}
+/* FTR.NAB.CMN-0003 design §3.3, decision 28: «+N» вместо остальных тегов — тихий чип без иконки и без клика */
+.tg.more{color:var(--muted);cursor:default}
+/* FTR.NAB.CMN-0003 design §3.4, decision 29: шапка и подвал окна заметки */
+.note-h{display:flex;align-items:flex-start;gap:6px;font-weight:400}
+.note-title{font-size:18px;font-weight:600;margin-bottom:2px;overflow-wrap:anywhere}
+.note-nav{margin-right:auto;display:flex;gap:6px}
 .tg-x{border:0;background:none;padding:0;margin-left:2px;color:inherit;opacity:.65;cursor:pointer;display:inline-grid;place-items:center}
 .tg-x:hover{opacity:1}
 .split{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}
-.note-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+.note-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;max-width:90ch}
 .added{border-left:3px solid var(--border-strong);padding-left:10px;margin-top:10px;color:var(--text-2);white-space:pre-wrap}
 .srcl{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--border);font-size:13px}
 .srcl span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -113,6 +136,13 @@ table.comm-t .ex{color:var(--text-2);display:-webkit-box;-webkit-line-clamp:2;-w
 .tcard .hd b{font-size:15px;flex:1}
 .tcard > p{margin:0 0 12px;color:var(--text-2);font-size:13px}
 .time-inp{width:120px;padding:5px 8px}
+.muted-groups{min-width:0}
+.muted-groups-box{grid-template-columns:minmax(0,1fr)}
+.muted-groups-search{width:100%;min-width:0}
+.muted-groups-list{max-height:132px;overflow-y:auto;align-content:flex-start}
+.muted-group-chip{max-width:100%;min-width:0}
+.muted-group-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cm-filter{display:flex;align-items:center;gap:8px;margin-bottom:12px}
 .meter{height:6px;border-radius:3px;background:var(--border);overflow:hidden}
 .meter i{display:block;height:100%;background:var(--violet)}
 .meter i.hot{background:var(--amber)}
@@ -140,7 +170,6 @@ table.comm-t .ex{color:var(--text-2);display:-webkit-box;-webkit-line-clamp:2;-w
 .split:has(.gwrap) .gpanel{position:static;border:1px solid var(--border);border-radius:var(--r-l) var(--r-l) 0 0;max-height:46vh;margin-top:-6px}
 .tcards{grid-template-columns:minmax(0,1fr)}
 .view-seg button span{display:none}
-.cbar .cm-search{flex:1 1 100%}
 .gctl{display:none}
 table.comm-t thead{display:none}
 table.comm-t,table.comm-t tbody,table.comm-t tr,table.comm-t td{display:block;width:100%}
@@ -224,16 +253,28 @@ table.comm-t td:nth-child(1),table.comm-t td:nth-child(2){display:inline-block;w
 }
 .caps-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 18px;padding:4px 0 8px}
 .caps-grid .src{font-size:11px;color:var(--muted);margin-top:2px}
-/* design §3.4: the table of models in the narrow dialog — the model, its price, the unfolding */
+/* FTR.NAB.CHAT-0001 design §3.4: the table of models in the dialog — the model, its price, the unfolding;
+   the dialog is wide, and on a phone the price goes under the model so the table never grows past it */
 .models-edit .mt-tick{width:28px}
 .models-edit .mt-model{min-width:0}
 .models-edit .mt-model .caps{margin-top:4px}
 .models-edit .mt-id{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:320px}
 .models-edit .mt-price{white-space:nowrap;text-align:right}
 .models-edit .mt-fold{width:28px}
+@media (max-width:700px){
+  .models-edit,.models-edit tbody{display:block}
+  .models-edit tbody tr{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 8px;padding:8px 0;border-bottom:1px solid var(--border)}
+  .models-edit tbody tr td{display:block;padding:0;border:0}
+  .models-edit tbody tr .mt-tick{order:1;width:auto;padding-top:3px}
+  .models-edit tbody tr .mt-model{order:2;flex:1 1 0}
+  .models-edit tbody tr .mt-fold{order:3;width:auto;padding-top:3px}
+  .models-edit tbody tr .mt-price{order:4;flex:1 1 100%;text-align:right}
+  .models-edit tbody tr .mt-id{white-space:normal;overflow-wrap:anywhere}
+  .models-edit tbody tr.xp{display:block}
+}
 .cap-sw{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 .cap-lab{min-height:2.6em;display:flex;align-items:flex-end;margin-bottom:6px}
-.caps-cost{display:flex;gap:4px;min-width:0}
+.caps-cost{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;min-width:0}
 /* a number field shrinks with its column instead of its own width of an input */
 .cap-num{min-width:0;flex:1 1 0}
 .model-new{display:flex;flex-direction:column;gap:4px;margin:4px 0}
@@ -252,6 +293,25 @@ table.comm-t td:nth-child(1),table.comm-t td:nth-child(2){display:inline-block;w
 .grp-row.off{color:var(--muted)}
 .grp-order{white-space:nowrap}
 .grp-search{margin-bottom:8px}
+/* FTR.NAB.CMN-0007 design §3.2: the search of a member and its suggestions; the rows are ours, so the label rule of
+   the kit's .field does not reach them */
+.grp-find{margin-bottom:12px}
+.grp-hint{margin-top:6px}
+.grp-suggest{margin-top:6px;max-height:240px;overflow-y:auto}
+.grp-suggest .grp-row:last-child{border-bottom:0}
+/* FTR.NAB.CMN-0001 design §3.7: the list of users — the actions at the right edge, the block in a place of its own,
+   the names of the groups and the time of the last visit on one line */
+.users-t th,.users-t .users-seen{white-space:nowrap}
+.users-groups{flex-wrap:nowrap;gap:4px}
+.users-actions{width:1%;white-space:nowrap;text-align:right;padding-right:0}
+.users-links{display:inline-flex;gap:6px}
+.users-block{display:inline-block;min-width:120px;margin-left:10px;text-align:right}
+.users-channels th:first-child{width:44%}
+.users-channels th:nth-child(2){width:18%}
+.users-channels th:last-child{width:38%}
+/* FTR.NAB.CMN-0003 design §3.1: the field of the kit in a row of the settings takes the width of the row; a disabled
+   fieldset stops its button while the settings are on their way */
+.digest-select{border:0;margin:0;padding:0;min-width:0}
 .grp-sec.off{opacity:.7}
 .sm-ic{width:22px;height:22px;font-size:10px}
 .access-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -349,7 +409,102 @@ table.comm-t td:nth-child(1),table.comm-t td:nth-child(2){display:inline-block;w
   .nb-sbx-assign-row{grid-template-columns:1fr}
   .nb-px-row4,.nb-px-row3{grid-template-columns:1fr}}
 
+/* Level of a record before its date (FTR.NAB.MEM-0001 design §1): neutral for a day and a thread, a violet
+   outline for a week and a month — a compacted record reads as a summary. */
+.nb-lvl{display:inline-block;font-size:11px;font-weight:500;line-height:16px;padding:0 6px;border-radius:999px;background:var(--surface-2);color:var(--text-2);white-space:nowrap;margin-right:6px;vertical-align:1px}
+.nb-lvl.compact{background:transparent;border:1px solid var(--violet);color:var(--violet)}
+.nb-mrow-wrap{display:flex;align-items:flex-start;gap:6px}
+.nb-mrow-wrap>.mrow{flex:1}
+.nb-ext{margin-top:8px}
+
+/* The blocks of the usage of the memory (FTR.NAB.MEM-0001 design §3.7): three cards of label-and-value rows
+   instead of headings with wide tables — the numbers read in a column and the screen stops looking crowded. */
+.nb-use-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0 14px}
+.nb-use-card{border:1px solid var(--border);border-radius:var(--r-m);background:var(--surface);padding:12px 14px;min-width:0}
+.nb-use-h{font-weight:600;font-size:14px;margin-bottom:6px}
+.nb-use-lab{font-size:12px;color:var(--muted);margin:10px 0 2px}
+.nb-use-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 0;font-size:13px;border-bottom:1px solid var(--border)}
+.nb-use-row:last-child{border-bottom:0}
+.nb-use-row>span{display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-2)}
+.nb-use-row>b{white-space:nowrap;font-weight:600}
+.nb-use-users{overflow-x:auto;margin-top:6px}
+
+/* The filter of the chat panel (FTR.NAB.MEM-0002 design §3.3): the switch sits in the header beside the counter. */
+
+/* The recordings of meetings (FTR.NAB.MEM-0003 design §3.1–3.4): the upload form, the queue bar, the player and
+   the cards of the proposed commitments. */
+.meeting-queue{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.meeting-queue .nbar{margin-bottom:0}
+.meeting-drop{display:flex;align-items:center;gap:10px;padding:18px 14px;border:1.5px dashed var(--border-strong);border-radius:var(--r-m);background:var(--surface-2);cursor:pointer;overflow-wrap:anywhere}
+.meeting-drop.has-file{border-style:solid}
+.meeting-limit{margin:6px 0 10px}
+.meeting-bar{height:8px;border-radius:8px;background:var(--border);overflow:hidden;margin:8px 0}
+.meeting-bar>i{display:block;height:100%;background:var(--violet);transition:width .2s}
+.meeting-player{display:flex;flex-direction:column;gap:6px;background:var(--surface-2);border-radius:var(--r-m);padding:10px;margin-bottom:8px}
+/* the native player of a browser is its own height; a minimum keeps it readable in the ones that draw it flat */
+.meeting-audio{width:100%;min-height:40px}
+.meeting-props{margin-top:4px;max-width:1100px}
+.meeting-prop{display:flex;flex-direction:column;gap:7px;padding:9px 0;border-bottom:1px solid var(--border)}
+.meeting-prop:last-child{border-bottom:0}
+.meeting-prop.skipped{opacity:.7}
+.meeting-prop .dir{font-size:11px;color:var(--muted)}
+.cm-who{margin:2px 0 0 32px}
+.meeting-prop-h{display:flex;align-items:center;gap:8px}
+.meeting-prop-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+/* FTR.NAB.CMN-0003 design §3.4: in a window of 1400 px a card of a proposal keeps the width of a card, not of the page */
+.meeting-prop-row .prop-due{display:inline-flex;align-items:center;gap:6px}
+.meeting-prop-row .due-inp{width:150px}
+.row.meeting-when{align-items:flex-start;margin-top:6px}
+.meeting-when .meeting-when-field{margin-bottom:0}
+.meeting-when .meeting-when-date{flex:1 1 220px;min-width:0}
+.meeting-when .meeting-when-lang{flex:0 0 170px;min-width:0}
+.meeting-when .meeting-when-input,.meeting-when .meeting-when-select{height:38px;box-sizing:border-box;padding-top:0;padding-bottom:0}
+.meeting-when .meeting-when-select{display:block;width:100%;max-width:none}
+.meeting-prop-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.subordinates-field{border:0;padding:0;margin:0;min-width:0}
+.subordinates-switch{white-space:normal;overflow-wrap:anywhere}
+.subordinates-chips{min-width:0}
+.subordinates-chip{max-width:100%;min-width:0;white-space:normal;align-items:center}
+.subordinates-who{display:flex;flex-direction:column;min-width:0;line-height:1.3}
+.subordinates-email{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* FTR.NAB.TSK-0001 design §3: a task opens in the panel at the right; the row
+   of the list is one line of the instruction, not a place to read it. */
+.tasks-t .task-row{cursor:pointer}
+.tasks-t .task-row:hover td{background:var(--surface-2)}
+.tasks-t .task-row.sel td{background:var(--violet-soft)}
+.taskside-backdrop{position:fixed;inset:0;z-index:70;background:rgba(20,16,40,.28)}
+.taskside{position:fixed;top:0;right:0;bottom:0;z-index:71;width:420px;max-width:100%;display:flex;flex-direction:column;background:var(--surface);border-left:1px solid var(--border);box-shadow:var(--shadow)}
+.taskside-hd{display:flex;align-items:center;gap:8px;padding:12px 14px 12px 16px;border-bottom:1px solid var(--border)}
+.taskside-sp{flex:1}
+.taskside-bd{flex:1;overflow:auto;padding:14px 16px 18px}
+.taskside-ft{display:flex;align-items:center;gap:6px;padding:12px 16px;border-top:1px solid var(--border);flex-wrap:nowrap}
+.taskside-ft .task-foot-btn{width:32px;min-width:32px;flex:none;padding:0;justify-content:center}
+.taskside-ft .task-foot-save{flex:none;white-space:nowrap}
+.taskside-instruction{min-height:96px;resize:vertical}
+.taskside-row{display:flex;gap:8px;align-items:center;margin-bottom:6px;flex-wrap:wrap}
+.taskside-time{width:146px;flex:none}
+.taskside-preview{margin-top:5px}
+.taskside-text{white-space:pre-wrap;max-height:200px;overflow:auto}
+.taskside-sec{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:18px 0 6px}
+.taskside-changed{border:1px solid var(--amber);background:var(--amber-soft);border-radius:var(--r-m);padding:10px 12px;margin-bottom:14px}
+.taskside-changed-actions{display:flex;gap:6px;justify-content:flex-end;margin-top:8px}
+.taskside-err{margin-top:8px;color:var(--red);font-size:13px}
+@media (max-width:860px){
+.taskside{width:100%;border-left:0}
+.taskside-ft{padding-bottom:calc(12px + env(safe-area-inset-bottom, 0px))}}
+/* the run history in the 420 px panel: the date and the status, the note under them */
+.taskside .runs .r{grid-template-columns:minmax(0,1fr) auto;gap:2px 8px}
+.taskside .runs .r > :nth-child(3){grid-column:1/-1;min-width:0;overflow-wrap:anywhere}
+.taskside .runs .r > :nth-child(4){grid-column:2;justify-self:end}
+/* FTR.NAB.TSK-0001 design §3.2: a model in the list of the kit is one line with
+   its connection and price under the name. */
+.taskside-model-opt{display:flex;flex-direction:column;line-height:1.25;white-space:normal;text-align:left;min-width:0}
+
 /* FTR.NAB.CHAT-0005: the tab «Usage» of the catalog (design §3.1–§3.13) */
+.mode.dev{background:var(--amber-soft);color:var(--amber)}
+.cbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.cbar .cm-search{flex:0 1 260px;max-width:none;padding:6px 10px}
+@media (max-width:860px){.cbar .cm-search{flex:1 1 100%}}
 .nb-cu-tabs{margin:14px 0 0;display:inline-flex}
 .nb-cu-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-bottom:12px}
 .nb-cu-h1{margin:0;font-size:20px}

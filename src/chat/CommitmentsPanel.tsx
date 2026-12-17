@@ -12,6 +12,8 @@ import { CommitmentGroups, CommitmentRow, useCommitments } from "../pages/memory
 const STORAGE_KEY = "nabu-chat-commitments";
 /** What the user owes and has not done: the server filters, the panel does not. */
 const MINE_OPEN = new URLSearchParams({ state: "open", direction: "mine" }).toString();
+/** The query of the panel: only what the user owes, never the subordinates. */
+export function panelQuery(): string { return MINE_OPEN; }
 /** The server returns at most this many; the counter says "200+" then. */
 const LIST_CAP = 200;
 
@@ -35,7 +37,7 @@ export function CommitmentsPanel() {
   const state = useQuery({ queryKey: keys.commState, queryFn: () => api.get<CommState>("/api/v1/comm/state") });
   const shown = Boolean(state.data?.allowed && state.data.consentAt);
   const navigate = useNavigate();
-  const list = useCommitments(MINE_OPEN, shown);
+  const list = useCommitments(panelQuery(), shown);
   if (!shown) return null;
   const items = list.data ?? [];
   const count = items.length >= LIST_CAP ? `${LIST_CAP}+` : String(items.length);

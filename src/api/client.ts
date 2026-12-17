@@ -81,13 +81,54 @@ async function raw(path: string): Promise<Response> {
   return res;
 }
 
+/** An upload with the share of the body on its way and the cancellation of the request (CHAT-09). */
+function upload<T>(path: string, form: FormData, onProgress?: (share: number) => void, signal?: AbortSignal): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.withCredentials = true;
+    xhr.open("POST", apiUrl(path), true);
+    xhr.setRequestHeader("Accept", "application/json");
+    xhr.setRequestHeader("X-CSRF-Token", csrfToken());
+    if (onProgress) {
+      xhr.upload.addEventListener("progress", (e) => {
+        if (e.lengthComputable && e.total > 0) onProgress(e.loaded / e.total);
+      });
+    }
+    const abort = () => {
+      xhr.abort();
+      const err = new Error("cancelled");
+      err.name = "AbortError";
+      reject(err);
+    };
+    if (signal) {
+      if (signal.aborted) return abort();
+      signal.addEventListener("abort", abort, { once: true });
+    }
+    const done = () => {
+      const status = xhr.status;
+      const text = xhr.responseText;
+      const data = text ? safeJSON(text) : undefined;
+      if (status === 204 || status === 202) return resolve((text ? data : undefined) as T);
+      if (status < 200 || status >= 300) {
+        const err = (data as { error?: { code?: string; message?: string; details?: Record<string, unknown> } })?.error;
+        return reject(new ApiError(status, err?.code ?? `http_${status}`, err?.message ?? xhr.statusText, err?.details ?? {}));
+      }
+      resolve(data as T);
+    };
+    xhr.addEventListener("load", done);
+    xhr.addEventListener("error", () => reject(new ApiError(0, "network", "network error")));
+    xhr.addEventListener("abort", () => { const err = new Error("cancelled"); err.name = "AbortError"; reject(err); });
+    xhr.send(form);
+  });
+}
+
 export const api = {
   get: <T>(path: string) => request<T>("GET", path),
   post: <T>(path: string, body?: Body) => request<T>("POST", path, body ?? {}),
   put: <T>(path: string, body?: Body) => request<T>("PUT", path, body ?? {}),
   patch: <T>(path: string, body?: Body) => request<T>("PATCH", path, body ?? {}),
   del: <T>(path: string, body?: Body) => request<T>("DELETE", path, body),
-  upload: <T>(path: string, form: FormData) => request<T>("POST", path, form),
+  upload,
   blob,
   raw,
 };

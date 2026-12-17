@@ -105,7 +105,9 @@
       "hide": "Collapse",
       "empty": "No open commitments",
       "all": "All commitments",
-      "count": "{count, plural, one {# commitment} other {# commitments}}"
+      "count": "{count, plural, one {# commitment} other {# commitments}}",
+      "subordinates": "Subordinates",
+      "subordinatesHint": "Shows the commitments of subordinates; the collection is set in Memory."
     },
     "event": {
       "reset": "Context reset",
@@ -114,6 +116,10 @@
       "model": "Model: {name}"
     },
     "voiceMark": "voice",
+    "dictation": {
+      "interrupted": "Dictation interrupted",
+      "interruptedHint": "The connection to the recogniser was lost. The text that appeared stayed in the field."
+    },
     "cmd": {
       "new": "Start with a clean context",
       "compact": "Compact the context"
@@ -132,6 +138,7 @@
       "unavailable": "The model is temporarily unavailable. Retry later.",
       "bad_request": "The model rejected the request.",
       "context_overflow": "The conversation became too long for the model. Start a new topic.",
+      "timeout": "The work did not finish in the time allowed. It will be retried later.",
       "agent_crashed": "The agent stopped unexpectedly. Retry.",
       "agent_busy": "The agent is busy. Retry in a minute.",
       "agent_not_configured": "The agent is not configured: an administrator has to add a model connection.",
@@ -146,6 +153,63 @@
   },
   "tasks": {
     "title": "Tasks",
+    "status": {
+      "active": "Active",
+      "paused": "Paused",
+      "done": "Finished",
+      "cancelled": "Cancelled"
+    },
+    "fields": {
+      "title": "Title",
+      "instruction": "Instruction",
+      "schedule": "Schedule",
+      "next": "Next run",
+      "channel": "Delivery channel",
+      "model": "Model"
+    },
+    "schedule": {
+      "once": "Once",
+      "regular": "Regular",
+      "daily": "Every day",
+      "weekdays": "Every weekday",
+      "day": "On a day",
+      "minutes": "Every N minutes",
+      "cron": "Custom expression",
+      "preset": "Repeat",
+      "time": "Time",
+      "weekday": "Day of week",
+      "step": "Minutes",
+      "expression": "Cron expression",
+      "errTime": "Set a time.",
+      "errPast": "The time is in the past.",
+      "errCron": "A cron expression has 5 fields.",
+      "errStep": "The step is at least 15 minutes."
+    },
+    "model": {
+      "default": "Default ({model})",
+      "unavailable": "unavailable",
+      "unavailableHint": "The chosen model is unavailable: runs go on the model of the agent. Pick another model or Default.",
+      "price": "in ${input} · out ${output} per 1M tokens"
+    },
+    "panel": {
+      "title": "Task",
+      "changed": "The task changed",
+      "changedText": "It was changed in the conversation while you were editing it.",
+      "keepMine": "Keep my changes",
+      "reload": "Reload",
+      "runs": "Runs",
+      "pause": "Pause",
+      "saving": "Saving…",
+      "discardTitle": "Close without saving?",
+      "discardText": "The task has unsaved changes.",
+      "keepEditing": "Keep editing",
+      "discard": "Close without saving",
+      "notFound": "The task was not found",
+      "memoryHint": "A prepared memory task: it is configured in Memory → Memory tasks.",
+      "finishedHint": "The task is finished and does not change.",
+      "channelUnavailable": "Unavailable: {channels}.",
+      "more": "Show more"
+    },
     "hint": "Tasks are created in the conversation with the agent: ask it to remind you once or to do something regularly.",
     "example": "“Every Monday at 10:00 send me a metrics summary in Telegram”",
     "filters": {
@@ -166,7 +230,10 @@
     "run": {
       "running": "Running",
       "succeeded": "Done",
-      "failed": "Failed"
+      "failed": "Failed",
+      "modelUnavailable": "the chosen model was unavailable, the run used the default one",
+      "manual": "manual",
+      "suppressed": "no notification"
     },
     "cancel": "Cancel",
     "resume": "Resume",
@@ -187,12 +254,21 @@
       "memory_collect_text": "Mail and messengers",
       "memory_digest_day_text": "Commitments for today",
       "memory_digest_week_text": "Commitments for the week",
-      "configure": "Configure in Memory",
+      "configure": "Configure",
       "pause": "Pause",
       "collected": "Messages: {messages}, new notes: {notes}",
       "items": "{count, plural, one {# item} other {# items}}",
       "nothing": "Nothing to remind of",
-      "nothingNew": "Nothing new"
+      "nothingNew": "Nothing new",
+      "truncated": "Not read for the volume: {chats}",
+      "truncatedChat": "{chat} — the latest {count} read",
+      "rateLimited": "The source limits the rate of requests: the next run repeats",
+      "busy": "The previous collection is still going: the run was skipped"
+    },
+    "runNow": {
+      "button": "Run",
+      "panel": "Run now",
+      "started": "Run started"
     }
   },
   "memory": {
@@ -236,7 +312,32 @@
     "empty": "No files yet",
     "emptyHint": "Files the agent creates and files you upload appear here.",
     "linked": "The file from the letter:",
-    "preview": "Preview {name}"
+    "preview": "Preview {name}",
+    "blocks": {
+      "output": "Tool output",
+      "context": "Context",
+      "skills": "Skills",
+      "other": "Other files"
+    },
+    "contextHint": "Managed by the context in Connections",
+    "ttl": {
+      "output": "removed after {days} days",
+      "other": "removed after {days} days",
+      "never": "never removed"
+    },
+    "showHidden": "Show hidden",
+    "skillNew": "New skill",
+    "skillEdit": "Edit skill",
+    "skillName": "Name",
+    "skillNameHint": "lower-case words with dashes; it cannot change after creation",
+    "skillDescription": "Description",
+    "skillInstructions": "Instructions",
+    "skillSaved": "Skill saved; it appears in the list after the next message",
+    "deleteFolder": "Delete the folder?",
+    "deleteText": "The folder {path} and {files} files will be deleted permanently.",
+    "emptyContext": "No context connected",
+    "emptySkills": "No personal skills yet",
+    "emptyOutput": "No tool output yet"
   },
   "connections": {
     "title": "Connections",
@@ -247,21 +348,36 @@
       "all": "All",
       "connected": "Connected",
       "mcp": "MCP",
-      "skill": "Skills"
+      "skill": "Skills",
+      "context": "Contexts"
+    },
+    "context": "context",
+    "syncedAt": "Synced {date}",
+    "missingPrefix": "Not connected:",
+    "contextOnly": "Only one context can be used at a time",
+    "replace": {
+      "title": "Replace the context?",
+      "text": "«{current}» is connected now ({skills, plural, one {# skill} other {# skills}}, synced {when}). It will be disconnected and «{next}» will be connected instead ({nextSkills, plural, one {# skill} other {# skills}}, synced {nextWhen}). The files of the previous context disappear from the space of the agent.",
+      "confirm": "Replace"
     },
     "personal": "personal",
     "platform": "platform",
     "platformRead": "platform · read",
     "skill": "skill",
-    "inDevelopment": "in development",
     "connected": "Connected",
+    "reconnectRequired": "Reconnect required",
+    "reconnect": "Reconnect",
+    "expiresAt": "Valid until {date}",
+    "noExpiry": "No expiry",
+    "expired": "Expired; renewed on next use",
+    "sharedAccess": "Shared access",
     "connect": "Connect",
     "revoke": "Revoke access",
     "disable": "Disable",
     "status": {
       "available": "Available",
-      "in_development": "Coming soon",
-      "unavailable": "Unavailable"
+      "unavailable": "Unavailable",
+      "in_development": "Coming soon"
     },
     "empty": "The catalog is empty",
     "tokenTitle": "Access to {name}",
@@ -289,7 +405,8 @@
     "copied": "Copied",
     "noLinking": "No linking needed",
     "emailHint": "Write to the bot from your corporate address. The bot answers by mail only when it is the only recipient; otherwise the answer waits in Nabu.",
-    "vkteamsHint": "Add the bot to your contacts or write to it first: it finds you by the email of your account."
+    "vkteamsHint": "Add the bot to your contacts or write to it first: it finds you by the email of your account.",
+    "inDevelopment": "in development"
   },
   "admin": {
     "title": "Administration",
@@ -301,7 +418,18 @@
       "search": "Search by name or email",
       "user": "User",
       "channels": "Channels",
-      "role": "Role",
+      "groupColumn": "Groups",
+      "actions": "Actions",
+      "blockTitle": "Block this user?",
+      "blockText": "{name} ({email}) loses access to Nabu at once: the site and the agent refuse. The block can be lifted at any time.",
+      "channelCol": "Channel",
+      "accessCol": "Access",
+      "reasonCol": "Reason",
+      "whyInactive": "the account is not active",
+      "whyInvited": "the user has not signed in yet",
+      "whyBlocked": "the account is blocked",
+      "whyOff": "switched off in the settings",
+      "whyNotGranted": "no group of the user grants it",
       "admin": "Administrator",
       "lastSeen": "Last activity",
       "status": "Status",
@@ -364,7 +492,8 @@
         "group": "granted to a group"
       },
       "available": "available",
-      "notAvailable": "not available"
+      "notAvailable": "not available",
+      "role": "Role"
     },
     "models": {
       "title": "Model connections",
@@ -384,7 +513,7 @@
       "modelsHint": "Model ids separated by commas.",
       "embeddingsModel": "embeddings model",
       "editModels": "Edit models",
-      "editModelsHint": "A removed model is no longer offered to users; agents and settings that use it must be reconfigured.",
+      "editModelsHint": "A removed model is no longer offered to users: it leaves every group, and a group that had it as the default gets another available model as its default.",
       "enabled": "Enabled",
       "check": "Check",
       "replaceKey": "Replace key",
@@ -441,22 +570,42 @@
         "image": "Images",
         "tools": "Tools",
         "reasoning": "Reasoning",
+        "codemode": "Codemode",
         "contextWindow": "Context window",
         "maxTokens": "Longest answer",
-        "cost": "Price in / out per 1M",
-        "cost_input": "Price of input",
-        "cost_output": "Price of output"
+        "cost": "Price per 1M, USD: in / out / cache read / cache write",
+        "cost_input": "Price of input, per 1M",
+        "cost_output": "Price of output, per 1M",
+        "cost_cacheRead": "Price of the read cache, per 1M",
+        "cost_cacheWrite": "Price of the written cache, per 1M"
       },
       "availableByGroups": "The models users may choose are granted to groups.",
       "latency": "{ms, number} ms",
       "resetField": "Reset",
       "unfold": "Capabilities of {model}",
-      "fold": "Hide the capabilities of {model}"
+      "fold": "Hide the capabilities of {model}",
+      "limitsHint": "The window and the longest answer come from the provider (LiteLLM), then from the directory; when neither says, Nabu keeps 128 000 and 16 000. Prices are in US dollars per million tokens; the cache of the read input is included, the written cache is shown here only.",
+      "priceLegend": "Price per 1M, USD: input / output / read cache"
     },
     "catalog": {
       "title": "Catalog",
       "addMcp": "Add MCP",
       "addSkill": "Add skills",
+      "addContext": "Add a context",
+      "contextLine": "{skills, plural, one {# skill} other {# skills}} · {mb} MB · {files, plural, one {# file} other {# files}} · synced {date}",
+      "repoHint": "`owner/repo` on GitHub, `host/group/repo` on the host of the company, or a full address. The short form is saved as the full one",
+      "contextCard": "Path to the card",
+      "contextCardHint": "At most 10 KB; empty — no instructions",
+      "contextSkills": "Path to the skills",
+      "contextSkillsHint": "Empty — no skills",
+      "contextExclude": "Exclusions",
+      "contextExcludeHint": "One path or mask per line; .git is always excluded",
+      "contextConnections": "Connections from context.yaml",
+      "contextStates": {
+        "ok": "Ready",
+        "error": "Sync failed",
+        "none": "Not synced"
+      },
       "item": "Item",
       "source": "Source",
       "mode": "Access",
@@ -493,7 +642,8 @@
       "auth": {
         "oauth": "OAuth",
         "token": "Personal token",
-        "delegation": "Delegation"
+        "delegation": "Delegation",
+        "mcp_oauth": "OAuth MCP (automatic)"
       },
       "audience": "Audience",
       "delegationHint": "Nabu signs a token for this audience and passes the user's email; the product checks the signature by Nabu's keys.",
@@ -538,7 +688,25 @@
       "checkedNew": "{count, plural, one {# new} other {# new}}",
       "checkFailed": "{name}: {reason}",
       "synced": "{name} synchronized · {count, plural, one {# skill} other {# skills}}",
-      "syncing": "Synchronizing…"
+      "syncing": "Synchronizing…",
+      "deleteTitle": "Delete {name}?",
+      "deleteText": "{name} leaves the catalog. The connections of users, the grants and the tools go with it: the agent stops seeing them at once.",
+      "deleteWarning": "This cannot be undone. An item that is no longer needed is deleted; one that is only switched off is unpublished instead.",
+      "deleted": "{name} deleted",
+      "mcpOAuth": {
+        "hint": "Nabu finds the authorization server and registers its client itself.",
+        "pending": "The client is registered on save",
+        "saving": "Registering the client…",
+        "issuer": "Authorization server",
+        "client": "Client",
+        "registered": "registered {date}",
+        "reregister": "Re-register the client",
+        "confirm": "The connections of users will be reset: they connect again, and their collection of communications pauses until then.",
+        "done": "The client is registered again",
+        "manual": "Fill in manually"
+      },
+      "contextSync": "Synchronization",
+      "contextExcludeWarning": "The agent will get the whole tree, tests and acceptance included. Check that the repository has no traps or keys."
     },
     "service-agents": {
       "title": "Service agents",
@@ -847,6 +1015,11 @@
       "via": "via {client}",
       "empty": "No records",
       "system": "System",
+      "args": "Arguments",
+      "error": "Error",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyFailed": "Could not copy",
       "logTitle": "Administration log",
       "logAction": "Action",
       "logTarget": "Target",
@@ -938,11 +1111,30 @@
       "voiceDown": "Not available",
       "voiceOff": "Not configured",
       "voiceHint": "The stand option NABU_WHISPER deploys the recognizer.",
+      "dictationOn": "Dictation: live · {engine} · {model} · {languages}",
+      "dictationOff": "Dictation: as a file",
+      "dictationLoading": "the model is loading",
       "harness": "Agent harness {name}",
       "version": "Version",
       "harnessNames": {
         "pi": "Pi"
-      }
+      },
+      "space": "Space",
+      "piOutputDays": "Tool output, days",
+      "otherFileDays": "Other files, days",
+      "bundleDays": "Orphaned bundles, days",
+      "spaceDaysHint": "0 — never remove; default 7",
+      "bundleDaysHint": "0 — never remove; default 1; checked hourly",
+      "spaceCleanup": "Space cleanup",
+      "spaceCategory": {
+        "output": "Tool output",
+        "other": "Other files",
+        "bundles": "Orphaned bundles"
+      },
+      "spacePreview": "Preview",
+      "spaceCleanNow": "Clean up now",
+      "spaceWillDelete": "{files} files, {bytes}, will be deleted.",
+      "spaceCleaned": "Cleanup finished"
     },
     "agent-pods": {
       "title": "Agents",
@@ -1019,16 +1211,27 @@
       "warmAll": "Warm reserve · every active owner"
     },
     "comm": {
+      "intervals": "Collection intervals",
+      "intervalsHint": "The intervals the memory collector offers to the users; a new task takes the default one.",
+      "defaultInterval": "Default interval",
       "title": "Memory of communications",
       "lead": "Users switch the collection of their mail and messengers on themselves, after their consent.",
       "enabled": "Allow the memory of communications",
       "retention": "Retention of notes",
-      "retentionHint": "Counted from the last message. A note with an open commitment is kept until the commitment is closed.",
+      "retentionHint": "The monthly records and the mail threads. Daily and weekly records are kept until the compaction.",
       "model": "Model of the collection",
       "notChosen": "Not chosen",
       "modelMissing": "Without a model the collection does not run.",
       "limit": "Monthly limit per user",
       "limitHint": "When it is spent the collection pauses until next month; digests keep working. 0 — no limit.",
+      "collectTitle": "Collection",
+      "runTimeout": "Time for one batch",
+      "minutes": "minutes",
+      "runTimeoutHint": "How long the collector works on one batch of messages before the batch counts as failed. Applies to batches started after saving.",
+      "batchThreads": "Threads in a batch",
+      "batchThreadsHint": "Fewer threads make a batch shorter so it fits its time; more threads mean fewer runs of the model. Applies from the next collection run.",
+      "byDefault": "Default: {value} (setting of the installation)",
+      "reset": "Reset to default",
       "sources": "Sources of communications",
       "sourcesHint": "A personal MCP server becomes a source when an adapter exists for it.",
       "server": "MCP server",
@@ -1042,11 +1245,103 @@
       "runs": "Runs",
       "cost": "Cost",
       "user": "User",
-      "noContent": "The content of notes is not available to the administrator.",
       "embeddings": "Model of the search by meaning",
       "embeddingsHint": "An embeddings model of a connection. After a change the vectors are recounted in the background.",
       "wordsOnly": "The search works by words only: choose an embeddings model.",
-      "noVectors": "The database has no vector extension: the search works by words only."
+      "noVectors": "The database has no vector extension: the search works by words only.",
+      "thinkingOff": "Switch thinking off",
+      "thinkingWay": "Way",
+      "thinkingChatTemplate": "chat_template_kwargs — Qwen behind vLLM or LiteLLM",
+      "thinkingReasoningEffort": "reasoning_effort = none — OpenAI-compatible",
+      "thinkingHint": "It applies to the collection and the compaction: every request gets a parameter that switches thinking off. In the chat the model works as before.",
+      "thinkingAllowHint": "Off — no parameter is sent, the model works with the default of the provider.",
+      "thinkingProvider": "The own parameter of the provider: thinking with the value disabled.",
+      "thinkingGigachat": "The public GigaChat API does not support managing the thinking.",
+      "thinkingNoReasoning": "The model does not support reasoning.",
+      "months": "mo.",
+      "compactModel": "Model of the compaction",
+      "compactModelHint": "Empty — the model of the collection.",
+      "use": {
+        "month": "Month",
+        "users": "Users",
+        "activeUsers": "{count} active",
+        "records": "Records",
+        "levelsShort": "D {day} · W {week} · M {month} · T {thread} · Mt {meeting}",
+        "compaction": "Compaction",
+        "ratio": "×{ratio}",
+        "ratioHint": "{in} → {out} characters",
+        "costTitle": "Cost",
+        "costSplit": "Collect {collect} · compact {compact} · meetings {meetings}",
+        "broken": "Compaction broken",
+        "brokenFilter": "Show only these users",
+        "charts": {
+          "cost": "Cost, $",
+          "volume": "Messages and records",
+          "levels": "Records by level",
+          "meetings": "Compacted voice recordings"
+        },
+        "series": {
+          "collect": "Collection",
+          "compact": "Compaction",
+          "messages": "Messages",
+          "created": "Records created",
+          "meetingRecords": "Meeting records",
+          "meetingMinutes": "Minutes"
+        },
+        "collectBlock": "Collection",
+        "outcomes": {
+          "ok": "Done",
+          "busy": "Busy",
+          "rate_limited": "Rate limited",
+          "source_access": "No access",
+          "timeout": "Timeout",
+          "error": "Error"
+        },
+        "bySource": "Messages read by source",
+        "compactBlock": "Compaction",
+        "lastNight": "Last night: {date}",
+        "okCount": "Succeeded: {count}",
+        "failedCount": "Failed: {count}",
+        "commitmentsBlock": "Commitments",
+        "commitmentsOpen": "Open: {count}",
+        "commitmentsClosed": "Closed this month: {count}",
+        "commitmentsOverdue": "Overdue: {count}",
+        "cols": {
+          "user": "User",
+          "notes": "Records",
+          "runs": "Runs",
+          "lastCollect": "Last collection",
+          "costCollect": "Cost of collection",
+          "costCompact": "Cost of compaction",
+          "limit": "Limit",
+          "lastCompact": "Last compaction",
+          "openCommitments": "Open",
+          "meetings": "Meetings",
+          "meetingMinutes": "Minutes"
+        },
+        "noData": "No data for this month",
+        "chip": "Only {email}",
+        "chipClear": "Show everyone",
+        "shares": "{count} · {pct} %",
+        "chips": {
+          "lastNight": "Last night",
+          "ok": "Succeeded",
+          "failed": "Failed",
+          "open": "Open",
+          "closed": "Closed this month",
+          "overdue": "Overdue",
+          "meetingCount": "Meetings",
+          "meetingMinutes": "Minutes",
+          "meetingCost": "Cost",
+          "meetingFailed": "Failed"
+        },
+        "meetingsBlock": "Meetings"
+      },
+      "tabs": {
+        "settings": "Settings",
+        "stats": "Statistics"
+      },
+      "noContent": "The content of notes is not available to the administrator."
     },
     "groups": {
       "title": "Groups",
@@ -1067,6 +1362,7 @@
       "channels": "Channels",
       "mcp": "MCP",
       "skills": "Skills",
+      "contexts": "Contexts",
       "name": "Name",
       "description": "Description",
       "up": "Higher",
@@ -1078,7 +1374,9 @@
       "deleteText": "Delete the group “{name}”? {count} members lose the access it grants.",
       "mcpRevokeTitle": "Connections will be deleted",
       "mcpRevoke": "{count} members lose access to “{item}”. Their connections are deleted — they will have to connect again.",
-      "addMember": "Find a user by name or email",
+      "addMember": "Name or email",
+      "minChars": "Type at least 2 characters",
+      "searchMember": "Search a member",
       "add": "Add",
       "remove": "Remove",
       "unsavedTitle": "Unsaved changes",
@@ -1342,6 +1640,7 @@
     "user_blocked": "Access is closed for your account.",
     "agent_not_configured": "The agent is not configured yet.",
     "agent_unavailable": "The agent is temporarily unavailable.",
+    "access_unavailable": "The access could not be renewed: the provider did not answer. Try again.",
     "model_not_available": "The model is not available.",
     "conversation_archived": "The topic is archived.",
     "empty_message": "The message is empty.",
@@ -1358,9 +1657,15 @@
     "cannot_demote_self": "You cannot change your own role or block yourself.",
     "task_not_active": "The task is not active.",
     "task_not_paused": "Only a paused task can be resumed.",
+    "invalid_title": "Invalid title.",
+    "invalid_instruction": "The instruction is required.",
+    "invalid_schedule": "The schedule is not valid: {reason}",
+    "invalid_channel": "The channel is not valid.",
+    "memory_task_locked": "This is a prepared memory task: it is configured in Memory → Memory tasks.",
     "confirmation_required": "Confirmation is required.",
     "transcription_unavailable": "Voice input is not configured.",
     "transcription_failed": "The voice message was not recognized.",
+    "transcription_empty": "The recording has no speech — hold the microphone and speak.",
     "invalid_json": "Invalid request.",
     "sync_failed": "Synchronization failed.",
     "invalid_source": "Invalid source.",
@@ -1369,7 +1674,6 @@
     "invalid_url": "Invalid URL.",
     "invalid_type": "Invalid type.",
     "invalid_name": "Invalid name.",
-    "invalid_title": "Invalid title.",
     "invalid_text": "Invalid text.",
     "invalid_mode": "Invalid access mode.",
     "invalid_auth": "Invalid access settings.",
@@ -1396,6 +1700,7 @@
     "invalid_owner": "The new owner must be a member of the group with access to the channel.",
     "invalid_transfer": "Group agents are transferred to an active administrator.",
     "invalid_retention": "The retention is from 1 to 3650 days.",
+    "invalid_collect_limit": "The time for a batch is 1 to 120 minutes, the threads in a batch 1 to 100.",
     "identity_conflict": "Another identity of the sign-in provider is linked to this account.",
     "emails_required": "Enter at least one email.",
     "too_many_emails": "At most 500 emails per call.",
@@ -1427,7 +1732,6 @@
     "invalid_note": "The title and the summary are required; the summary is up to 4000 characters.",
     "invalid_topics": "A note has from one to five topics.",
     "invalid_tag": "The tag is not valid.",
-    "invalid_channel": "The channel is not valid.",
     "invalid_exclusion": "An exclusion is an address or an identifier without spaces, quotes and brackets.",
     "catalog_tool_unknown": "The tool is not in the last check of the item. Check the item again.",
     "catalog_file_arg_invalid": "Only a string argument of an allowed tool can be a space file.",
@@ -1518,6 +1822,30 @@
     "bad_archive": "The archive of the working copy is broken or has paths outside its directory",
     "workspace_too_large": "The working copy is over the limit: {files, number} files, {bytes, number} bytes; at most {maxFiles, number} files and {maxBytes, number} bytes",
     "expired": "The files of the run are already deleted",
+    "mcp_oauth_discovery_failed": "The server gives no metadata of its authorization.",
+    "mcp_oauth_registration_unsupported": "The server does not support the automatic registration of a client.",
+    "mcp_oauth_registration_failed": "The authorization server refused to register the client.",
+    "mcp_oauth_only": "Only an item with OAuth MCP registers its client.",
+    "source_access": "No access to the source. Connect it again in Connections.",
+    "source_unavailable": "The source did not answer.",
+    "invalid_thinking_off": "Unknown way to switch thinking off",
+    "meeting_too_long": "The recording is longer than allowed.",
+    "meeting_too_large": "The file is larger than allowed.",
+    "meeting_language": "This language is not supported.",
+    "meeting_no_model": "An administrator must choose the summary model.",
+    "meeting_not_ready": "The meeting is not ready yet.",
+    "meeting_not_found": "Meeting not found.",
+    "meeting_busy": "This meeting is already being processed.",
+    "comm_budget": "The monthly limit of the memory is spent.",
+    "invalid_subordinate": "Only a person with an email can be a subordinate.",
+    "context_exists": "A context is already connected — replace the current one",
+    "context_path_invalid": "The path must be relative and inside the repository",
+    "context_snapshot_too_large": "The snapshot is over the limit: 64 MB or 5000 files",
+    "context_skills_invalid": "A skills directory has the wrong form: lower-case words with dashes and SKILL.md inside",
+    "context_card_missing": "The card file is not in the repository",
+    "context_card_too_large": "The card is larger than 10 KB",
+    "context_secret_file": "The repository has a file of environment or keys — the snapshot was refused",
+    "context_read_only": "The context is read-only: change it in its repository",
     "reason_required": "A reason is required",
     "name_mismatch": "The name does not match",
     "review_at_past": "The review date is in the past",
@@ -1546,7 +1874,8 @@
       "gmail": "Gmail",
       "vkmail": "VK WorkMail",
       "vkteams": "VK Teams",
-      "mail": "Mail"
+      "mail": "Mail",
+      "meeting": "Meeting"
     },
     "search": "Search the notes",
     "retry": "Retry",
@@ -1571,7 +1900,8 @@
       "source": "Source",
       "summary": "Summary",
       "open": "Open",
-      "openTitle": "Open commitments"
+      "openTitle": "Open commitments",
+      "volume": "Volume"
     },
     "invite": {
       "title": "Your work correspondence will appear here",
@@ -1589,12 +1919,14 @@
     "graph": {
       "aria": "The graph of people and topics",
       "node": "{count, plural, one {{label}, # note} other {{label}, # notes}}",
-      "shown": "{shown} of {total} nodes",
+      "shown": "Shown: {nodes} of {totalNodes} nodes, {edges} of {totalEdges} links",
       "few": "Too few links yet",
       "linked": "Linked with",
       "panel": "Notes of the selection",
       "showAll": "{count, plural, one {Show # in the table} other {Show all # in the table}}",
-      "minLinks": "{count, plural, one {Show from # link} other {Show from # links}}"
+      "minLinks": "{count, plural, one {Show from # link} other {Show from # links}}",
+      "notShown": "The node is not shown: too few links",
+      "nodeDays": "{label}, {count, plural, one {# day} other {# days}} of communication"
     },
     "note": {
       "aria": "Note",
@@ -1602,6 +1934,8 @@
       "tags": "People and topics",
       "removeTag": "Remove the tag",
       "addTopic": "Add a topic",
+      "addPerson": "Add a person",
+      "addPersonByEmail": "Add {email}",
       "messages": "{count, plural, one {# message} other {# messages}}",
       "editHint": "After your edit the collector no longer rewrites the text: news are added below as a separate block.",
       "appended": "Added by the collection",
@@ -1609,7 +1943,14 @@
       "open": "Open",
       "more": "{count, plural, one {# more} other {# more}}",
       "deleteTitle": "Delete the note?",
-      "deleteText": "The note and its commitments are deleted. This thread will not be collected again."
+      "deleteText": "The note and its commitments are deleted. This thread will not be collected again.",
+      "compacted": "{count, plural, one {Merged from # record} other {Merged from # records}} · {date}",
+      "openThread": "Open the thread",
+      "openChat": "Open the chat",
+      "allMessages": "All messages ({count})",
+      "openSource": "Open in the source",
+      "prev": "The previous note",
+      "next": "The next note"
     },
     "cm": {
       "mine": "I owe",
@@ -1630,7 +1971,8 @@
         "mine": "I owe",
         "theirs": "Owed to me",
         "open": "Open",
-        "closed": "Closed"
+        "closed": "Closed",
+        "subordinate": "Subordinates owe"
       },
       "group": {
         "overdue": "Overdue",
@@ -1639,7 +1981,13 @@
         "later": "Later",
         "undated": "No due day",
         "closed": "Closed"
-      }
+      },
+      "fromChat": "from the chat",
+      "openChat": "Open the conversation",
+      "subordinate": "subordinates owe",
+      "emptySubordinate": "No open commitments of subordinates",
+      "fromMeeting": "from a meeting",
+      "moment": "moment of the recording"
     },
     "digest": {
       "day": "Do not forget today",
@@ -1698,6 +2046,7 @@
       },
       "sources": "Sources",
       "notConnected": "not connected",
+      "channelUnavailable": "not available",
       "interval": "How often",
       "intervals": {
         "15m": "Every 15 minutes",
@@ -1741,16 +2090,113 @@
         "failed": "Paused after failures. See the reason in the Tasks section."
       },
       "collected": "Collected",
-      "collectedText": "Notes: {notes}, open commitments: {commitments} · kept for {days} days",
+      "collectedText": "Notes: {notes}, open commitments: {commitments} · kept for {months} months",
       "deleteAll": "Delete everything collected",
       "deleteAllTitle": "Delete everything collected?",
-      "deleteAllText": "Notes ({notes}), commitments ({commitments}), people and topics are deleted and the memory tasks are switched off. The facts of the memory stay."
-    }
+      "deleteAllText": "Notes ({notes}), commitments ({commitments}), people and topics are deleted and the memory tasks are switched off. The facts of the memory stay.",
+      "muted": {
+        "title": "Muted groups are not collected",
+        "search": "Name of a muted group",
+        "included": "Collected though muted",
+        "none": "No muted groups found",
+        "error": "The list of groups could not be read: connect VK WorkSpace again"
+      },
+      "lastCompact": "Last compaction: {date}",
+      "noCompact": "No compaction yet",
+      "subordinates": {
+        "title": "Commitments of subordinates",
+        "switch": "Collect commitments of subordinates",
+        "empty": "Nobody chosen yet. The list comes from your communications.",
+        "hint": "The list comes from your communications. Up to 20 people; an email is required.",
+        "limit": "Up to 20 people.",
+        "none": "No people with an email in your communications yet; they will appear after a collection.",
+        "add": "Add a subordinate: name or email",
+        "needsEmail": "email required",
+        "remove": "Remove the subordinate"
+      }
+    },
+    "level": {
+      "day": "Day",
+      "week": "Week",
+      "month": "Month",
+      "thread": "Thread",
+      "meeting": "Meeting"
+    },
+    "days": "{count, plural, one {# day} other {# days}}",
+    "filterPersonTopic": "Person or topic",
+    "meetings": {
+      "upload": "Upload a meeting",
+      "uploadTitle": "Upload a meeting",
+      "uploadAction": "Upload",
+      "chooseFile": "Drop an audio file here or choose a file",
+      "limits": "mp3, m4a, wav, ogg, opus · up to {maxHours} h and {maxMb} MB",
+      "hint": "The recording goes to the recogniser and the model. The transcript is not stored; the summary and commitments stay in the memory.",
+      "field": {
+        "title": "Title",
+        "time": "Date and time",
+        "language": "Language"
+      },
+      "language": {
+        "ru": "Russian",
+        "en": "English",
+        "auto": "Detect"
+      },
+      "queued": "The meeting is queued",
+      "openAudio": "Open the recording",
+      "retry": "Retry",
+      "status": {
+        "queued": "In the queue",
+        "transcribing": "Transcribing",
+        "summarizing": "Preparing the summary",
+        "ready": "Ready",
+        "failed": "Error",
+        "cancelled": "Cancelled"
+      },
+      "error": {
+        "asr": "transcription failed",
+        "model": "the model is unavailable",
+        "timeout": "timed out",
+        "quota": "no space left",
+        "cancelled": "cancelled"
+      },
+      "fileProblem": {
+        "format": "This is not audio. Upload mp3, m4a, wav, ogg or opus.",
+        "size": "The file is larger than {maxMb} MB — choose a recording shorter than {maxHours} h.",
+        "duration": "The recording is longer than {maxHours} h — choose a shorter one."
+      },
+      "queue": {
+        "summary": "{count, plural, one {# meeting in the queue} other {# meetings in the queue}} · one is processed",
+        "position": "{position} of {total}",
+        "eta": "about {minutes} min"
+      },
+      "proposals": "Proposed commitments",
+      "proposal": {
+        "saved": "saved",
+        "skipped": "skipped",
+        "take": "Take the proposal",
+        "text": "Commitment text",
+        "mine": "I owe",
+        "moment": "moment of the recording",
+        "saveSelected": "Save selected",
+        "skip": "Skip",
+        "savedCount": "{count, plural, one {# commitment saved} other {# commitments saved}}",
+        "subordinate": "{name} is a subordinate: the commitment will be saved as «subordinates owe».",
+        "newPerson": "New person",
+        "person": "The person owes"
+      },
+      "addPerson": "Add «{name}»",
+      "note": {
+        "deleteText": "The note, its audio and its commitments will be deleted. The space is freed."
+      }
+    },
+    "morePeople": "{count, plural, one {# more person: {names}} other {# more people: {names}}}",
+    "moreTopics": "{count, plural, one {# more topic: {names}} other {# more topics: {names}}}"
   },
   "models": {
     "cap": {
       "image": "images",
       "reasoning": "reasoning",
+      "codemode": "codemode",
       "noTools": "no tools",
       "embeddings": "embeddings"
     },
@@ -1761,6 +2207,7 @@
       "manual": "manual",
       "default": "default"
     },
-    "unconfirmed": "not confirmed"
+    "unconfirmed": "not confirmed",
+    "windowSource": "The window comes from: {source}"
   }
 }

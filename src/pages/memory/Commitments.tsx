@@ -10,6 +10,18 @@ import { intlLocale } from "../../lib/i18n";
 import { Empty, Icon, useToast } from "@green-on-grey/ui-kit";
 import { TagChip, dueText } from "./tags";
 
+
+/** The segments of the direction of the Commitments tab (FTR.NAB.MEM-0002 R5). */
+export const COMMITMENT_DIRECTIONS = ["", "mine", "theirs", "subordinate"] as const;
+
+/** The query of the list: the state, the direction and one tag, in a stable order. */
+export function commitmentsQuery(direction: string, state: "open" | "closed", tag: { id: string; kind: "person" | "topic" } | null): string {
+  const q = [`state=${state}`];
+  if (direction) q.push(`direction=${direction}`);
+  if (tag) q.push(`${tag.kind}=${tag.id}`);
+  return q.join("&");
+}
+
 type Bucket = "overdue" | "today" | "week" | "later" | "undated" | "closed";
 const BUCKETS: Bucket[] = ["overdue", "today", "week", "later", "undated", "closed"];
 
@@ -135,21 +147,20 @@ export function CommitmentRow({ c, onTag, layout = "full" }: { c: Commitment; on
  * state as segments. */
 export function CommitmentsTab({ people, topics, onTag }: { people: CommTag[]; topics: CommTag[]; onTag: (tag: CommTag) => void }) {
   const { t } = useTranslation();
-  const [direction, setDirection] = useState<"" | "mine" | "theirs">("");
+  const [direction, setDirection] = useState<(typeof COMMITMENT_DIRECTIONS)[number]>("");
   const [state, setState] = useState<"open" | "closed">("open");
   const [person, setPerson] = useState("");
   const [topic, setTopic] = useState("");
-  const query = new URLSearchParams({ state });
-  if (direction) query.set("direction", direction);
-  if (person) query.set("person", person);
-  if (topic) query.set("topic", topic);
-  const list = useCommitments(query.toString());
+  const tag = person ? { id: person, kind: "person" as const } : topic ? { id: topic, kind: "topic" as const } : null;
+  const query = commitmentsQuery(direction, state, tag);
+  const both = query + (person && topic ? `&topic=${topic}` : "");
+  const list = useCommitments(both);
   const items = list.data ?? [];
   return (
     <>
       <div className="cbar">
         <div className="mini-seg">
-          {(["", "mine", "theirs"] as const).map((d) => (
+          {COMMITMENT_DIRECTIONS.map((d) => (
             <button key={d || "all"} className={direction === d ? "on" : ""} aria-pressed={direction === d} onClick={() => setDirection(d)}>{t(`comm.cm.filter.${d || "all"}`)}</button>
           ))}
         </div>

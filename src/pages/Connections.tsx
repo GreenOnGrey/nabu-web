@@ -10,6 +10,38 @@ import { intlLocale } from "../lib/i18n";
 import { dateTime } from "../lib/format";
 import { Empty, Icon, Modal, useToast } from "@green-on-grey/ui-kit";
 
+
+/** The state of the access of a card: one footer for every state (FTR.NAB.CMN-0001 CAT-16). */
+export function connectionStatus(it: {
+  connected: boolean; mode: "personal" | "platform" | null; type: "mcp" | "skill" | "context";
+  expiresAt?: string | null; accessState?: "none" | "valid" | "no_expiry" | "expired" | "reconnect";
+}): { key: string; tone: "muted" | "err-t" } | null {
+  if (!it.connected) return null;
+  if (it.type === "skill" || it.type === "context") return null;
+  if (it.mode === "platform") return { key: "connections.sharedAccess", tone: "muted" };
+  switch (it.accessState) {
+    case "no_expiry": return { key: "connections.noExpiry", tone: "muted" };
+    case "expired": return { key: "connections.expired", tone: "muted" };
+    case "reconnect": return { key: "connections.reconnectRequired", tone: "err-t" };
+    case "valid": return it.expiresAt ? { key: "connections.expiresAt", tone: "muted" } : { key: "connections.reconnectRequired", tone: "err-t" };
+    default: return { key: "connections.reconnectRequired", tone: "err-t" };
+  }
+}
+
+/** Which actions a card shows (FTR.NAB.CMN-0001 CAT-12). */
+export function cardActions(it: { connected: boolean; needsReconnect: boolean }): { state: boolean; reconnect: boolean; revoke: boolean; connect: boolean } {
+  if (it.needsReconnect) return { state: false, reconnect: true, revoke: false, connect: false };
+  return it.connected
+    ? { state: true, reconnect: false, revoke: true, connect: false }
+    : { state: true, reconnect: false, revoke: false, connect: true };
+}
+
+/** Whether a context replaces the connected context of the user (FTR.NAB.CMN-0011 CTX-19, CTX-20). */
+export function connectAction(item: { id: string; type: "mcp" | "skill" | "context" }, current: { id: string; type: "mcp" | "skill" | "context" } | null): "connect" | "replace" {
+  if (item.type !== "context" || !current || current.type !== "context" || current.id === item.id) return "connect";
+  return "replace";
+}
+
 const FILTERS = ["all", "connected", "mcp", "skill"] as const;
 
 /** Connections (R31, design §3.5): the channels of the user and the catalog

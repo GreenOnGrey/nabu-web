@@ -105,7 +105,9 @@
       "hide": "收起",
       "empty": "没有未完成的约定",
       "all": "全部约定",
-      "count": "{count, plural, other {# 项约定}}"
+      "count": "{count, plural, other {# 项约定}}",
+      "subordinates": "下属",
+      "subordinatesHint": "显示下属的约定；收集在“记忆”中设置。"
     },
     "event": {
       "reset": "上下文已重置",
@@ -114,6 +116,10 @@
       "model": "模型：{name}"
     },
     "voiceMark": "语音",
+    "dictation": {
+      "interrupted": "听写已中断",
+      "interruptedHint": "与识别服务的连接已断开。已出现的文字仍留在输入框中。"
+    },
     "cmd": {
       "new": "以空白上下文开始",
       "compact": "压缩上下文"
@@ -132,6 +138,7 @@
       "unavailable": "模型暂时不可用，请稍后重试。",
       "bad_request": "模型拒绝了该请求。",
       "context_overflow": "对话对模型来说太长了，请新建一个话题。",
+      "timeout": "任务未能在规定时间内完成，稍后将重试。",
       "agent_crashed": "智能体意外停止，请重试。",
       "agent_busy": "智能体繁忙，请一分钟后重试。",
       "agent_not_configured": "智能体尚未配置：需要管理员添加模型连接。",
@@ -146,6 +153,63 @@
   },
   "tasks": {
     "title": "任务",
+    "status": {
+      "active": "进行中",
+      "paused": "已暂停",
+      "done": "已完成",
+      "cancelled": "已取消"
+    },
+    "fields": {
+      "title": "标题",
+      "instruction": "指令",
+      "schedule": "计划",
+      "next": "下次运行",
+      "channel": "送达渠道",
+      "model": "模型"
+    },
+    "schedule": {
+      "once": "一次",
+      "regular": "定期",
+      "daily": "每天",
+      "weekdays": "工作日",
+      "day": "指定星期",
+      "minutes": "每 N 分钟",
+      "cron": "自定义表达式",
+      "preset": "重复",
+      "time": "时间",
+      "weekday": "星期",
+      "step": "分钟",
+      "expression": "Cron 表达式",
+      "errTime": "请选择时间。",
+      "errPast": "时间已过。",
+      "errCron": "Cron 表达式有 5 个字段。",
+      "errStep": "间隔至少 15 分钟。"
+    },
+    "model": {
+      "default": "默认（{model}）",
+      "unavailable": "不可用",
+      "unavailableHint": "所选模型不可用：运行将使用智能体的模型。请选择其他模型或“默认”。",
+      "price": "输入 ${input} · 输出 ${output} / 百万 token"
+    },
+    "panel": {
+      "title": "任务",
+      "changed": "任务已更改",
+      "changedText": "在您编辑期间，对话中修改了它。",
+      "keepMine": "保留我的修改",
+      "reload": "重新读取",
+      "runs": "运行记录",
+      "pause": "暂停",
+      "saving": "保存中…",
+      "discardTitle": "不保存就关闭？",
+      "discardText": "任务有未保存的修改。",
+      "keepEditing": "继续编辑",
+      "discard": "不保存就关闭",
+      "notFound": "未找到任务",
+      "memoryHint": "预置的记忆任务：在 记忆 → 记忆任务 中设置。",
+      "finishedHint": "任务已完成，不再更改。",
+      "channelUnavailable": "不可用：{channels}。",
+      "more": "显示更多"
+    },
     "hint": "任务在与智能体的对话中创建：让它提醒你一次，或定期做某件事。",
     "example": "“每周一 10:00 在 Telegram 给我发送指标摘要”",
     "filters": {
@@ -166,7 +230,10 @@
     "run": {
       "running": "运行中",
       "succeeded": "已完成",
-      "failed": "失败"
+      "failed": "失败",
+      "modelUnavailable": "所选模型不可用，本次运行使用默认模型",
+      "manual": "手动",
+      "suppressed": "不通知"
     },
     "cancel": "取消",
     "resume": "恢复",
@@ -187,12 +254,21 @@
       "memory_collect_text": "邮件和即时通讯",
       "memory_digest_day_text": "今天的约定",
       "memory_digest_week_text": "本周的约定",
-      "configure": "在“记忆”中设置",
+      "configure": "设置",
       "pause": "暂停",
       "collected": "消息：{messages}，新笔记：{notes}",
       "items": "{count, plural, other {# 项}}",
       "nothing": "没有需要提醒的",
-      "nothingNew": "没有新内容"
+      "nothingNew": "没有新内容",
+      "truncated": "因数量过多未读取：{chats}",
+      "truncatedChat": "{chat}：已读取最近 {count} 条",
+      "rateLimited": "来源限制了请求频率：下次运行将重试",
+      "busy": "上一次收集仍在进行：已跳过本次运行"
+    },
+    "runNow": {
+      "button": "运行",
+      "panel": "立即运行",
+      "started": "运行已开始"
     }
   },
   "memory": {
@@ -236,7 +312,32 @@
     "empty": "暂无文件",
     "emptyHint": "智能体创建的文件和你上传的文件会显示在这里。",
     "linked": "邮件中的文件：",
-    "preview": "预览 {name}"
+    "preview": "预览 {name}",
+    "blocks": {
+      "output": "工具输出",
+      "context": "上下文",
+      "skills": "技能",
+      "other": "其他文件"
+    },
+    "contextHint": "在“连接”中由上下文管理",
+    "ttl": {
+      "output": "{days} 天后清理",
+      "other": "{days} 天后清理",
+      "never": "不清理"
+    },
+    "showHidden": "显示隐藏文件",
+    "skillNew": "新建技能",
+    "skillEdit": "编辑技能",
+    "skillName": "名称",
+    "skillNameHint": "小写字母、数字和连字符；创建后不可更改",
+    "skillDescription": "描述",
+    "skillInstructions": "说明",
+    "skillSaved": "技能已保存；下一条消息后出现在列表中",
+    "deleteFolder": "删除文件夹？",
+    "deleteText": "文件夹 {path} 和 {files} 个文件将被永久删除。",
+    "emptyContext": "未连接上下文",
+    "emptySkills": "还没有个人技能",
+    "emptyOutput": "还没有工具输出"
   },
   "connections": {
     "title": "连接",
@@ -247,21 +348,36 @@
       "all": "全部",
       "connected": "已连接",
       "mcp": "MCP",
-      "skill": "技能"
+      "skill": "技能",
+      "context": "上下文"
+    },
+    "context": "上下文",
+    "syncedAt": "已于 {date} 同步",
+    "missingPrefix": "未连接：",
+    "contextOnly": "同一时间只能使用一个上下文",
+    "replace": {
+      "title": "替换上下文？",
+      "text": "当前连接的是「{current}」（{skills, plural, other {# 个技能}}，已于 {when} 同步）。它将被断开，改为连接「{next}」（{nextSkills, plural, other {# 个技能}}，已于 {nextWhen} 同步）。上一个上下文的文件将从智能体的空间中消失。",
+      "confirm": "替换"
     },
     "personal": "个人",
     "platform": "平台",
     "platformRead": "平台 · 只读",
     "skill": "技能",
-    "inDevelopment": "开发中",
     "connected": "已连接",
+    "reconnectRequired": "需要重新连接",
+    "reconnect": "重新连接",
+    "expiresAt": "有效期至 {date}",
+    "noExpiry": "长期有效",
+    "expired": "已过期，使用时将更新",
+    "sharedAccess": "共享访问",
     "connect": "连接",
     "revoke": "撤销访问",
     "disable": "停用",
     "status": {
       "available": "可用",
-      "in_development": "即将推出",
-      "unavailable": "不可用"
+      "unavailable": "不可用",
+      "in_development": "即将推出"
     },
     "empty": "目录为空",
     "tokenTitle": "访问 {name}",
@@ -289,7 +405,8 @@
     "copied": "已复制",
     "noLinking": "无需绑定",
     "emailHint": "请使用公司邮箱给机器人写信。仅当机器人是唯一收件人时才会邮件回复，否则回复保留在 Nabu 中。",
-    "vkteamsHint": "将机器人添加到联系人或先给它发消息：它通过账户邮箱识别您。"
+    "vkteamsHint": "将机器人添加到联系人或先给它发消息：它通过账户邮箱识别您。",
+    "inDevelopment": "开发中"
   },
   "admin": {
     "title": "管理",
@@ -301,7 +418,18 @@
       "search": "按姓名或邮箱搜索",
       "user": "用户",
       "channels": "渠道",
-      "role": "角色",
+      "groupColumn": "群组",
+      "actions": "操作",
+      "blockTitle": "封锁该用户？",
+      "blockText": "{name}（{email}）将立即失去对 Nabu 的访问：网站与代理会拒绝。可随时解除封锁。",
+      "channelCol": "渠道",
+      "accessCol": "访问",
+      "reasonCol": "原因",
+      "whyInactive": "账户未激活",
+      "whyInvited": "用户尚未登录",
+      "whyBlocked": "账户已被封锁",
+      "whyOff": "已在设置中关闭",
+      "whyNotGranted": "用户所属群组均未授予",
       "admin": "管理员",
       "lastSeen": "最近活动",
       "status": "状态",
@@ -364,7 +492,8 @@
         "group": "已授予群组"
       },
       "available": "可用",
-      "notAvailable": "不可用"
+      "notAvailable": "不可用",
+      "role": "角色"
     },
     "models": {
       "title": "模型连接",
@@ -384,7 +513,7 @@
       "modelsHint": "模型 ID，用逗号分隔。",
       "embeddingsModel": "嵌入模型",
       "editModels": "编辑模型",
-      "editModelsHint": "被移除的模型将不再提供给用户;使用它的智能体和设置需要重新配置。",
+      "editModelsHint": "被移除的模型将不再提供给用户:它会从所有组中移除;如果它曾是默认模型,该组将改用另一个可用模型作为默认。",
       "enabled": "已启用",
       "check": "检查",
       "replaceKey": "更换密钥",
@@ -441,22 +570,42 @@
         "image": "图片",
         "tools": "工具",
         "reasoning": "推理",
+        "codemode": "Codemode",
         "contextWindow": "上下文窗口",
         "maxTokens": "最长回答",
-        "cost": "每百万输入/输出价格",
-        "cost_input": "输入价格",
-        "cost_output": "输出价格"
+        "cost": "每百万价格（USD）：输入 / 输出 / 缓存读取 / 缓存写入",
+        "cost_input": "每百万输入的价格",
+        "cost_output": "每百万输出的价格",
+        "cost_cacheRead": "每百万缓存读取的价格",
+        "cost_cacheWrite": "每百万缓存写入的价格"
       },
       "availableByGroups": "用户可选的模型授予群组。",
       "latency": "{ms, number} 毫秒",
       "resetField": "重置",
       "unfold": "{model} 的能力",
-      "fold": "隐藏 {model} 的能力"
+      "fold": "隐藏 {model} 的能力",
+      "limitsHint": "上下文窗口和最长回答取自服务商（LiteLLM），其次取自已知目录；都没有时保留 128 000 和 16 000。价格以美元/百万 token 计：包含缓存读取，缓存写入只在这里显示。",
+      "priceLegend": "每百万价格（USD）：输入 / 输出 / 缓存读取"
     },
     "catalog": {
       "title": "目录",
       "addMcp": "添加 MCP",
       "addSkill": "添加技能",
+      "addContext": "添加上下文",
+      "contextLine": "{skills, plural, other {# 个技能}} · {mb} MB · {files, plural, other {# 个文件}} · 已于 {date} 同步",
+      "repoHint": "GitHub 上的 `owner/repo`、自己主机上的 `host/group/repo` 或完整地址。简写会保存为完整地址",
+      "contextCard": "卡片路径",
+      "contextCardHint": "不超过 10 KB；留空则没有指令",
+      "contextSkills": "技能路径",
+      "contextSkillsHint": "留空则没有技能",
+      "contextExclude": "排除项",
+      "contextExcludeHint": "每行一个路径或掩码；.git 始终排除",
+      "contextConnections": "context.yaml 中的连接",
+      "contextStates": {
+        "ok": "就绪",
+        "error": "同步失败",
+        "none": "未同步"
+      },
       "item": "条目",
       "source": "来源",
       "mode": "访问方式",
@@ -493,7 +642,8 @@
       "auth": {
         "oauth": "OAuth",
         "token": "个人令牌",
-        "delegation": "委托"
+        "delegation": "委托",
+        "mcp_oauth": "OAuth MCP（自动）"
       },
       "audience": "受众",
       "delegationHint": "Nabu 为该受众签发令牌并传递用户邮箱；产品使用 Nabu 的公钥验证签名。",
@@ -538,7 +688,25 @@
       "checkedNew": "{count, plural, other {# 个新工具}}",
       "checkFailed": "{name}：{reason}",
       "synced": "{name} 已同步 · {count, plural, other {# 个技能}}",
-      "syncing": "正在同步…"
+      "syncing": "正在同步…",
+      "deleteTitle": "删除 {name}？",
+      "deleteText": "{name} 将从目录中移除。用户的连接、授予的权限及其工具也会一并移除：智能体将立即看不到它们。",
+      "deleteWarning": "此操作无法撤销。不再需要的项目应删除；仅暂时停用的项目应取消发布。",
+      "deleted": "{name} 已删除",
+      "mcpOAuth": {
+        "hint": "Nabu 会自动找到授权服务器并注册客户端。",
+        "pending": "保存时注册客户端",
+        "saving": "正在注册客户端…",
+        "issuer": "授权服务器",
+        "client": "客户端",
+        "registered": "注册于 {date}",
+        "reregister": "重新注册客户端",
+        "confirm": "用户的连接将被重置：他们需要重新连接，在此之前其通信收集会暂停。",
+        "done": "客户端已重新注册",
+        "manual": "手动填写"
+      },
+      "contextSync": "同步",
+      "contextExcludeWarning": "智能体将收到整棵目录树，包括测试与验收材料。请确认仓库中没有陷阱和密钥。"
     },
     "service-agents": {
       "title": "服务智能体",
@@ -847,6 +1015,11 @@
       "via": "通过 {client}",
       "empty": "没有记录",
       "system": "系统",
+      "args": "参数",
+      "error": "错误",
+      "copy": "复制",
+      "copied": "已复制",
+      "copyFailed": "复制失败",
       "logTitle": "管理日志",
       "logAction": "操作",
       "logTarget": "对象",
@@ -938,11 +1111,30 @@
       "voiceDown": "不可用",
       "voiceOff": "未配置",
       "voiceHint": "环境选项 NABU_WHISPER 会部署识别器。",
+      "dictationOn": "听写：实时 · {engine} · {model} · {languages}",
+      "dictationOff": "听写：文件",
+      "dictationLoading": "模型正在加载",
       "harness": "代理框架 {name}",
       "version": "版本",
       "harnessNames": {
         "pi": "Pi"
-      }
+      },
+      "space": "空间",
+      "piOutputDays": "工具输出，天",
+      "otherFileDays": "其他文件，天",
+      "bundleDays": "孤立包，天",
+      "spaceDaysHint": "0 — 不清理；默认 7",
+      "bundleDaysHint": "0 — 不清理；默认 1；每小时检查",
+      "spaceCleanup": "空间清理",
+      "spaceCategory": {
+        "output": "工具输出",
+        "other": "其他文件",
+        "bundles": "孤立包"
+      },
+      "spacePreview": "预览",
+      "spaceCleanNow": "立即清理",
+      "spaceWillDelete": "将删除 {files} 个文件，共 {bytes}。",
+      "spaceCleaned": "清理完成"
     },
     "agent-pods": {
       "title": "代理",
@@ -1019,16 +1211,27 @@
       "warmAll": "预热储备 · 所有活跃所有者"
     },
     "comm": {
+      "intervals": "采集间隔",
+      "intervalsHint": "记忆采集器向用户提供的间隔；新任务采用默认间隔。",
+      "defaultInterval": "默认间隔",
       "title": "沟通记忆",
       "lead": "用户在同意后自行开启邮件和即时通讯的收集。",
       "enabled": "允许沟通记忆",
       "retention": "笔记保留期限",
-      "retentionHint": "从最后一条消息起计算。含未完成约定的笔记会保留到约定关闭。",
+      "retentionHint": "按月记录与邮件会话。日和周的记录保留到压缩为止。",
       "model": "收集所用模型",
       "notChosen": "未选择",
       "modelMissing": "未选择模型时不会进行收集。",
       "limit": "每位用户的月度额度",
       "limitHint": "用完后收集暂停至下月；摘要继续工作。0 表示不限。",
+      "collectTitle": "收集",
+      "runTimeout": "每批处理时间",
+      "minutes": "分钟",
+      "runTimeoutHint": "收集器处理一批消息的最长时间，超时则该批视为失败。适用于保存后开始的批次。",
+      "batchThreads": "每批会话数",
+      "batchThreadsHint": "会话越少，批次越短、越容易在时限内完成；越多则模型运行次数越少。从下一次收集开始生效。",
+      "byDefault": "默认：{value}（安装设置）",
+      "reset": "恢复默认",
       "sources": "沟通来源",
       "sourcesHint": "个人 MCP 服务器在有对应适配器时可作为来源。",
       "server": "MCP 服务器",
@@ -1042,11 +1245,103 @@
       "runs": "运行次数",
       "cost": "费用",
       "user": "用户",
-      "noContent": "管理员无法查看笔记内容。",
       "embeddings": "语义搜索模型",
       "embeddingsHint": "某个连接的嵌入模型。更换后向量会在后台重新计算。",
       "wordsOnly": "目前仅按词搜索：请选择嵌入模型。",
-      "noVectors": "数据库没有 vector 扩展：仅按词搜索。"
+      "noVectors": "数据库没有 vector 扩展：仅按词搜索。",
+      "thinkingOff": "关闭思考",
+      "thinkingWay": "方式",
+      "thinkingChatTemplate": "chat_template_kwargs — 通过 vLLM 或 LiteLLM 的 Qwen",
+      "thinkingReasoningEffort": "reasoning_effort = none — 兼容 OpenAI",
+      "thinkingHint": "作用于收集和压缩：每个请求都会带上关闭思考的参数。在聊天中模型照常工作。",
+      "thinkingAllowHint": "已关闭 — 不发送关闭参数，模型按服务商默认方式工作。",
+      "thinkingProvider": "方式由服务商决定：thinking 参数的值为 disabled。",
+      "thinkingGigachat": "公开 GigaChat API 不支持管理思考。",
+      "thinkingNoReasoning": "模型不支持思考。",
+      "months": "个月",
+      "compactModel": "压缩模型",
+      "compactModelHint": "留空则与采集模型相同。",
+      "use": {
+        "month": "月份",
+        "users": "用户",
+        "activeUsers": "{count} 位活跃",
+        "records": "记录",
+        "levelsShort": "日 {day} · 周 {week} · 月 {month} · 串 {thread} · 会 {meeting}",
+        "compaction": "压缩",
+        "ratio": "×{ratio}",
+        "ratioHint": "{in} → {out} 字符",
+        "costTitle": "费用",
+        "costSplit": "收集 {collect} · 压缩 {compact} · 会议 {meetings}",
+        "broken": "压缩失败",
+        "brokenFilter": "只显示这些用户",
+        "charts": {
+          "cost": "费用，$",
+          "volume": "消息与记录",
+          "levels": "按级别的记录",
+          "meetings": "压缩的语音记录"
+        },
+        "series": {
+          "collect": "采集",
+          "compact": "压缩",
+          "messages": "消息",
+          "created": "创建的记录",
+          "meetingRecords": "会议记录",
+          "meetingMinutes": "分钟"
+        },
+        "collectBlock": "采集",
+        "outcomes": {
+          "ok": "完成",
+          "busy": "忙",
+          "rate_limited": "受限",
+          "source_access": "无访问",
+          "timeout": "超时",
+          "error": "错误"
+        },
+        "bySource": "各来源读取的消息",
+        "compactBlock": "压缩",
+        "lastNight": "最近一夜：{date}",
+        "okCount": "成功：{count}",
+        "failedCount": "失败：{count}",
+        "commitmentsBlock": "约定",
+        "commitmentsOpen": "未完成：{count}",
+        "commitmentsClosed": "本月完成：{count}",
+        "commitmentsOverdue": "逾期：{count}",
+        "cols": {
+          "user": "用户",
+          "notes": "记录",
+          "runs": "运行",
+          "lastCollect": "上次采集",
+          "costCollect": "采集费用",
+          "costCompact": "压缩费用",
+          "limit": "限额",
+          "lastCompact": "上次压缩",
+          "openCommitments": "未完成",
+          "meetings": "会议",
+          "meetingMinutes": "分钟"
+        },
+        "noData": "本月没有数据",
+        "chip": "仅 {email}",
+        "chipClear": "显示全部",
+        "shares": "{count} · {pct}%",
+        "chips": {
+          "lastNight": "最近一夜",
+          "ok": "成功",
+          "failed": "失败",
+          "open": "未完成",
+          "closed": "本月完成",
+          "overdue": "逾期",
+          "meetingCount": "会议",
+          "meetingMinutes": "分钟",
+          "meetingCost": "费用",
+          "meetingFailed": "失败"
+        },
+        "meetingsBlock": "会议"
+      },
+      "tabs": {
+        "settings": "设置",
+        "stats": "统计"
+      },
+      "noContent": "管理员无法查看笔记内容。"
     },
     "groups": {
       "title": "群组",
@@ -1067,6 +1362,7 @@
       "channels": "渠道",
       "mcp": "MCP",
       "skills": "技能",
+      "contexts": "上下文",
       "name": "名称",
       "description": "描述",
       "up": "上移",
@@ -1078,7 +1374,9 @@
       "deleteText": "删除群组“{name}”？{count} 名成员将失去该群组授予的访问权限。",
       "mcpRevokeTitle": "连接将被删除",
       "mcpRevoke": "{count} 名成员将失去对“{item}”的访问。其连接将被删除——需要重新连接。",
-      "addMember": "按姓名或邮箱查找用户",
+      "addMember": "姓名或邮箱",
+      "minChars": "请输入至少 2 个字符",
+      "searchMember": "搜索成员",
       "add": "添加",
       "remove": "移除",
       "unsavedTitle": "未保存的更改",
@@ -1342,6 +1640,7 @@
     "user_blocked": "您的账号已被禁止访问。",
     "agent_not_configured": "智能体尚未配置。",
     "agent_unavailable": "智能体暂时不可用。",
+    "access_unavailable": "无法续期访问权限：提供方未响应。请重试。",
     "model_not_available": "该模型不可用。",
     "conversation_archived": "该话题已归档。",
     "empty_message": "消息为空。",
@@ -1358,9 +1657,15 @@
     "cannot_demote_self": "不能更改自己的角色或封禁自己。",
     "task_not_active": "任务不在进行中。",
     "task_not_paused": "只有已暂停的任务可以恢复。",
+    "invalid_title": "标题无效。",
+    "invalid_instruction": "指令不能为空。",
+    "invalid_schedule": "计划无效：{reason}",
+    "invalid_channel": "渠道无效。",
+    "memory_task_locked": "这是记忆任务：在 记忆 → 记忆任务 中设置。",
     "confirmation_required": "需要确认。",
     "transcription_unavailable": "语音输入未配置。",
     "transcription_failed": "未能识别语音消息。",
+    "transcription_empty": "录音中没有语音——请按住麦克风说话。",
     "invalid_json": "请求无效。",
     "sync_failed": "同步失败。",
     "invalid_source": "来源无效。",
@@ -1369,7 +1674,6 @@
     "invalid_url": "URL 无效。",
     "invalid_type": "类型无效。",
     "invalid_name": "名称无效。",
-    "invalid_title": "标题无效。",
     "invalid_text": "内容无效。",
     "invalid_mode": "访问方式无效。",
     "invalid_auth": "访问设置无效。",
@@ -1396,6 +1700,7 @@
     "invalid_owner": "新所有者必须是拥有该渠道访问权限的群组成员。",
     "invalid_transfer": "群组代理只能移交给活跃的管理员。",
     "invalid_retention": "保留期为 1 到 3650 天。",
+    "invalid_collect_limit": "每批处理时间为 1 到 120 分钟，每批会话数为 1 到 100。",
     "identity_conflict": "该账户已关联登录提供商的另一个身份。",
     "emails_required": "请至少输入一个邮箱。",
     "too_many_emails": "每次最多 500 个邮箱。",
@@ -1427,7 +1732,6 @@
     "invalid_note": "标题和摘要必填；摘要最多 4000 个字符。",
     "invalid_topics": "一条笔记有一到五个主题。",
     "invalid_tag": "标签无效。",
-    "invalid_channel": "渠道无效。",
     "invalid_exclusion": "排除项应为不含空格、引号和括号的地址或标识。",
     "catalog_tool_unknown": "此工具不在该项的最近一次检查结果中。请重新检查该项。",
     "catalog_file_arg_invalid": "只有已允许工具的字符串参数才能设为空间文件。",
@@ -1518,6 +1822,30 @@
     "bad_archive": "工作副本的归档已损坏或包含目录之外的路径",
     "workspace_too_large": "工作副本超出限制：{files, number} 个文件，{bytes, number} 字节；最多 {maxFiles, number} 个文件和 {maxBytes, number} 字节",
     "expired": "该运行的文件已被删除",
+    "mcp_oauth_discovery_failed": "服务器未提供授权元数据。",
+    "mcp_oauth_registration_unsupported": "服务器不支持自动注册客户端。",
+    "mcp_oauth_registration_failed": "授权服务器拒绝注册客户端。",
+    "mcp_oauth_only": "只有使用 OAuth MCP 的条目才能注册客户端。",
+    "source_access": "无法访问来源。请在“连接”中重新连接。",
+    "source_unavailable": "来源未响应。",
+    "invalid_thinking_off": "未知的关闭思考方式",
+    "meeting_too_long": "录音超过允许时长。",
+    "meeting_too_large": "文件超过允许大小。",
+    "meeting_language": "不支持该语言。",
+    "meeting_no_model": "管理员需要选择摘要模型。",
+    "meeting_not_ready": "会议尚未就绪。",
+    "meeting_not_found": "未找到会议。",
+    "meeting_busy": "此会议正在处理中。",
+    "comm_budget": "本月记忆费用额度已用完。",
+    "invalid_subordinate": "只有带 email 的人才能设为下属。",
+    "context_exists": "已连接上下文，请替换当前的",
+    "context_path_invalid": "路径必须是相对路径并位于仓库内",
+    "context_snapshot_too_large": "快照超过上限：64 MB 或 5000 个文件",
+    "context_skills_invalid": "技能目录格式不符：小写字母加连字符，且包含 SKILL.md",
+    "context_card_missing": "仓库中找不到卡片文件",
+    "context_card_too_large": "卡片超过 10 KB",
+    "context_secret_file": "仓库中包含环境文件或密钥，快照未被接受",
+    "context_read_only": "上下文为只读：请在仓库中修改",
     "reason_required": "需要原因",
     "name_mismatch": "名称不匹配",
     "review_at_past": "复核日期已过去",
@@ -1546,7 +1874,8 @@
       "gmail": "Gmail",
       "vkmail": "VK WorkMail",
       "vkteams": "VK Teams",
-      "mail": "邮件"
+      "mail": "邮件",
+      "meeting": "会议"
     },
     "search": "搜索笔记",
     "retry": "重试",
@@ -1571,7 +1900,8 @@
       "source": "来源",
       "summary": "摘要",
       "open": "未完成",
-      "openTitle": "未完成的约定"
+      "openTitle": "未完成的约定",
+      "volume": "体量"
     },
     "invite": {
       "title": "您的工作往来将显示在这里",
@@ -1589,12 +1919,14 @@
     "graph": {
       "aria": "人员与主题关系图",
       "node": "{count, plural, other {{label}，# 条笔记}}",
-      "shown": "显示 {shown}/{total} 个节点",
+      "shown": "显示 {nodes}/{totalNodes} 个节点，{edges}/{totalEdges} 条连接",
       "few": "关联还太少",
       "linked": "关联",
       "panel": "所选项的笔记",
       "showAll": "{count, plural, other {在表格中显示全部 # 条}}",
-      "minLinks": "{count, plural, other {显示至少 # 个关联}}"
+      "minLinks": "{count, plural, other {显示至少 # 个关联}}",
+      "notShown": "未显示该节点：连接太少",
+      "nodeDays": "{label}，交流 {count} 天"
     },
     "note": {
       "aria": "笔记",
@@ -1602,6 +1934,8 @@
       "tags": "人员和主题",
       "removeTag": "移除标签",
       "addTopic": "添加主题",
+      "addPerson": "添加人员",
+      "addPersonByEmail": "添加 {email}",
       "messages": "{count, plural, other {# 条消息}}",
       "editHint": "您编辑后，收集器不再改写文本：新内容会作为单独区块追加在下方。",
       "appended": "收集时追加",
@@ -1609,7 +1943,14 @@
       "open": "打开",
       "more": "{count, plural, other {另外 # 条}}",
       "deleteTitle": "删除笔记？",
-      "deleteText": "笔记及其约定将被删除。此会话不会再被收集。"
+      "deleteText": "笔记及其约定将被删除。此会话不会再被收集。",
+      "compacted": "由 {count} 条记录压缩 · {date}",
+      "openThread": "打开会话",
+      "openChat": "打开聊天",
+      "allMessages": "所有消息（{count}）",
+      "openSource": "在来源中打开",
+      "prev": "上一条记录",
+      "next": "下一条记录"
     },
     "cm": {
       "mine": "我需完成",
@@ -1630,7 +1971,8 @@
         "mine": "我需完成",
         "theirs": "对方需完成",
         "open": "未完成",
-        "closed": "已关闭"
+        "closed": "已关闭",
+        "subordinate": "下属应付"
       },
       "group": {
         "overdue": "已逾期",
@@ -1639,7 +1981,13 @@
         "later": "之后",
         "undated": "无期限",
         "closed": "已关闭"
-      }
+      },
+      "fromChat": "来自聊天",
+      "openChat": "打开对话",
+      "subordinate": "下属应付",
+      "emptySubordinate": "没有下属的未完成约定",
+      "fromMeeting": "来自会议",
+      "moment": "录音位置"
     },
     "digest": {
       "day": "今天别忘了",
@@ -1698,6 +2046,7 @@
       },
       "sources": "来源",
       "notConnected": "未连接",
+      "channelUnavailable": "不可用",
       "interval": "频率",
       "intervals": {
         "15m": "每 15 分钟",
@@ -1741,16 +2090,113 @@
         "failed": "多次失败后已暂停。原因见“任务”。"
       },
       "collected": "已收集",
-      "collectedText": "笔记：{notes}，未完成约定：{commitments} · 保留 {days} 天",
+      "collectedText": "记录：{notes}，未完成约定：{commitments} · 保存 {months} 个月",
       "deleteAll": "删除已收集的内容",
       "deleteAllTitle": "删除全部已收集的内容？",
-      "deleteAllText": "将删除笔记（{notes}）、约定（{commitments}）、人员和主题，并关闭记忆任务。记忆中的事实会保留。"
-    }
+      "deleteAllText": "将删除笔记（{notes}）、约定（{commitments}）、人员和主题，并关闭记忆任务。记忆中的事实会保留。",
+      "muted": {
+        "title": "已静音的群组不收集",
+        "search": "已静音群组的名称",
+        "included": "虽已静音仍收集",
+        "none": "未找到已静音的群组",
+        "error": "无法读取群组列表：请重新连接 VK WorkSpace"
+      },
+      "lastCompact": "上次压缩：{date}",
+      "noCompact": "尚未压缩",
+      "subordinates": {
+        "title": "下属的约定",
+        "switch": "收集下属的约定",
+        "empty": "尚未选择任何人。名单来自您的通信。",
+        "hint": "名单来自您的通信。最多 20 人；需要 email。",
+        "limit": "最多 20 人。",
+        "none": "通信中还没有带 email 的人；收集后会出现。",
+        "add": "添加下属：姓名或 email",
+        "needsEmail": "需要 email",
+        "remove": "移除下属"
+      }
+    },
+    "level": {
+      "day": "日",
+      "week": "周",
+      "month": "月",
+      "thread": "会话",
+      "meeting": "会议"
+    },
+    "days": "{count} 天",
+    "filterPersonTopic": "人物或主题",
+    "meetings": {
+      "upload": "上传会议",
+      "uploadTitle": "上传会议",
+      "uploadAction": "上传",
+      "chooseFile": "将音频拖到此处或选择文件",
+      "limits": "mp3、m4a、wav、ogg、opus · 最长 {maxHours} 小时，最大 {maxMb} MB",
+      "hint": "录音会发送给识别器和模型。转写不会保存；摘要和约定会留在记忆中。",
+      "field": {
+        "title": "标题",
+        "time": "日期和时间",
+        "language": "语言"
+      },
+      "language": {
+        "ru": "俄语",
+        "en": "英语",
+        "auto": "自动检测"
+      },
+      "queued": "会议已排队",
+      "openAudio": "打开录音",
+      "retry": "重试",
+      "status": {
+        "queued": "排队中",
+        "transcribing": "识别中",
+        "summarizing": "正在生成摘要",
+        "ready": "已完成",
+        "failed": "错误",
+        "cancelled": "已取消"
+      },
+      "error": {
+        "asr": "识别失败",
+        "model": "模型不可用",
+        "timeout": "超时",
+        "quota": "空间不足",
+        "cancelled": "已取消"
+      },
+      "fileProblem": {
+        "format": "这不是音频。请上传 mp3、m4a、wav、ogg 或 opus。",
+        "size": "文件超过 {maxMb} MB — 请选择短于 {maxHours} 小时的录音。",
+        "duration": "录音超过 {maxHours} 小时 — 请选择更短的。"
+      },
+      "queue": {
+        "summary": "队列中有 {count} 个会议 · 正在处理一个",
+        "position": "第 {position} 个，共 {total} 个",
+        "eta": "约 {minutes} 分钟"
+      },
+      "proposals": "建议的约定",
+      "proposal": {
+        "saved": "已保存",
+        "skipped": "已跳过",
+        "take": "采用建议",
+        "text": "约定内容",
+        "mine": "我应付",
+        "moment": "录音位置",
+        "saveSelected": "保存所选",
+        "skip": "跳过",
+        "savedCount": "已保存 {count} 个约定",
+        "subordinate": "{name} 是下属：约定将保存为“下属应付”。",
+        "newPerson": "新人员",
+        "person": "对方应付"
+      },
+      "addPerson": "添加“{name}”",
+      "note": {
+        "deleteText": "笔记、录音和约定将被删除，空间会释放。"
+      }
+    },
+    "morePeople": "还有 {count} 人：{names}",
+    "moreTopics": "还有 {count} 个主题：{names}"
   },
   "models": {
     "cap": {
       "image": "图片",
       "reasoning": "推理",
+      "codemode": "codemode",
       "noTools": "无工具",
       "embeddings": "嵌入"
     },
@@ -1761,6 +2207,7 @@
       "manual": "手动",
       "default": "默认"
     },
-    "unconfirmed": "未确认"
+    "unconfirmed": "未确认",
+    "windowSource": "上下文窗口来源：{source}"
   }
 }

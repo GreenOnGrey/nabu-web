@@ -105,7 +105,9 @@
       "hide": "Einklappen",
       "empty": "Keine offenen Vereinbarungen",
       "all": "Alle Vereinbarungen",
-      "count": "{count, plural, one {# Vereinbarung} other {# Vereinbarungen}}"
+      "count": "{count, plural, one {# Vereinbarung} other {# Vereinbarungen}}",
+      "subordinates": "Unterstellte",
+      "subordinatesHint": "Zeigt die Zusagen von Unterstellten; das Sammeln wird im Gedächtnis eingestellt."
     },
     "event": {
       "reset": "Kontext zurückgesetzt",
@@ -114,6 +116,10 @@
       "model": "Modell: {name}"
     },
     "voiceMark": "Sprachnachricht",
+    "dictation": {
+      "interrupted": "Diktat unterbrochen",
+      "interruptedHint": "Die Verbindung zum Erkenner ist verloren. Der erschienene Text bleibt im Feld."
+    },
     "cmd": {
       "new": "Mit leerem Kontext beginnen",
       "compact": "Kontext komprimieren"
@@ -132,6 +138,7 @@
       "unavailable": "Das Modell ist vorübergehend nicht verfügbar. Versuchen Sie es später erneut.",
       "bad_request": "Das Modell hat die Anfrage abgelehnt.",
       "context_overflow": "Das Gespräch ist für das Modell zu lang geworden. Beginnen Sie ein neues Thema.",
+      "timeout": "Die Arbeit wurde nicht rechtzeitig fertig. Sie wird später erneut versucht.",
       "agent_crashed": "Der Agent wurde unerwartet beendet. Versuchen Sie es erneut.",
       "agent_busy": "Der Agent ist ausgelastet. Versuchen Sie es in einer Minute erneut.",
       "agent_not_configured": "Der Agent ist nicht eingerichtet: Ein Administrator muss eine Modellverbindung hinzufügen.",
@@ -146,6 +153,63 @@
   },
   "tasks": {
     "title": "Aufgaben",
+    "status": {
+      "active": "Aktiv",
+      "paused": "Pausiert",
+      "done": "Abgeschlossen",
+      "cancelled": "Abgebrochen"
+    },
+    "fields": {
+      "title": "Titel",
+      "instruction": "Anweisung",
+      "schedule": "Zeitplan",
+      "next": "Nächster Lauf",
+      "channel": "Zustellkanal",
+      "model": "Modell"
+    },
+    "schedule": {
+      "once": "Einmal",
+      "regular": "Regelmäßig",
+      "daily": "Jeden Tag",
+      "weekdays": "An Werktagen",
+      "day": "An einem Tag",
+      "minutes": "Alle N Minuten",
+      "cron": "Eigener Ausdruck",
+      "preset": "Wiederholung",
+      "time": "Uhrzeit",
+      "weekday": "Wochentag",
+      "step": "Minuten",
+      "expression": "Cron-Ausdruck",
+      "errTime": "Geben Sie eine Uhrzeit an.",
+      "errPast": "Die Zeit liegt in der Vergangenheit.",
+      "errCron": "Ein Cron-Ausdruck hat 5 Felder.",
+      "errStep": "Der Abstand ist mindestens 15 Minuten."
+    },
+    "model": {
+      "default": "Standard ({model})",
+      "unavailable": "nicht verfügbar",
+      "unavailableHint": "Das gewählte Modell ist nicht verfügbar: Läufe nutzen das Modell des Agenten. Wählen Sie ein anderes Modell oder Standard.",
+      "price": "Eingabe ${input} · Ausgabe ${output} je 1 Mio. Token"
+    },
+    "panel": {
+      "title": "Aufgabe",
+      "changed": "Die Aufgabe wurde geändert",
+      "changedText": "Sie wurde im Gespräch geändert, während Sie sie bearbeitet haben.",
+      "keepMine": "Meine Änderungen behalten",
+      "reload": "Neu laden",
+      "runs": "Läufe",
+      "pause": "Pausieren",
+      "saving": "Speichern…",
+      "discardTitle": "Ohne Speichern schließen?",
+      "discardText": "Die Aufgabe hat ungespeicherte Änderungen.",
+      "keepEditing": "Weiter bearbeiten",
+      "discard": "Ohne Speichern schließen",
+      "notFound": "Die Aufgabe wurde nicht gefunden",
+      "memoryHint": "Eine vorbereitete Speicheraufgabe: sie wird in Speicher → Speicheraufgaben eingestellt.",
+      "finishedHint": "Die Aufgabe ist abgeschlossen und ändert sich nicht.",
+      "channelUnavailable": "Nicht verfügbar: {channels}.",
+      "more": "Mehr anzeigen"
+    },
     "hint": "Aufgaben entstehen im Gespräch mit dem Agenten: Bitten Sie ihn, Sie einmal zu erinnern oder etwas regelmäßig zu tun.",
     "example": "„Schick mir jeden Montag um 10:00 eine Kennzahlenübersicht in Telegram“",
     "filters": {
@@ -166,7 +230,10 @@
     "run": {
       "running": "Läuft",
       "succeeded": "Erledigt",
-      "failed": "Fehler"
+      "failed": "Fehler",
+      "modelUnavailable": "das gewählte Modell war nicht verfügbar — der Lauf nutzte das Standardmodell",
+      "manual": "manuell",
+      "suppressed": "ohne Benachrichtigung"
     },
     "cancel": "Abbrechen",
     "resume": "Fortsetzen",
@@ -187,12 +254,21 @@
       "memory_collect_text": "Mail und Messenger",
       "memory_digest_day_text": "Zusagen für heute",
       "memory_digest_week_text": "Zusagen für die Woche",
-      "configure": "Im Gedächtnis einstellen",
+      "configure": "Einstellen",
       "pause": "Pausieren",
       "collected": "Nachrichten: {messages}, neue Notizen: {notes}",
       "items": "{count, plural, one {# Punkt} other {# Punkte}}",
       "nothing": "Nichts zu erinnern",
-      "nothingNew": "Nichts Neues"
+      "nothingNew": "Nichts Neues",
+      "truncated": "Wegen der Menge nicht gelesen: {chats}",
+      "truncatedChat": "{chat} — die letzten {count} gelesen",
+      "rateLimited": "Die Quelle begrenzt die Anfragerate: Der nächste Lauf wiederholt die Sammlung",
+      "busy": "Die vorherige Sammlung läuft noch: der Lauf wurde übersprungen"
+    },
+    "runNow": {
+      "button": "Starten",
+      "panel": "Jetzt starten",
+      "started": "Lauf gestartet"
     }
   },
   "memory": {
@@ -236,7 +312,32 @@
     "empty": "Noch keine Dateien",
     "emptyHint": "Hier erscheinen Dateien, die der Agent erstellt oder die Sie hochladen.",
     "linked": "Die Datei aus der E-Mail:",
-    "preview": "Vorschau: {name}"
+    "preview": "Vorschau: {name}",
+    "blocks": {
+      "output": "Werkzeugausgabe",
+      "context": "Kontext",
+      "skills": "Skills",
+      "other": "Andere Dateien"
+    },
+    "contextHint": "Wird vom Kontext in Verbindungen verwaltet",
+    "ttl": {
+      "output": "wird nach {days} Tagen entfernt",
+      "other": "wird nach {days} Tagen entfernt",
+      "never": "wird nie entfernt"
+    },
+    "showHidden": "Versteckte anzeigen",
+    "skillNew": "Neuer Skill",
+    "skillEdit": "Skill bearbeiten",
+    "skillName": "Name",
+    "skillNameHint": "Kleinbuchstaben, Ziffern und Bindestriche; nach dem Anlegen unveränderlich",
+    "skillDescription": "Beschreibung",
+    "skillInstructions": "Anweisungen",
+    "skillSaved": "Skill gespeichert; er erscheint nach der nächsten Nachricht in der Liste",
+    "deleteFolder": "Ordner löschen?",
+    "deleteText": "Der Ordner {path} und {files} Dateien werden endgültig gelöscht.",
+    "emptyContext": "Kein Kontext verbunden",
+    "emptySkills": "Noch keine persönlichen Skills",
+    "emptyOutput": "Noch keine Werkzeugausgabe"
   },
   "connections": {
     "title": "Verbindungen",
@@ -247,21 +348,36 @@
       "all": "Alle",
       "connected": "Verbunden",
       "mcp": "MCP",
-      "skill": "Skills"
+      "skill": "Skills",
+      "context": "Kontexte"
+    },
+    "context": "Kontext",
+    "syncedAt": "Synchronisiert {date}",
+    "missingPrefix": "Nicht verbunden:",
+    "contextOnly": "Es kann nur ein Kontext gleichzeitig genutzt werden",
+    "replace": {
+      "title": "Kontext ersetzen?",
+      "text": "Derzeit ist «{current}» verbunden ({skills, plural, one {# Skill} other {# Skills}}, synchronisiert {when}). Er wird getrennt, stattdessen wird «{next}» verbunden ({nextSkills, plural, one {# Skill} other {# Skills}}, synchronisiert {nextWhen}). Die Dateien des vorherigen Kontexts verschwinden aus dem Arbeitsbereich des Agenten.",
+      "confirm": "Ersetzen"
     },
     "personal": "persönlich",
     "platform": "Plattform",
     "platformRead": "Plattform · lesen",
     "skill": "Skill",
-    "inDevelopment": "in Entwicklung",
     "connected": "Verbunden",
+    "reconnectRequired": "Neuverbindung nötig",
+    "reconnect": "Neu verbinden",
+    "expiresAt": "Gültig bis {date}",
+    "noExpiry": "Unbefristet",
+    "expired": "Abgelaufen; wird bei der nächsten Verwendung erneuert",
+    "sharedAccess": "Gemeinsamer Zugriff",
     "connect": "Verbinden",
     "revoke": "Zugriff entziehen",
     "disable": "Deaktivieren",
     "status": {
       "available": "Verfügbar",
-      "in_development": "Demnächst",
-      "unavailable": "Nicht verfügbar"
+      "unavailable": "Nicht verfügbar",
+      "in_development": "Demnächst"
     },
     "empty": "Der Katalog ist leer",
     "tokenTitle": "Zugriff auf {name}",
@@ -289,7 +405,8 @@
     "copied": "Kopiert",
     "noLinking": "Keine Verknüpfung nötig",
     "emailHint": "Schreiben Sie dem Bot von Ihrer Firmenadresse. Der Bot antwortet per E-Mail nur als einziger Empfänger; sonst wartet die Antwort in Nabu.",
-    "vkteamsHint": "Fügen Sie den Bot zu Ihren Kontakten hinzu oder schreiben Sie ihm zuerst: Er erkennt Sie an der E-Mail Ihres Kontos."
+    "vkteamsHint": "Fügen Sie den Bot zu Ihren Kontakten hinzu oder schreiben Sie ihm zuerst: Er erkennt Sie an der E-Mail Ihres Kontos.",
+    "inDevelopment": "in Entwicklung"
   },
   "admin": {
     "title": "Administration",
@@ -301,7 +418,18 @@
       "search": "Nach Name oder E-Mail suchen",
       "user": "Benutzer",
       "channels": "Kanäle",
-      "role": "Rolle",
+      "groupColumn": "Gruppen",
+      "actions": "Aktionen",
+      "blockTitle": "Diesen Nutzer blockieren?",
+      "blockText": "{name} ({email}) verliert sofort den Zugang zu Nabu: Website und Agent lehnen ab. Die Sperre lässt sich jederzeit aufheben.",
+      "channelCol": "Kanal",
+      "accessCol": "Zugang",
+      "reasonCol": "Grund",
+      "whyInactive": "das Konto ist nicht aktiv",
+      "whyInvited": "der Nutzer hat sich noch nicht angemeldet",
+      "whyBlocked": "das Konto ist gesperrt",
+      "whyOff": "in den Einstellungen ausgeschaltet",
+      "whyNotGranted": "keine Gruppe des Nutzers gewährt ihn",
       "admin": "Administrator",
       "lastSeen": "Letzte Aktivität",
       "status": "Status",
@@ -364,7 +492,8 @@
         "group": "einer Gruppe gewährt"
       },
       "available": "verfügbar",
-      "notAvailable": "nicht verfügbar"
+      "notAvailable": "nicht verfügbar",
+      "role": "Rolle"
     },
     "models": {
       "title": "Modellverbindungen",
@@ -384,7 +513,7 @@
       "modelsHint": "Modell-IDs durch Kommas getrennt.",
       "embeddingsModel": "Embedding-Modell",
       "editModels": "Modelle bearbeiten",
-      "editModelsHint": "Ein entferntes Modell wird Benutzern nicht mehr angeboten; Agenten und Einstellungen, die es verwenden, müssen neu konfiguriert werden.",
+      "editModelsHint": "Ein entferntes Modell wird Benutzern nicht mehr angeboten: es verlässt alle Gruppen, und eine Gruppe, in der es Standard war, erhält ein anderes verfügbares Modell als Standard.",
       "enabled": "Aktiviert",
       "check": "Prüfen",
       "replaceKey": "Schlüssel ersetzen",
@@ -441,22 +570,42 @@
         "image": "Bilder",
         "tools": "Werkzeuge",
         "reasoning": "Reasoning",
+        "codemode": "Codemode",
         "contextWindow": "Kontextfenster",
         "maxTokens": "Längste Antwort",
-        "cost": "Preis ein/aus pro 1 Mio.",
-        "cost_input": "Preis der Eingabe",
-        "cost_output": "Preis der Ausgabe"
+        "cost": "Preis pro 1 Mio., USD: Ein / Aus / Cache-Lesen / Cache-Schreiben",
+        "cost_input": "Preis der Eingabe pro 1 Mio.",
+        "cost_output": "Preis der Ausgabe pro 1 Mio.",
+        "cost_cacheRead": "Preis des Cache-Lesens pro 1 Mio.",
+        "cost_cacheWrite": "Preis des Cache-Schreibens pro 1 Mio."
       },
       "availableByGroups": "Die wählbaren Modelle werden Gruppen gewährt.",
       "latency": "{ms, number} ms",
       "resetField": "Zurücksetzen",
       "unfold": "Fähigkeiten von {model}",
-      "fold": "Fähigkeiten von {model} ausblenden"
+      "fold": "Fähigkeiten von {model} ausblenden",
+      "limitsHint": "Kontextfenster und längste Antwort kommen vom Anbieter (LiteLLM), dann aus dem Verzeichnis; sagt keiner etwas, bleiben 128 000 und 16 000. Preise in US-Dollar pro eine Million Token; das Lesen des Caches ist dabei, das Schreiben steht nur hier.",
+      "priceLegend": "Preis pro 1 Mio., USD: Eingabe / Ausgabe / Cache-Lesen"
     },
     "catalog": {
       "title": "Katalog",
       "addMcp": "MCP hinzufügen",
       "addSkill": "Skills hinzufügen",
+      "addContext": "Kontext hinzufügen",
+      "contextLine": "{skills, plural, one {# Skill} other {# Skills}} · {mb} MB · {files, plural, one {# Datei} other {# Dateien}} · synchronisiert {date}",
+      "repoHint": "`owner/repo` auf GitHub, `host/group/repo` auf dem eigenen Host oder eine vollständige Adresse. Die Kurzform wird vollständig gespeichert",
+      "contextCard": "Pfad zur Karte",
+      "contextCardHint": "Höchstens 10 KB; leer — ohne Anweisungen",
+      "contextSkills": "Pfad zu den Skills",
+      "contextSkillsHint": "Leer — ohne Skills",
+      "contextExclude": "Ausschlüsse",
+      "contextExcludeHint": "Ein Pfad oder Muster pro Zeile; .git wird immer ausgeschlossen",
+      "contextConnections": "Verbindungen aus context.yaml",
+      "contextStates": {
+        "ok": "Bereit",
+        "error": "Synchronisierung fehlgeschlagen",
+        "none": "Nicht synchronisiert"
+      },
       "item": "Element",
       "source": "Quelle",
       "mode": "Zugriff",
@@ -493,7 +642,8 @@
       "auth": {
         "oauth": "OAuth",
         "token": "Persönliches Token",
-        "delegation": "Delegierung"
+        "delegation": "Delegierung",
+        "mcp_oauth": "OAuth MCP (automatisch)"
       },
       "audience": "Audience",
       "delegationHint": "Nabu signiert ein Token für diese Audience und übergibt die E-Mail des Benutzers; das Produkt prüft die Signatur mit den Schlüsseln von Nabu.",
@@ -538,7 +688,25 @@
       "checkedNew": "{count, plural, one {# neues} other {# neue}}",
       "checkFailed": "{name}: {reason}",
       "synced": "{name} synchronisiert · {count, plural, one {# Skill} other {# Skills}}",
-      "syncing": "Wird synchronisiert…"
+      "syncing": "Wird synchronisiert…",
+      "deleteTitle": "{name} löschen?",
+      "deleteText": "{name} verlässt den Katalog. Die Verbindungen der Nutzer, die Freigaben und die Werkzeuge gehen mit: der Agent sieht sie sofort nicht mehr.",
+      "deleteWarning": "Das lässt sich nicht rückgängig machen. Ein nicht mehr benötigter Eintrag wird gelöscht; ein nur ausgeschalteter wird zurückgezogen.",
+      "deleted": "{name} gelöscht",
+      "mcpOAuth": {
+        "hint": "Nabu findet den Autorisierungsserver und registriert seinen Client selbst.",
+        "pending": "Der Client wird beim Speichern registriert",
+        "saving": "Client wird registriert…",
+        "issuer": "Autorisierungsserver",
+        "client": "Client",
+        "registered": "registriert am {date}",
+        "reregister": "Client neu registrieren",
+        "confirm": "Die Verbindungen der Nutzer werden zurückgesetzt: Sie verbinden sich erneut, bis dahin pausiert ihre Sammlung der Kommunikation.",
+        "done": "Der Client ist neu registriert",
+        "manual": "Manuell ausfüllen"
+      },
+      "contextSync": "Synchronisierung",
+      "contextExcludeWarning": "Der Agent erhält den gesamten Baum, inklusive Tests und Abnahme. Prüfen Sie, dass das Repository keine Fallen und Schlüssel enthält."
     },
     "service-agents": {
       "title": "Dienstagenten",
@@ -847,6 +1015,11 @@
       "via": "über {client}",
       "empty": "Keine Einträge",
       "system": "System",
+      "args": "Argumente",
+      "error": "Fehler",
+      "copy": "Kopieren",
+      "copied": "Kopiert",
+      "copyFailed": "Kopieren fehlgeschlagen",
       "logTitle": "Administrierungsprotokoll",
       "logAction": "Aktion",
       "logTarget": "Objekt",
@@ -938,11 +1111,30 @@
       "voiceDown": "Nicht verfügbar",
       "voiceOff": "Nicht eingerichtet",
       "voiceHint": "Die Option NABU_WHISPER des Stands stellt die Erkennung bereit.",
+      "dictationOn": "Diktat: live · {engine} · {model} · {languages}",
+      "dictationOff": "Diktat: als Datei",
+      "dictationLoading": "das Modell wird geladen",
       "harness": "Agent-Harness {name}",
       "version": "Version",
       "harnessNames": {
         "pi": "Pi"
-      }
+      },
+      "space": "Space",
+      "piOutputDays": "Werkzeugausgabe, Tage",
+      "otherFileDays": "Andere Dateien, Tage",
+      "bundleDays": "Verwaiste Bundles, Tage",
+      "spaceDaysHint": "0 — nie entfernen; Standard 7",
+      "bundleDaysHint": "0 — nie entfernen; Standard 1; stündlich geprüft",
+      "spaceCleanup": "Space-Bereinigung",
+      "spaceCategory": {
+        "output": "Werkzeugausgabe",
+        "other": "Andere Dateien",
+        "bundles": "Verwaiste Bundles"
+      },
+      "spacePreview": "Vorschau",
+      "spaceCleanNow": "Jetzt bereinigen",
+      "spaceWillDelete": "{files} Dateien, {bytes}, werden gelöscht.",
+      "spaceCleaned": "Bereinigung abgeschlossen"
     },
     "agent-pods": {
       "title": "Agenten",
@@ -1019,16 +1211,27 @@
       "warmAll": "Warme Reserve · alle Aktiven"
     },
     "comm": {
+      "intervals": "Sammelintervalle",
+      "intervalsHint": "Welche Intervalle der Speichersammler den Nutzern anbietet; eine neue Aufgabe erhält das Standardintervall.",
+      "defaultInterval": "Standardintervall",
       "title": "Kommunikationsgedächtnis",
       "lead": "Nutzer schalten die Erfassung ihrer Mail und Messenger selbst ein, nach ihrer Einwilligung.",
       "enabled": "Kommunikationsgedächtnis erlauben",
       "retention": "Aufbewahrung der Notizen",
-      "retentionHint": "Gerechnet ab der letzten Nachricht. Eine Notiz mit offener Zusage bleibt, bis die Zusage geschlossen ist.",
+      "retentionHint": "Die monatlichen Einträge und die Mail-Verläufe. Tages- und Wochen-Einträge bleiben bis zur Zusammenführung.",
       "model": "Modell der Erfassung",
       "notChosen": "Nicht gewählt",
       "modelMissing": "Ohne Modell läuft die Erfassung nicht.",
       "limit": "Monatslimit pro Nutzer",
       "limitHint": "Ist es aufgebraucht, pausiert die Erfassung bis zum nächsten Monat; Übersichten laufen weiter. 0 — kein Limit.",
+      "collectTitle": "Sammlung",
+      "runTimeout": "Zeit für ein Paket",
+      "minutes": "Minuten",
+      "runTimeoutHint": "Wie lange der Sammler an einem Nachrichtenpaket arbeitet, bevor das Paket als fehlgeschlagen gilt. Gilt für Pakete, die nach dem Speichern beginnen.",
+      "batchThreads": "Verläufe pro Paket",
+      "batchThreadsHint": "Weniger Verläufe machen ein Paket kürzer, damit es in die Zeit passt; mehr Verläufe bedeuten weniger Modellläufe. Gilt ab dem nächsten Sammellauf.",
+      "byDefault": "Standard: {value} (Einstellung der Installation)",
+      "reset": "Auf Standard zurücksetzen",
       "sources": "Kommunikationsquellen",
       "sourcesHint": "Ein persönlicher MCP-Server wird zur Quelle, wenn es einen Adapter für ihn gibt.",
       "server": "MCP-Server",
@@ -1042,11 +1245,103 @@
       "runs": "Läufe",
       "cost": "Kosten",
       "user": "Nutzer",
-      "noContent": "Der Inhalt der Notizen ist für den Administrator nicht zugänglich.",
       "embeddings": "Modell der Bedeutungssuche",
       "embeddingsHint": "Ein Embedding-Modell einer Verbindung. Nach einem Wechsel werden die Vektoren im Hintergrund neu berechnet.",
       "wordsOnly": "Die Suche arbeitet nur nach Wörtern: Wählen Sie ein Embedding-Modell.",
-      "noVectors": "Die Datenbank hat keine Vektor-Erweiterung: Die Suche arbeitet nur nach Wörtern."
+      "noVectors": "Die Datenbank hat keine Vektor-Erweiterung: Die Suche arbeitet nur nach Wörtern.",
+      "thinkingOff": "Denken ausschalten",
+      "thinkingWay": "Weg",
+      "thinkingChatTemplate": "chat_template_kwargs — Qwen über vLLM oder LiteLLM",
+      "thinkingReasoningEffort": "reasoning_effort = none — OpenAI-kompatibel",
+      "thinkingHint": "Gilt für die Sammlung und die Verdichtung: Jede Anfrage erhält einen Parameter, der das Denken ausschaltet. Im Chat arbeitet das Modell wie bisher.",
+      "thinkingAllowHint": "Aus — es wird kein Parameter gesendet, das Modell arbeitet mit der Vorgabe des Anbieters.",
+      "thinkingProvider": "Der Anbieter gibt den Weg selbst vor: Parameter thinking mit dem Wert disabled.",
+      "thinkingGigachat": "Die öffentliche GigaChat-API erlaubt keine Steuerung des Denkens.",
+      "thinkingNoReasoning": "Das Modell unterstützt kein Denken.",
+      "months": "Mon.",
+      "compactModel": "Modell der Zusammenführung",
+      "compactModelHint": "Leer — das Modell der Sammlung.",
+      "use": {
+        "month": "Monat",
+        "users": "Nutzer",
+        "activeUsers": "{count} aktiv",
+        "records": "Einträge",
+        "levelsShort": "T {day} · W {week} · M {month} · K {thread} · B {meeting}",
+        "compaction": "Zusammenführung",
+        "ratio": "×{ratio}",
+        "ratioHint": "{in} → {out} Zeichen",
+        "costTitle": "Kosten",
+        "costSplit": "Sammeln {collect} · Verdichten {compact} · Besprechungen {meetings}",
+        "broken": "Zusammenführung gestört",
+        "brokenFilter": "Nur diese Nutzer zeigen",
+        "charts": {
+          "cost": "Kosten, $",
+          "volume": "Nachrichten und Einträge",
+          "levels": "Einträge nach Stufe",
+          "meetings": "Verdichtete Sprachaufnahmen"
+        },
+        "series": {
+          "collect": "Sammlung",
+          "compact": "Zusammenführung",
+          "messages": "Nachrichten",
+          "created": "Erstellte Einträge",
+          "meetingRecords": "Besprechungsaufnahmen",
+          "meetingMinutes": "Minuten"
+        },
+        "collectBlock": "Sammlung",
+        "outcomes": {
+          "ok": "Erledigt",
+          "busy": "Belegt",
+          "rate_limited": "Begrenzt",
+          "source_access": "Kein Zugang",
+          "timeout": "Zeitüberschreitung",
+          "error": "Fehler"
+        },
+        "bySource": "Gelesene Nachrichten je Quelle",
+        "compactBlock": "Zusammenführung",
+        "lastNight": "Letzte Nacht: {date}",
+        "okCount": "Erfolgreich: {count}",
+        "failedCount": "Fehlgeschlagen: {count}",
+        "commitmentsBlock": "Vereinbarungen",
+        "commitmentsOpen": "Offen: {count}",
+        "commitmentsClosed": "Diesen Monat geschlossen: {count}",
+        "commitmentsOverdue": "Überfällig: {count}",
+        "cols": {
+          "user": "Nutzer",
+          "notes": "Einträge",
+          "runs": "Läufe",
+          "lastCollect": "Letzte Sammlung",
+          "costCollect": "Kosten der Sammlung",
+          "costCompact": "Kosten der Zusammenführung",
+          "limit": "Limit",
+          "lastCompact": "Letzte Zusammenführung",
+          "openCommitments": "Offen",
+          "meetings": "Besprechungen",
+          "meetingMinutes": "Minuten"
+        },
+        "noData": "Keine Daten für diesen Monat",
+        "chip": "Nur {email}",
+        "chipClear": "Alle zeigen",
+        "shares": "{count} · {pct} %",
+        "chips": {
+          "lastNight": "Letzte Nacht",
+          "ok": "Erfolgreich",
+          "failed": "Fehlgeschlagen",
+          "open": "Offen",
+          "closed": "Diesen Monat geschlossen",
+          "overdue": "Überfällig",
+          "meetingCount": "Besprechungen",
+          "meetingMinutes": "Minuten",
+          "meetingCost": "Kosten",
+          "meetingFailed": "Fehlgeschlagen"
+        },
+        "meetingsBlock": "Besprechungen"
+      },
+      "tabs": {
+        "settings": "Einstellungen",
+        "stats": "Statistik"
+      },
+      "noContent": "Der Inhalt der Notizen ist für den Administrator nicht zugänglich."
     },
     "groups": {
       "title": "Gruppen",
@@ -1067,6 +1362,7 @@
       "channels": "Kanäle",
       "mcp": "MCP",
       "skills": "Skills",
+      "contexts": "Kontexte",
       "name": "Name",
       "description": "Beschreibung",
       "up": "Höher",
@@ -1078,7 +1374,9 @@
       "deleteText": "Gruppe „{name}“ löschen? {count} Mitglieder verlieren den von ihr gewährten Zugriff.",
       "mcpRevokeTitle": "Verbindungen werden gelöscht",
       "mcpRevoke": "{count} Mitglieder verlieren den Zugriff auf „{item}“. Ihre Verbindungen werden gelöscht — sie müssen sich erneut verbinden.",
-      "addMember": "Benutzer nach Name oder E-Mail suchen",
+      "addMember": "Name oder E-Mail",
+      "minChars": "Mindestens 2 Zeichen eingeben",
+      "searchMember": "Mitglied suchen",
       "add": "Hinzufügen",
       "remove": "Entfernen",
       "unsavedTitle": "Nicht gespeicherte Änderungen",
@@ -1342,6 +1640,7 @@
     "user_blocked": "Der Zugang für Ihr Konto ist gesperrt.",
     "agent_not_configured": "Der Agent ist noch nicht eingerichtet.",
     "agent_unavailable": "Der Agent ist vorübergehend nicht verfügbar.",
+    "access_unavailable": "Der Zugang konnte nicht erneuert werden: Der Anbieter hat nicht geantwortet. Erneut versuchen.",
     "model_not_available": "Das Modell ist nicht verfügbar.",
     "conversation_archived": "Das Thema ist archiviert.",
     "empty_message": "Die Nachricht ist leer.",
@@ -1358,9 +1657,15 @@
     "cannot_demote_self": "Sie können Ihre eigene Rolle nicht ändern oder sich selbst sperren.",
     "task_not_active": "Die Aufgabe ist nicht aktiv.",
     "task_not_paused": "Nur eine pausierte Aufgabe kann fortgesetzt werden.",
+    "invalid_title": "Ungültiger Titel.",
+    "invalid_instruction": "Die Anweisung fehlt.",
+    "invalid_schedule": "Der Zeitplan ist ungültig: {reason}",
+    "invalid_channel": "Der Kanal ist ungültig.",
+    "memory_task_locked": "Das ist eine Speicheraufgabe: sie wird in Speicher → Speicheraufgaben eingestellt.",
     "confirmation_required": "Eine Bestätigung ist erforderlich.",
     "transcription_unavailable": "Die Spracheingabe ist nicht eingerichtet.",
     "transcription_failed": "Die Sprachnachricht wurde nicht erkannt.",
+    "transcription_empty": "Die Aufnahme enthält keine Sprache — halten Sie das Mikrofon und sprechen Sie.",
     "invalid_json": "Ungültige Anfrage.",
     "sync_failed": "Synchronisierung fehlgeschlagen.",
     "invalid_source": "Ungültige Quelle.",
@@ -1369,7 +1674,6 @@
     "invalid_url": "Ungültige URL.",
     "invalid_type": "Ungültiger Typ.",
     "invalid_name": "Ungültiger Name.",
-    "invalid_title": "Ungültiger Titel.",
     "invalid_text": "Ungültiger Text.",
     "invalid_mode": "Ungültiger Zugriffsmodus.",
     "invalid_auth": "Ungültige Zugriffseinstellungen.",
@@ -1396,6 +1700,7 @@
     "invalid_owner": "Der neue Besitzer muss Gruppenmitglied mit Kanalzugriff sein.",
     "invalid_transfer": "Gruppenagenten werden an einen aktiven Administrator übergeben.",
     "invalid_retention": "Die Aufbewahrung beträgt 1 bis 3650 Tage.",
+    "invalid_collect_limit": "Die Zeit für ein Paket beträgt 1 bis 120 Minuten, die Verläufe pro Paket 1 bis 100.",
     "identity_conflict": "Mit dem Konto ist eine andere Identität des Anmeldeanbieters verknüpft.",
     "emails_required": "Geben Sie mindestens eine E-Mail an.",
     "too_many_emails": "Höchstens 500 E-Mails pro Aufruf.",
@@ -1427,7 +1732,6 @@
     "invalid_note": "Titel und Zusammenfassung sind erforderlich; die Zusammenfassung hat bis zu 4000 Zeichen.",
     "invalid_topics": "Eine Notiz hat ein bis fünf Themen.",
     "invalid_tag": "Das Tag ist ungültig.",
-    "invalid_channel": "Der Kanal ist ungültig.",
     "invalid_exclusion": "Ein Ausschluss ist eine Adresse oder Kennung ohne Leerzeichen, Anführungszeichen und Klammern.",
     "catalog_tool_unknown": "Das Werkzeug fehlt in der letzten Prüfung des Eintrags. Prüfen Sie den Eintrag erneut.",
     "catalog_file_arg_invalid": "Nur ein Text-Argument eines erlaubten Werkzeugs kann eine Datei im Bereich sein.",
@@ -1518,6 +1822,30 @@
     "bad_archive": "Das Archiv der Arbeitskopie ist beschädigt oder enthält Pfade außerhalb des Verzeichnisses",
     "workspace_too_large": "Die Arbeitskopie überschreitet das Limit: {files, number} Dateien, {bytes, number} Bytes; höchstens {maxFiles, number} Dateien und {maxBytes, number} Bytes",
     "expired": "Die Dateien des Laufs sind bereits gelöscht",
+    "mcp_oauth_discovery_failed": "Der Server liefert keine Metadaten seiner Autorisierung.",
+    "mcp_oauth_registration_unsupported": "Der Server unterstützt die automatische Registrierung eines Clients nicht.",
+    "mcp_oauth_registration_failed": "Der Autorisierungsserver hat die Registrierung des Clients abgelehnt.",
+    "mcp_oauth_only": "Nur ein Eintrag mit OAuth MCP registriert seinen Client.",
+    "source_access": "Kein Zugriff auf die Quelle. Verbinden Sie sie in Verbindungen erneut.",
+    "source_unavailable": "Die Quelle hat nicht geantwortet.",
+    "invalid_thinking_off": "Unbekannter Weg, das Denken auszuschalten",
+    "meeting_too_long": "Die Aufnahme ist länger als erlaubt.",
+    "meeting_too_large": "Die Datei ist größer als erlaubt.",
+    "meeting_language": "Diese Sprache wird nicht unterstützt.",
+    "meeting_no_model": "Ein Administrator muss das Modell der Zusammenfassung wählen.",
+    "meeting_not_ready": "Die Besprechung ist noch nicht fertig.",
+    "meeting_not_found": "Besprechung nicht gefunden.",
+    "meeting_busy": "Diese Besprechung wird schon verarbeitet.",
+    "comm_budget": "Das Monatslimit des Gedächtnisses ist verbraucht.",
+    "invalid_subordinate": "Nur eine Person mit E-Mail kann unterstellt sein.",
+    "context_exists": "Es ist bereits ein Kontext verbunden — ersetzen Sie den aktuellen",
+    "context_path_invalid": "Der Pfad muss relativ und innerhalb des Repositorys sein",
+    "context_snapshot_too_large": "Der Snapshot überschreitet die Grenze: 64 MB oder 5000 Dateien",
+    "context_skills_invalid": "Ein Skill-Verzeichnis hat nicht das erwartete Format: Kleinbuchstaben mit Bindestrichen und SKILL.md darin",
+    "context_card_missing": "Die Kartendatei fehlt im Repository",
+    "context_card_too_large": "Die Karte ist größer als 10 KB",
+    "context_secret_file": "Im Repository liegt eine Umgebungs- oder Schlüsseldatei — der Snapshot wurde abgelehnt",
+    "context_read_only": "Der Kontext ist schreibgeschützt: Änderungen über das Repository",
     "reason_required": "Ein Grund ist erforderlich",
     "name_mismatch": "Der Name stimmt nicht",
     "review_at_past": "Das Prüfdatum liegt in der Vergangenheit",
@@ -1546,7 +1874,8 @@
       "gmail": "Gmail",
       "vkmail": "VK WorkMail",
       "vkteams": "VK Teams",
-      "mail": "E-Mail"
+      "mail": "E-Mail",
+      "meeting": "Besprechung"
     },
     "search": "Notizen durchsuchen",
     "retry": "Wiederholen",
@@ -1571,7 +1900,8 @@
       "source": "Quelle",
       "summary": "Zusammenfassung",
       "open": "Offen",
-      "openTitle": "Offene Zusagen"
+      "openTitle": "Offene Zusagen",
+      "volume": "Umfang"
     },
     "invite": {
       "title": "Hier erscheint Ihre Arbeitskorrespondenz",
@@ -1589,12 +1919,14 @@
     "graph": {
       "aria": "Graph der Personen und Themen",
       "node": "{count, plural, one {{label}, # Notiz} other {{label}, # Notizen}}",
-      "shown": "{shown} von {total} Knoten",
+      "shown": "Gezeigt: {nodes} von {totalNodes} Knoten, {edges} von {totalEdges} Verbindungen",
       "few": "Noch zu wenige Verbindungen",
       "linked": "Verbunden mit",
       "panel": "Notizen der Auswahl",
       "showAll": "{count, plural, one {# in der Tabelle zeigen} other {Alle # in der Tabelle zeigen}}",
-      "minLinks": "{count, plural, one {Ab # Verbindung zeigen} other {Ab # Verbindungen zeigen}}"
+      "minLinks": "{count, plural, one {Ab # Verbindung zeigen} other {Ab # Verbindungen zeigen}}",
+      "notShown": "Der Knoten wird nicht gezeigt: zu wenige Verbindungen",
+      "nodeDays": "{label}, {count, plural, one {# Tag} other {# Tage}} Austausch"
     },
     "note": {
       "aria": "Notiz",
@@ -1602,6 +1934,8 @@
       "tags": "Personen und Themen",
       "removeTag": "Tag entfernen",
       "addTopic": "Thema hinzufügen",
+      "addPerson": "Person hinzufügen",
+      "addPersonByEmail": "{email} hinzufügen",
       "messages": "{count, plural, one {# Nachricht} other {# Nachrichten}}",
       "editHint": "Nach Ihrer Änderung überschreibt der Sammler den Text nicht mehr: Neues wird unten als eigener Block ergänzt.",
       "appended": "Bei der Erfassung ergänzt",
@@ -1609,7 +1943,14 @@
       "open": "Öffnen",
       "more": "{count, plural, one {# weitere} other {# weitere}}",
       "deleteTitle": "Notiz löschen?",
-      "deleteText": "Die Notiz und ihre Zusagen werden gelöscht. Dieser Thread wird nicht erneut erfasst."
+      "deleteText": "Die Notiz und ihre Zusagen werden gelöscht. Dieser Thread wird nicht erneut erfasst.",
+      "compacted": "Aus {count, plural, one {# Eintrag} other {# Einträgen}} zusammengeführt · {date}",
+      "openThread": "Verlauf öffnen",
+      "openChat": "Chat öffnen",
+      "allMessages": "Alle Nachrichten ({count})",
+      "openSource": "In der Quelle öffnen",
+      "prev": "Die vorherige Notiz",
+      "next": "Die nächste Notiz"
     },
     "cm": {
       "mine": "ich schulde",
@@ -1630,7 +1971,8 @@
         "mine": "Ich schulde",
         "theirs": "Mir geschuldet",
         "open": "Offen",
-        "closed": "Geschlossen"
+        "closed": "Geschlossen",
+        "subordinate": "Unterstellte schulden"
       },
       "group": {
         "overdue": "Überfällig",
@@ -1639,7 +1981,13 @@
         "later": "Später",
         "undated": "Ohne Frist",
         "closed": "Geschlossen"
-      }
+      },
+      "fromChat": "aus dem Chat",
+      "openChat": "Unterhaltung öffnen",
+      "subordinate": "Unterstellte schulden",
+      "emptySubordinate": "Keine offenen Zusagen von Unterstellten",
+      "fromMeeting": "aus einer Besprechung",
+      "moment": "Stelle der Aufnahme"
     },
     "digest": {
       "day": "Heute nicht vergessen",
@@ -1698,6 +2046,7 @@
       },
       "sources": "Quellen",
       "notConnected": "nicht verbunden",
+      "channelUnavailable": "nicht verfügbar",
       "interval": "Häufigkeit",
       "intervals": {
         "15m": "Alle 15 Minuten",
@@ -1741,16 +2090,113 @@
         "failed": "Nach Fehlern pausiert. Den Grund finden Sie unter „Aufgaben“."
       },
       "collected": "Erfasstes",
-      "collectedText": "Notizen: {notes}, offene Zusagen: {commitments} · Aufbewahrung {days} Tage",
+      "collectedText": "Einträge: {notes}, offene Vereinbarungen: {commitments} · aufbewahrt {months} Monate",
       "deleteAll": "Erfasstes löschen",
       "deleteAllTitle": "Alles Erfasste löschen?",
-      "deleteAllText": "Notizen ({notes}), Zusagen ({commitments}), Personen und Themen werden gelöscht und die Gedächtnisaufgaben ausgeschaltet. Die Fakten bleiben."
-    }
+      "deleteAllText": "Notizen ({notes}), Zusagen ({commitments}), Personen und Themen werden gelöscht und die Gedächtnisaufgaben ausgeschaltet. Die Fakten bleiben.",
+      "muted": {
+        "title": "Stummgeschaltete Gruppen werden nicht gesammelt",
+        "search": "Name einer stummgeschalteten Gruppe",
+        "included": "Gesammelt, obwohl stummgeschaltet",
+        "none": "Keine stummgeschalteten Gruppen gefunden",
+        "error": "Die Liste der Gruppen konnte nicht gelesen werden: Verbinden Sie VK WorkSpace erneut"
+      },
+      "lastCompact": "Letzte Zusammenführung: {date}",
+      "noCompact": "Noch keine Zusammenführung",
+      "subordinates": {
+        "title": "Zusagen von Unterstellten",
+        "switch": "Zusagen von Unterstellten sammeln",
+        "empty": "Noch niemand gewählt. Die Liste kommt aus Ihren Kommunikationen.",
+        "hint": "Die Liste kommt aus Ihren Kommunikationen. Höchstens 20 Personen; eine E-Mail ist nötig.",
+        "limit": "Höchstens 20 Personen.",
+        "none": "Noch keine Personen mit E-Mail in Ihren Kommunikationen; sie erscheinen nach dem Sammeln.",
+        "add": "Unterstellte Person hinzufügen: Name oder E-Mail",
+        "needsEmail": "E-Mail nötig",
+        "remove": "Unterstellte Person entfernen"
+      }
+    },
+    "level": {
+      "day": "Tag",
+      "week": "Woche",
+      "month": "Monat",
+      "thread": "Verlauf",
+      "meeting": "Besprechung"
+    },
+    "days": "{count, plural, one {# Tag} other {# Tage}}",
+    "filterPersonTopic": "Person oder Thema",
+    "meetings": {
+      "upload": "Besprechung hochladen",
+      "uploadTitle": "Besprechung hochladen",
+      "uploadAction": "Hochladen",
+      "chooseFile": "Audiodatei hierher ziehen oder eine Datei wählen",
+      "limits": "mp3, m4a, wav, ogg, opus · bis {maxHours} Std. und {maxMb} MB",
+      "hint": "Die Aufnahme geht an den Erkenner und das Modell. Das Transkript wird nicht gespeichert; Zusammenfassung und Zusagen bleiben im Gedächtnis.",
+      "field": {
+        "title": "Titel",
+        "time": "Datum und Uhrzeit",
+        "language": "Sprache"
+      },
+      "language": {
+        "ru": "Russisch",
+        "en": "Englisch",
+        "auto": "Erkennen"
+      },
+      "queued": "Besprechung in der Warteschlange",
+      "openAudio": "Aufnahme öffnen",
+      "retry": "Wiederholen",
+      "status": {
+        "queued": "In der Warteschlange",
+        "transcribing": "Wird erkannt",
+        "summarizing": "Zusammenfassung wird erstellt",
+        "ready": "Fertig",
+        "failed": "Fehler",
+        "cancelled": "Abgebrochen"
+      },
+      "error": {
+        "asr": "Erkennung fehlgeschlagen",
+        "model": "das Modell ist nicht verfügbar",
+        "timeout": "Zeitüberschreitung",
+        "quota": "kein Platz im Speicher",
+        "cancelled": "abgebrochen"
+      },
+      "fileProblem": {
+        "format": "Das ist kein Audio. Laden Sie mp3, m4a, wav, ogg oder opus hoch.",
+        "size": "Die Datei ist größer als {maxMb} MB — wählen Sie eine Aufnahme unter {maxHours} Std.",
+        "duration": "Die Aufnahme ist länger als {maxHours} Std. — wählen Sie eine kürzere."
+      },
+      "queue": {
+        "summary": "{count, plural, one {# Besprechung in der Warteschlange} other {# Besprechungen in der Warteschlange}} · eine wird verarbeitet",
+        "position": "{position}. von {total}",
+        "eta": "etwa {minutes} Min."
+      },
+      "proposals": "Vorgeschlagene Zusagen",
+      "proposal": {
+        "saved": "gespeichert",
+        "skipped": "übersprungen",
+        "take": "Vorschlag übernehmen",
+        "text": "Text der Zusage",
+        "mine": "Ich schulde",
+        "moment": "Stelle der Aufnahme",
+        "saveSelected": "Ausgewählte speichern",
+        "skip": "Überspringen",
+        "savedCount": "{count, plural, one {# Zusage gespeichert} other {# Zusagen gespeichert}}",
+        "subordinate": "{name} ist unterstellt: die Zusage wird als «Unterstellte schulden» gespeichert.",
+        "newPerson": "Neue Person",
+        "person": "Die Person schuldet"
+      },
+      "addPerson": "«{name}» hinzufügen",
+      "note": {
+        "deleteText": "Die Notiz, ihr Audio und ihre Zusagen werden gelöscht. Der Speicher wird frei."
+      }
+    },
+    "morePeople": "{count, plural, one {# weitere Person: {names}} other {# weitere Personen: {names}}}",
+    "moreTopics": "{count, plural, one {# weiteres Thema: {names}} other {# weitere Themen: {names}}}"
   },
   "models": {
     "cap": {
       "image": "Bilder",
       "reasoning": "Reasoning",
+      "codemode": "codemode",
       "noTools": "ohne Werkzeuge",
       "embeddings": "Embeddings"
     },
@@ -1761,6 +2207,7 @@
       "manual": "manuell",
       "default": "Standard"
     },
-    "unconfirmed": "nicht bestätigt"
+    "unconfirmed": "nicht bestätigt",
+    "windowSource": "Das Fenster kommt von: {source}"
   }
 }

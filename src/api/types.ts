@@ -12,8 +12,14 @@ export interface PublicConfig {
   defaultLanguage: string;
   uploadMaxBytes: number;
   voice: boolean;
+  /** Live dictation of the site (FTR.NAB.CHAT-0007 R3, R4): disabled — the voice is recorded as a file;
+   *  `languages` are the languages of the engine of the stand (gigaam — ru and en, whisper — all). */
+  voiceStream?: { enabled: boolean; languages: string[] };
   /** The limit of a recording (FTR.NAB.CHAT-0001 R20); 0 or missing — 300. */
   voiceMaxSeconds?: number;
+  /** An answer older than this is not being written any more (FTR.NAB.CHAT-0004 R13);
+   * 0 or missing — 1860 (the turn of 30 minutes and its end). */
+  turnStaleSeconds?: number;
   spaces: boolean;
   channels: Record<string, boolean>;
   version: string;
@@ -25,7 +31,7 @@ export interface PublicConfig {
 export interface MyChannel {
   kind: "telegram" | "vkteams" | "email";
   available: boolean;
-  reason: "always" | "all_users" | "user" | "disabled";
+  reason: "always" | "all_users" | "user" | "group" | "disabled";
   binding?: { account: string; boundAt: string };
   keyIssuedAt?: string;
   address?: string;
@@ -57,6 +63,8 @@ export interface AvailableModel {
   name: string;
   connection: string;
   caps: ModelCaps;
+  /** FTR.NAB.CHAT-0001 R16: what a million tokens cost, US dollars; absent when Nabu does not know the price. */
+  price?: { input: number; output: number; cacheRead: number; cacheWrite: number };
 }
 
 /** The fill of the context window of a conversation (FTR.NAB.CHAT-0001 R3). */
@@ -83,6 +91,8 @@ export interface Skill {
   description: string;
   itemId: string;
   itemTitle: string;
+  /** FTR.NAB.SPC-0001: catalog or own (a personal skill). */
+  source?: "catalog" | "own";
 }
 
 /** An event of a conversation (FTR.NAB.CHAT-0001 R1, R2, R16). */
@@ -235,6 +245,18 @@ export interface Task {
   pauseKind: "user" | "source_access" | "budget" | "archived" | null;
   /** the settings of a memory task */
   settings?: { interval?: "15m" | "1h" | "4h" | "1d"; roundTheClock?: boolean };
+  /** FTR.NAB.TSK-0001 R1: the model of the task; null — the model of the agent at the moment of a run. */
+  model: TaskModel | null;
+}
+
+/** The model of a task (FTR.NAB.TSK-0001 R1). */
+export interface TaskModel {
+  connectionId: string;
+  model: string;
+  name: string;
+  connection: string;
+  /** the model is still granted to the user; false — runs go on the model of the agent */
+  available: boolean;
 }
 
 // ─── FTR.NAB.CMN-0003: the memory of communications (tech §3) ───────
@@ -243,6 +265,8 @@ export interface CommTag {
   kind: "person" | "topic";
   label: string;
   email?: string;
+  /** the days of communication with the person or on the topic (FTR.NAB.MEM-0001 R20) */
+  days?: number;
   notes?: number;
 }
 
@@ -252,12 +276,15 @@ export interface CommMessage {
   sentAt: string | null;
   title: string;
   url: string;
+  /** a key message of a compacted record (FTR.NAB.MEM-0001 R6) */
+  key?: boolean;
 }
 
 export interface Commitment {
   id: string;
   text: string;
-  direction: "mine" | "theirs";
+  /** FTR.NAB.MEM-0002 R4: what the user owes, what is owed to the user, what the chosen subordinates owe */
+  direction: "mine" | "theirs" | "subordinate";
   person: CommTag | null;
   topics: CommTag[];
   due: string | null;
@@ -265,8 +292,14 @@ export interface Commitment {
   state: "open" | "done" | "cancelled";
   closedBy: "user" | "agent" | "collector" | null;
   closedAt: string | null;
-  noteId: string;
+  /** chat — created by the personal agent in a conversation (FTR.NAB.CMN-0003 R11, tech decision 57);
+   * meeting — confirmed from the proposals of a meeting (FTR.NAB.MEM-0003 R5) */
+  origin: "collected" | "chat" | "meeting";
+  /** null for a commitment from the chat that the collector has not linked to a thread yet */
+  noteId: string | null;
   noteTitle: string;
+  /** the conversation a commitment from the chat was created in; null when it is gone */
+  conversationId: string | null;
   basisUrl: string;
   closeBasisUrl?: string;
 }
@@ -276,6 +309,8 @@ export interface CommNote {
   title: string;
   excerpt: string;
   source: string;
+  /** the item of the source; for a meeting — the id of the recording (FTR.NAB.MEM-0003 R4) */
+  itemId: string;
   firstAt: string;
   lastAt: string;
   timePrecision: "minute" | "day";
@@ -284,6 +319,17 @@ export interface CommNote {
   topics: CommTag[];
   openCommitments: number;
   userEdited: boolean;
+  /** the level of the record and its period (FTR.NAB.MEM-0001 R1, R17; FTR.NAB.MEM-0003 R4) */
+  level: "day" | "week" | "month" | "thread" | "meeting";
+  periodFrom: string;
+  periodTo: string;
+  /** the days of communication of the record */
+  days: number;
+  /** the thread, the chat or the last message — one link of the record in its source */
+  sourceUrl: string;
+  /** how many records the compaction merged into this one, and when (null — not compacted) */
+  compactedFrom: number | null;
+  compactedAt: string | null;
   summary?: string;
   appended?: { at: string; text: string }[];
   messages?: CommMessage[];
@@ -291,9 +337,10 @@ export interface CommNote {
 }
 
 export interface CommGraph {
-  nodes: { id: string; kind: "person" | "topic"; label: string; notes: number; links: number }[];
-  edges: { a: string; b: string; notes: number }[];
+  nodes: { id: string; kind: "person" | "topic"; label: string; notes: number; links: number; days: number }[];
+  edges: { a: string; b: string; notes: number; days: number }[];
   totalNodes: number;
+  totalEdges: number;
 }
 
 export interface CommSource {
@@ -310,9 +357,18 @@ export interface CommState {
   /** the tabs are shown: allowed, or switched off with something collected to see (R24) */
   available: boolean;
   consentAt: string | null;
+  /** the retention in months of the monthly records and the mail threads (FTR.NAB.MEM-0001 R16) */
+  retentionMonths: number;
+  /** the same retention in days: the version before #42 */
   retentionDays: number;
+  /** the last night the compaction of the user worked (FTR.NAB.MEM-0001 R17) */
+  compact: { lastAt: string | null };
   semantic: boolean;
   sources: CommSource[];
+  /** the block of the collection settings (FTR.NAB.MEM-0002 R3): off or on and how many people are chosen */
+  subordinates: { enabled: boolean; count: number };
+  /** the recordings of meetings: available now and how many are in the queue (FTR.NAB.MEM-0003 R1, R2) */
+  meetings: { enabled: boolean; active: number; queued: number };
   collect: {
     status: "off" | "active" | "paused";
     pauseKind: Task["pauseKind"];
@@ -328,6 +384,22 @@ export interface CollectSettings {
   interval: "15m" | "1h" | "4h" | "1d";
   roundTheClock: boolean;
   exclusions: { senders: string[]; folders: string[]; chats: string[] };
+  /** FTR.NAB.ADM-0001 R8: the muted groups of VK Teams collected all the same. */
+  includeMuted?: string[];
+  /** FTR.NAB.MEM-0002 R3: the people whose promises the collection reports as «subordinates». */
+  subordinates: Subordinates;
+}
+
+/** The block «Commitments of subordinates»: a switch and up to 20 people with an email. */
+export interface Subordinates {
+  enabled: boolean;
+  people: Subordinate[];
+}
+
+export interface Subordinate {
+  id: string;
+  email: string;
+  name?: string;
 }
 
 export interface DigestSettings {
@@ -354,8 +426,8 @@ export interface DigestCard {
   items: {
     commitmentId: string;
     text: string;
-    direction: "mine" | "theirs";
-    group: "overdue" | "due" | "theirs" | "undated";
+    direction: "mine" | "theirs" | "subordinate";
+    group: "overdue" | "due" | "theirs" | "undated" | "subordinate";
     person: CommTag | null;
     topics: CommTag[];
     due: string | null;
@@ -367,13 +439,139 @@ export interface DigestCard {
 
 export interface CommAdminSettings {
   enabled: boolean;
+  /** the retention of the monthly records and the mail threads in months (FTR.NAB.MEM-0001 R16) */
+  retentionMonths: number;
+  /** the same retention in days: the version before */
   retentionDays: number;
   model: { connectionId: string; model: string } | null;
+  /** the model of the compaction; null — the model of the collection (FTR.NAB.MEM-0001 R14, R25) */
+  compactModel: { connectionId: string; model: string } | null;
   embeddings: { connectionId: string; model: string } | null;
   monthlyLimitUsd: number;
+  /** the time of a run of the collector and the threads of a batch set by the administrator; null — the
+   * value of the installation in `defaults` (FTR.NAB.CMN-0003 tech, decision 52) */
+  runTimeoutMinutes: number | null;
+  batchThreads: number | null;
+  defaults: { runTimeoutMinutes: number; batchThreads: number };
+  /** how the collection and the compaction switch the thinking off: the provider's own parameter, a way of an
+   * OpenAI-compatible connection, or "allow" — no parameter, the default of the provider; null — the default of
+   * the connection type (FTR.NAB.CMN-0003 tech, decision 58; FTR.NAB.MEM-0001 tech, decision 23) */
+  thinkingOff: "provider" | "chat-template" | "reasoning-effort" | "allow" | null;
   /** the database has the vector extension; the chosen model of embeddings resolves */
   vectorsAvailable: boolean;
   semantic: boolean;
+}
+
+/** The records of a user by level (FTR.NAB.MEM-0001 R25; FTR.NAB.MEM-0003 R8). */
+export interface CommLevels { day: number; week: number; month: number; thread: number; meeting: number }
+
+/** A month of the memory of communications in the administration (FTR.NAB.MEM-0001 R25, R26, tech §4). */
+export interface CommUsage {
+  month: string;
+  monthlyLimitUsd: number;
+  enabledUsers: number;
+  activeUsers: number;
+  notes: number;
+  costUsd: number;
+  cost: { collect: number; compact: number; meetings: number };
+  /** FTR.NAB.MEM-0003 R8: the recordings of meetings of the month, numbers only */
+  meetings: { count: number; minutes: number; costUsd: number; failed: number };
+  compaction: {
+    charsIn: number;
+    charsOut: number;
+    /** characters in to characters out, one decimal; null until the first compaction */
+    ratio: number | null;
+    ok: number;
+    failed: number;
+    lastNightAt: string | null;
+    brokenUsers: number;
+  };
+  levels: CommLevels;
+  commitments: { open: number; closedInMonth: number; overdue: number };
+  collect: {
+    outcomes: { ok: number; busy: number; rate_limited: number; source_access: number; timeout: number; error: number };
+    messagesBySource: { itemId: string; source: string; title: string; messages: number }[];
+  };
+  items: CommUsageRow[];
+}
+
+export interface CommUsageRow {
+  userId: string;
+  email: string;
+  notes: number;
+  levels: CommLevels;
+  runs: number;
+  lastCollect: { at: string; outcome: string } | null;
+  costUsd: number;
+  costCollect: number;
+  costCompact: number;
+  limitUsedPct: number;
+  lastCompactAt: string | null;
+  compactBroken: boolean;
+  openCommitments: number;
+  /** FTR.NAB.MEM-0003 R8: the recordings of meetings of the user and their minutes */
+  meetings: number;
+  meetingMinutes: number;
+}
+
+/** A day of the charts of the usage (FTR.NAB.MEM-0001 R26; FTR.NAB.MEM-0003 R8). */
+export interface CommUsageDay {
+  day: string;
+  costCollect: number;
+  costCompact: number;
+  messages: number;
+  created: number;
+  levels: CommLevels;
+  meetings: { records: number; minutes: number };
+}
+
+/** A recording of a meeting (FTR.NAB.MEM-0003 tech §3). */
+export interface Meeting {
+  id: string;
+  title: string;
+  status: "queued" | "transcribing" | "summarizing" | "ready" | "failed" | "cancelled";
+  position: number;
+  meetingAt: string;
+  queuedAt: string;
+  startedAt?: string;
+  finishedAt?: string;
+  durationSeconds: number;
+  language: string;
+  audioSize: number;
+  audioMime: string;
+  engine?: string;
+  model?: string;
+  errorClass?: string;
+  noteId?: string | null;
+  proposals: MeetingProposal[];
+  costUsd: number;
+  createdAt: string;
+}
+
+/** A commitment the model found in a meeting; saved only after the user confirms it (FTR.NAB.MEM-0003 R5). */
+export interface MeetingProposal {
+  index: number;
+  text: string;
+  owe: "mine" | "person";
+  personName?: string;
+  personEmail?: string | null;
+  /** the person is among the chosen subordinates: the server saves the direction itself */
+  subordinate?: boolean;
+  due?: string | null;
+  /** the second of the recording */
+  at?: number;
+  saved: boolean;
+  skipped: boolean;
+}
+
+/** One confirmed proposal of a meeting (FTR.NAB.MEM-0003 tech §3). */
+export interface MeetingCommitmentItem {
+  proposalIndex: number;
+  text: string;
+  owe: "mine" | "person";
+  personId?: string;
+  personName?: string;
+  due?: string;
 }
 
 export interface TaskRun {
@@ -387,6 +585,16 @@ export interface TaskRun {
   errorText: string | null;
   /** channel_unavailable: the result went to the web (R5). */
   deliveryNote: string | null;
+  /** FTR.NAB.TSK-0001 R1: the model the run was executed on. */
+  model: string | null;
+  /** model_unavailable: the task asked for a model that was gone, the run went on the default one. */
+  modelNote?: "model_unavailable" | null;
+  /** FTR.NAB.CMN-0001 R37: the run was started by «Run now» without changing the schedule. */
+  manual?: boolean;
+  /** FTR.NAB.CMN-0001 R37: false — the run called task_result with notify=false and sent no message. */
+  notify?: boolean;
+  /** Full result recorded by task_result. */
+  result?: string | null;
 }
 
 export interface SpaceInfo {
@@ -396,6 +604,33 @@ export interface SpaceInfo {
   files: number;
   lastActivityAt: string | null;
   enabled: boolean;
+  /** FTR.NAB.SPC-0001: the totals of the four sections and their TTL. */
+  sections?: Record<"output" | "context" | "skills" | "other", { bytes: number; files: number }>;
+  retention?: { piOutputDays: number; otherFileDays: number; bundleDays: number };
+}
+
+export interface SpaceEntry {
+  name: string;
+  path: string;
+  isDir: boolean;
+  size: number;
+  files: number;
+  readOnly: boolean;
+  modifiedAt?: string;
+  modifiedBy?: "agent" | "user" | "system";
+}
+
+export interface SpaceTree {
+  items: SpaceEntry[];
+  totalBytes: number;
+  totalFiles: number;
+}
+
+export interface OwnSkill {
+  name: string;
+  description: string;
+  valid: boolean;
+  files?: string[];
 }
 
 export interface SpaceFile {
@@ -403,12 +638,29 @@ export interface SpaceFile {
   size: number;
   sha256: string;
   modifiedAt: string;
-  modifiedBy: "agent" | "user";
+  modifiedBy: "agent" | "user" | "system";
+}
+
+export interface ContextLink {
+  name: string;
+  required: boolean;
+  purpose?: string;
+}
+
+/** The context of a team (FTR.NAB.CMN-0011): the paths inside its repository, the
+ *  exclusions, the declared connections and what the last synchronization measured. */
+export interface ContextMeta {
+  skillsPath: string;
+  instructionsPath: string;
+  exclude: string[];
+  sizeBytes?: number;
+  files?: number;
+  connections?: ContextLink[];
 }
 
 export interface CatalogItem {
   id: string;
-  type: "mcp" | "skill";
+  type: "mcp" | "skill" | "context";
   name: string;
   title: string;
   description: string;
@@ -416,13 +668,33 @@ export interface CatalogItem {
   authKind?: string;
   readOnly: boolean;
   status: "available" | "in_development" | "unavailable";
+  inDevelopment?: boolean;
   connected: boolean;
   connectedAt: string | null;
-  inDevelopment: boolean;
+  /** When the personal access expires (FTR.NAB.CMN-0001 R11); null — no live expiry. */
+  expiresAt: string | null;
+  /** The personal access state; none is shared or disconnected access (R11). */
+  accessState: "none" | "valid" | "no_expiry" | "expired" | "reconnect";
+  /** The server refused the personal access: the user connects the item again (R11). */
+  needsReconnect: boolean;
+  /** The last successful synchronization of a context (FTR.NAB.CMN-0011 R11). */
+  syncedAt?: string | null;
+  /** The required connections of a context the user has not connected (R8). */
+  missingConnections?: ContextLink[];
+  /** How many skills a context brings (FTR.NAB.CMN-0011 R7). */
+  skillCount?: number;
 }
 
 
 // ─── administration ─────────────────────────────────────────────────
+
+/** A group of a user in the list of Administration → Users (FTR.NAB.CMN-0007 R7): the built-in groups come without a
+ *  membership of their own — «all» belongs to everyone, «admins» follows the role. */
+export interface UserGroupRef {
+  id: string;
+  name: string;
+  builtin: "all" | "admins" | null;
+}
 
 export interface AdminUser {
   id: string;
@@ -433,6 +705,8 @@ export interface AdminUser {
   lastSeenAt: string | null;
   createdAt: string;
   channels: string[];
+  /** The memberships of the user (FTR.NAB.CMN-0007 R7). */
+  groups: UserGroupRef[];
   archivedAt?: string;
   archivedBy?: string;
   purgeAfter?: string;
@@ -565,6 +839,8 @@ export interface ModelDef {
   /** FTR.NAB.CHAT-0001 R8: the model calls tools; it only answers /embeddings; other ids. */
   tools?: boolean;
   embeddings?: boolean;
+  /** Optional codemode mode of the model: administrator's manual setting. */
+  codemode?: boolean;
   aliases?: string[];
   /** R7: where each capability came from; the fields an administrator set; the provider no longer lists it. */
   sources?: Record<string, "provider" | "catalog" | "probe" | "manual" | "default">;
@@ -577,6 +853,7 @@ export interface CapsPatch {
   image?: boolean;
   tools?: boolean;
   reasoning?: boolean;
+  codemode?: boolean;
   contextWindow?: number;
   maxTokens?: number;
   cost?: { input: number; output: number; cacheRead: number; cacheWrite: number };
@@ -655,18 +932,20 @@ export interface FileArg {
 
 export interface AdminCatalogItem {
   id: string;
-  type: "mcp" | "skill";
+  type: "mcp" | "skill" | "context";
   name: string;
   title: string;
   description: string;
   source: { kind: string; url?: string; repo?: string; path?: string; ref?: string };
   mode: "personal" | "platform" | null;
-  personalAuth: { kind: string; authorizeUrl?: string; tokenUrl?: string; clientId?: string; scopes?: string[]; audience?: string; hasSecret?: boolean } | null;
+  personalAuth: { kind: string; authorizeUrl?: string; tokenUrl?: string; clientId?: string; scopes?: string[]; audience?: string; hasSecret?: boolean;
+    /** FTR.NAB.ADM-0001 tech §3.1: what the discovery of OAuth MCP found, and why it failed. */
+    issuer?: string; resource?: string; registeredAt?: string; error?: { code: string; detail: string } } | null;
   platformAuth: Record<string, string>;
   readOnly: boolean;
   exposure: string;
   published: boolean;
-  inDevelopment: boolean;
+  inDevelopment?: boolean;
   status: string | null;
   statusReason: string | null;
   tools: CatalogTool[];
@@ -682,6 +961,8 @@ export interface AdminCatalogItem {
   /** The last successful check. */
   checkedAt: string | null;
   skills: string[];
+  /** FTR.NAB.CMN-0011: the paths, the exclusions, the declared connections, the sizes. */
+  context?: ContextMeta;
   syncedAt: string | null;
   callbackUrl?: string;
   hookUrl?: string;
@@ -819,7 +1100,7 @@ export interface EffectiveAccess {
   models: { connectionId: string; model: string; name: string; connection: string; via: string[] }[];
   defaultModel: { connectionId: string; model: string; source: "user" | "group" | "global" | "first"; groupId?: string } | null;
   channels: { kind: string; via: string[] }[];
-  catalogItems: { id: string; type: "mcp" | "skill"; title: string; mode: string | null; via: string[] }[];
+  catalogItems: { id: string; type: "mcp" | "skill" | "context"; title: string; mode: string | null; via: string[] }[];
 }
 
 // ─── FTR.NAB.CMN-0008: sandbox profiles and library requests ─────────
