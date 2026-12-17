@@ -8,20 +8,23 @@ import type { CommState } from "../api/types";
 import { Icon } from "@green-on-grey/ui-kit";
 import { errorText } from "../lib/errors";
 import { CommitmentGroups, CommitmentRow, useCommitments } from "../pages/memory/Commitments";
+import { PANEL_STORAGE_KEY } from "./commitmentsStorage";
 
-const STORAGE_KEY = "nabu-chat-commitments";
-/** What the user owes and has not done: the server filters, the panel does not. */
-const MINE_OPEN = new URLSearchParams({ state: "open", direction: "mine" }).toString();
-/** The query of the panel: only what the user owes, never the subordinates. */
-export function panelQuery(): string { return MINE_OPEN; }
 /** The server returns at most this many; the counter says "200+" then. */
 const LIST_CAP = 200;
+
+/** The query of the panel (FTR.NAB.MEM-0002 R5): only what the user owes, never what the
+ * subordinates owe — the panel answers "what do I have to do", and their commitments live in
+ * Memory → Commitments. */
+export function panelQuery(): string {
+  return new URLSearchParams({ state: "open", direction: "mine" }).toString();
+}
 
 /** Whether the panel starts open: what the user chose last, else by the width
  * of the window — the chat keeps its room on a narrow one. */
 function startOpen(): boolean {
   try {
-    const v = localStorage.getItem(STORAGE_KEY);
+    const v = localStorage.getItem(PANEL_STORAGE_KEY);
     if (v) return v === "open";
   } catch { /* storage is blocked: fall through to the width */ }
   return window.innerWidth >= 1280;
@@ -47,7 +50,7 @@ export function CommitmentsPanel() {
   const toggle = () => {
     const next = !open;
     setOpen(next);
-    try { localStorage.setItem(STORAGE_KEY, next ? "open" : "closed"); } catch { /* not remembered */ }
+    try { localStorage.setItem(PANEL_STORAGE_KEY, next ? "open" : "closed"); } catch { /* not remembered */ }
   };
   if (!open) {
     return (

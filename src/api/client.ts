@@ -13,6 +13,9 @@ export class ApiError extends Error {
   }
 }
 
+/** The answer of the network that did not happen: the same error whatever carried the request. */
+const networkError = () => new ApiError(0, "network", "network error");
+
 /** The CSRF cookie of Nabu (nabu_csrf: other products may share the base domain). */
 export function csrfToken(): string {
   const m = document.cookie.match(/(?:^|;\s*)nabu_csrf=([^;]+)/);
@@ -35,7 +38,7 @@ export async function request<T>(method: string, path: string, body?: Body, init
     // include: the API lives on nabu-api.<domain>, the site on nabu.<domain>.
     res = await fetch(apiUrl(path), { method, headers, body: payload, credentials: "include", ...init });
   } catch {
-    throw new ApiError(0, "network", "network error");
+    throw networkError();
   }
   if (res.status === 204 || res.status === 202) {
     const text = await res.text();
@@ -47,8 +50,9 @@ export async function request<T>(method: string, path: string, body?: Body, init
   return data as T;
 }
 
-/** The error of an answer: the stable code of the API, or `http_<status>` when the answer has none. */
-function apiError(res: Response, data: unknown): ApiError {
+/** The error of an answer: the stable code of the API, or `http_<status>` when the answer has none. `res` is the
+ *  answer of `fetch` or of `XMLHttpRequest`: both carry the status of what they got. */
+function apiError(res: { status: number; statusText: string }, data: unknown): ApiError {
   const err = (data as { error?: { code?: string; message?: string; details?: Record<string, unknown> } })?.error;
   return new ApiError(res.status, err?.code ?? `http_${res.status}`, err?.message ?? res.statusText, err?.details ?? {});
 }
@@ -72,7 +76,7 @@ async function raw(path: string): Promise<Response> {
   try {
     res = await fetch(apiUrl(path), { credentials: "include" });
   } catch {
-    throw new ApiError(0, "network", "network error");
+    throw networkError();
   }
   if (!res.ok) {
     const text = await res.text();
@@ -81,43 +85,45 @@ async function raw(path: string): Promise<Response> {
   return res;
 }
 
-/** An upload with the share of the body on its way and the cancellation of the request (CHAT-09). */
-function upload<T>(path: string, form: FormData, onProgress?: (share: number) => void, signal?: AbortSignal): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
+/** The upload with the share of its body, 0..1: `fetch` follows the answer, not the sending, so the body goes by
+ * `XMLHttpRequest` (FTR.NAB.CMN-0005 design §6.5). The headers and the error are those of `request`. A `signal`
+ * stops the body: an upload the user dropped leaves nothing behind on the server (FTR.NAB.MEM-0003 design §3.1). */
+function uploadWithProgress<T>(path: string, form: FormData, onProgress: (share: number) => void, signal?: AbortSignal): Promise<T> {
+  return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
+    let settled = false;
+    const cancelled = () => {
+      if (settled) return;
+      settled = true;
+      reject(Object.assign(new Error("cancelled"), { name: "AbortError" }));
+    };
+    xhr.open("POST", apiUrl(path));
     xhr.withCredentials = true;
-    xhr.open("POST", apiUrl(path), true);
     xhr.setRequestHeader("Accept", "application/json");
     xhr.setRequestHeader("X-CSRF-Token", csrfToken());
-    if (onProgress) {
-      xhr.upload.addEventListener("progress", (e) => {
-        if (e.lengthComputable && e.total > 0) onProgress(e.loaded / e.total);
-      });
-    }
-    const abort = () => {
-      xhr.abort();
-      const err = new Error("cancelled");
-      err.name = "AbortError";
-      reject(err);
-    };
+    xhr.upload.addEventListener("progress", (e) => {
+      if (e.lengthComputable && e.total > 0) onProgress(e.loaded / e.total);
+    });
+    xhr.addEventListener("load", () => {
+      if (settled) return;
+      settled = true;
+      const data = xhr.responseText ? safeJSON(xhr.responseText) : undefined;
+      if (xhr.status >= 200 && xhr.status < 300) resolve(data as T);
+      else reject(apiError(xhr, data));
+    });
+    xhr.addEventListener("error", () => {
+      if (settled) return;
+      settled = true;
+      reject(networkError());
+    });
+    xhr.addEventListener("abort", cancelled);
     if (signal) {
-      if (signal.aborted) return abort();
-      signal.addEventListener("abort", abort, { once: true });
-    }
-    const done = () => {
-      const status = xhr.status;
-      const text = xhr.responseText;
-      const data = text ? safeJSON(text) : undefined;
-      if (status === 204 || status === 202) return resolve((text ? data : undefined) as T);
-      if (status < 200 || status >= 300) {
-        const err = (data as { error?: { code?: string; message?: string; details?: Record<string, unknown> } })?.error;
-        return reject(new ApiError(status, err?.code ?? `http_${status}`, err?.message ?? xhr.statusText, err?.details ?? {}));
+      if (signal.aborted) {
+        xhr.abort();
+        return;
       }
-      resolve(data as T);
-    };
-    xhr.addEventListener("load", done);
-    xhr.addEventListener("error", () => reject(new ApiError(0, "network", "network error")));
-    xhr.addEventListener("abort", () => { const err = new Error("cancelled"); err.name = "AbortError"; reject(err); });
+      signal.addEventListener("abort", () => { xhr.abort(); cancelled(); }, { once: true });
+    }
     xhr.send(form);
   });
 }
@@ -128,7 +134,10 @@ export const api = {
   put: <T>(path: string, body?: Body) => request<T>("PUT", path, body ?? {}),
   patch: <T>(path: string, body?: Body) => request<T>("PATCH", path, body ?? {}),
   del: <T>(path: string, body?: Body) => request<T>("DELETE", path, body),
-  upload,
+  /** Without `onProgress` the body goes by `fetch`; with it, by `XMLHttpRequest`, which follows the sending. The
+   *  `signal` stops either of them. */
+  upload: <T>(path: string, form: FormData, onProgress?: (share: number) => void, signal?: AbortSignal) =>
+    onProgress ? uploadWithProgress<T>(path, form, onProgress, signal) : request<T>("POST", path, form, signal ? { signal } : undefined),
   blob,
   raw,
 };
