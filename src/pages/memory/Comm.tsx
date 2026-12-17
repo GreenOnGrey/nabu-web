@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api } from "../../api/client";
+import { apiUrl } from "../../api/base";
 import { keys } from "../../api/queries";
 import type { CommGraph, CommNote, CommState, CommTag, List } from "../../api/types";
 import { errorText } from "../../lib/errors";
@@ -34,10 +35,10 @@ function params(f: CommFilter, extra?: Record<string, string>): string {
 
 /** The Communications tab (R18, R19, design §3.3–3.5): the table and the
  * graph are two views of one filtered set; a note opens in a side panel. */
-export function CommTab({ state, filter, setFilter, view, setView, noteId, setNote, people, topics }: {
+export function CommTab({ state, filter, setFilter, view, setView, noteId, setNote, audioAt, people, topics }: {
   state: CommState; filter: CommFilter; setFilter: (patch: Partial<CommFilter>) => void;
   view: "table" | "graph"; setView: (v: "table" | "graph") => void;
-  noteId: string | null; setNote: (id: string | null) => void; people: CommTag[]; topics: CommTag[];
+  noteId: string | null; setNote: (id: string | null) => void; audioAt?: number; people: CommTag[]; topics: CommTag[];
 }) {
   const { t, i18n } = useTranslation();
   const lng = intlLocale(i18n.language);
@@ -131,7 +132,7 @@ export function CommTab({ state, filter, setFilter, view, setView, noteId, setNo
               </table>
             )}
           </div>
-          {noteId && <NotePanel id={noteId} onClose={() => setNote(null)} onTag={pickTag} />}
+          {noteId && <NotePanel id={noteId} audioAt={audioAt} onClose={() => setNote(null)} onTag={pickTag} />}
         </div>
       )}
 
@@ -246,7 +247,7 @@ function PickedPanel({ picked, graph, filter, onClose, onNote, onAll }: {
 
 /** A note in the side panel (design §3.4): the summary, people and topics,
  * commitments and the links to the source messages; editing and deleting. */
-function NotePanel({ id, onClose, onTag }: { id: string; onClose: () => void; onTag: (tag: CommTag) => void }) {
+function NotePanel({ id, audioAt, onClose, onTag }: { id: string; audioAt?: number; onClose: () => void; onTag: (tag: CommTag) => void }) {
   const { t, i18n } = useTranslation();
   const lng = intlLocale(i18n.language);
   const qc = useQueryClient();
@@ -276,6 +277,13 @@ function NotePanel({ id, onClose, onTag }: { id: string; onClose: () => void; on
             <button className="iconbtn" onClick={() => setDeleting(true)} aria-label={t("common.delete")}><Icon name="trash" size={16} /></button>
             <button className="iconbtn" onClick={onClose} aria-label={t("common.close")}><Icon name="x" size={16} /></button>
           </div>
+
+          {n.source === "meeting" && n.itemId && (
+            <div className="meeting-player">
+              <audio controls src={apiUrl(`/api/v1/comm/meetings/${n.itemId}/audio`)}
+                onLoadedMetadata={(e) => { if (audioAt !== undefined) e.currentTarget.currentTime = audioAt; }} />
+            </div>
+          )}
 
           <div className="lab">{t("comm.note.tags")}</div>
           <div className="tgs">
