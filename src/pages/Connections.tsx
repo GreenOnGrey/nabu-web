@@ -130,6 +130,7 @@ export function ConnectionsPage() {
               {it.type === "mcp" && it.mode === "platform" && <span className="mode">{it.readOnly ? t("connections.platformRead") : t("connections.platform")}</span>}
               {it.type === "skill" && <span className="mode">{t("connections.skill")}</span>}
               {it.type === "context" && <span className="mode">{t("connections.context")}</span>}
+              {it.type === "context" && <span className="mode">{t("connections.context")}</span>}
             </div>
             <div className="d">
               {it.description}

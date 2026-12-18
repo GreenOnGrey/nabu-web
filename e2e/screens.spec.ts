@@ -45,6 +45,7 @@ for (const theme of ["light", "dark"] as const) {
         { name: "mock-comm", value: s.comm ? "1" : "0", url: baseURL! },
         { name: "mock-collect-model", value: s.collectModel ?? "", url: baseURL! },
         { name: "mock-muted-groups", value: s.mutedGroups ?? "", url: baseURL! },
+        { name: "mock-usage", value: s.usage ?? "default", url: baseURL! },
       ]);
       await page.addInitScript((t) => { try { localStorage.setItem("nabu-theme", t); } catch { /* blocked */ } }, theme);
       await page.goto(s.path);
