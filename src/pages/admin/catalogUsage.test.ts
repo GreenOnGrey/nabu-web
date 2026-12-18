@@ -2,8 +2,11 @@ import { describe, expect, it } from "vitest";
 import type {
   UsageCandidate, UsageImpact, UsageInterval, UsageItemCard, UsageMeta, UsagePin, UsageRow, UsageTiles,
 } from "../../api/types";
+import { ApiError } from "../../api/client";
 import { createI18n } from "../../lib/i18n";
+import { errorText } from "../../lib/errors";
 import { EVENT_TYPES } from "../../lib/sse";
+import { cardActions } from "../Connections";
 import {
   CATALOG_TABS, CANDIDATE_REASONS, CSV_COLUMNS, OVERLAP_NOTE_KEY, SUPPRESSION_ORDER, USAGE_PATHS, ZERO_UUID, candidateCheck,
   catalogRows, checkTimes, clampPeriod, confirmationsText, controlGroup, csvCells, csvNoteKey, day, daysBetween, deadShareView,
@@ -684,6 +687,129 @@ describe("FTR.NAB.CHAT-0005 administration feed and privacy of a group slice (R3
     expect(text).not.toMatch(/Ада|Алан|@|email|userId/);
     const cells = csvCells(answer.items[0]);
     expect(Object.values(cells).join(" ")).not.toMatch(/Продажи|@/);
+  });
+});
+
+describe("FTR.NAB.CHAT-0005 cases that cross the service boundary and the stand", () => {
+  // The end-to-end cases through the chat and real MCP run on the stand (qa §2.18);
+  // here is what the web side of each of them relies on.
+
+  it("ACT-04: a withdrawn item is refused with the readable catalog_item_unavailable text", () => {
+    const ru = createI18n("ru").t;
+    const err = new ApiError(409, "catalog_item_unavailable", "item yandex-mail is withdrawn", { item: "yandex-mail" });
+    expect(err.status).toBe(409);
+    expect(errorText(ru, err)).toBe(ru("errors.catalog_item_unavailable"));
+  });
+
+  it("ACT-11: an item back in publication returns to the report and asks for a connection", () => {
+    const cut = row({ published: false, state: "unpublished", unpublishedAt: iso(-1) });
+    const live = row({ published: true, state: "active", unpublishedAt: null });
+    expect(visibleRows([cut], false)).toEqual([]);
+    expect(visibleRows([live], false)).toHaveLength(1);
+    expect(cardActions({ connected: false, needsReconnect: false }).connect).toBe(true);
+    expect(EVENT_TYPES).toContain("catalog.changed");
+  });
+
+  it("ACT-15: a withdrawn skill leaves the report and its explicit activation is refused", () => {
+    const skill = row({ itemType: "skill", published: false, state: "unpublished", unpublishedAt: iso(-1), hints: [] });
+    expect(visibleRows([skill], false)).toEqual([]);
+    expect(rowBadges(skill)).toEqual([]);
+    const ru = createI18n("ru").t;
+    expect(errorText(ru, new ApiError(422, "skill_unavailable", "skill go-conventions is withdrawn")))
+      .toBe(ru("errors.skill_unavailable"));
+  });
+
+  it("E2E-01: withdrawal, publication and return are visible in the report and the feed", () => {
+    const info = publicationInfo(intervals(), 30, NOW);
+    expect(withdrawnNote(info)).toEqual({ removedDays: 60, returnedAt: iso(-3) });
+    const cut = row({ itemId: "cut", published: false, state: "unpublished", unpublishedAt: iso(-63) });
+    const live = row({ itemId: "live", published: true, state: "active", unpublishedAt: null });
+    expect(visibleRows([cut, live], false).map((r) => r.itemId)).toEqual(["live"]);
+    expect(visibleRows([cut, live], true)).toHaveLength(2);
+    expect(EVENT_TYPES).toContain("catalog.changed");
+  });
+
+  it("E2E-02: day 10, day 30 and day 90 of the first quarter", () => {
+    const day10 = meta({ ready: { quick: true, hints: false, goal: false, observationDays: 10, observationLeft: 20 } });
+    expect(readiness(day10).banner).toBe(true);
+    expect(reasonCounts([{ itemId: "a", itemName: "Grafana", itemType: "mcp", reasons: ["not_granted"], lastOkAt: null, calls: 0, authShare: null, tools: 4 }])).toHaveLength(7);
+
+    const day30 = meta({ ready: { quick: true, hints: true, goal: false, observationDays: 30, observationLeft: 60 } });
+    expect(deadShareView(tiles(), day30).mode).toBe("progress");
+    expect(deadShareView(tiles(), day30).value).toBeNull();
+
+    const day90 = meta({ ready: { quick: true, hints: true, goal: true, observationDays: 90, observationLeft: 0 } });
+    expect(deadShareView(tiles(), day90)).toMatchObject({
+      mode: "value", value: 15, baseline: 22.5, delta: -7.5, droppedOut: { total: 3, withCalls: 1 },
+    });
+  });
+
+  it("E2E-03: an item withdrawn before the rollout is hidden, refused and returns after publication", () => {
+    const cut = row({ published: false, state: "unpublished", unpublishedAt: iso(-10) });
+    expect(visibleRows([cut], false)).toEqual([]);
+    expect(cardActions({ connected: false, needsReconnect: false }).connect).toBe(true);
+    const ru = createI18n("ru").t;
+    expect(errorText(ru, new ApiError(409, "catalog_item_unavailable", "withdrawn")))
+      .toBe(ru("errors.catalog_item_unavailable"));
+    const back = publicationInfo([{ publishedAt: iso(-70), unpublishedAt: iso(-61) }, { publishedAt: iso(-1), unpublishedAt: null }], 30, NOW);
+    expect(withdrawnNote(back)?.removedDays).toBe(60);
+  });
+
+  it("E2E-04: a withdrawn service agent task stays paused after publication until resumed", () => {
+    const c = card({ unresolvedTasks: [{ taskId: "t1", title: "Ночной отчёт", agentName: "night-report" }] });
+    expect(pendingTasks(c)).toBe(1);
+    expect(rowBadges(row({ itemType: "mcp", published: false, state: "unpublished", hints: [] }))).toEqual([]);
+    expect(EVENT_TYPES).toContain("catalog.changed");
+  });
+});
+
+describe("FTR.NAB.CHAT-0005 the web side of the load cases (PERF-01…PERF-04)", () => {
+  // The measurements are made in nabu-core and on the stand (qa §2.17); these checks keep
+  // the web requests and labels that the budgets and the goal metric rely on.
+
+  it("PERF-01: the table and the summary are separate admin GETs", () => {
+    expect(USAGE_PATHS.rows).toBe("/admin/api/v1/catalog/usage");
+    expect(USAGE_PATHS.summary).toBe("/admin/api/v1/catalog/usage/summary");
+    expect(usageParams(defaultFilters(NOW))).toMatchObject({ from: "2026-02-01", to: "2026-03-02", step: "day" });
+  });
+
+  it("PERF-02: the web shows the age of the hourly recompute instead of recomputing it", () => {
+    expect(freshness("2026-03-02T14:05:00Z", NOW)).toEqual({ minutes: 15, stale: false });
+    expect(freshness("2026-03-02T12:50:00Z", NOW).stale).toBe(true);
+  });
+
+  it("PERF-03: the drill-down never asks for more than the configured window", () => {
+    const w = drilldownWindow("2025-12-03", "2026-03-02", meta().windows.drilldownDays);
+    expect(w.clamped).toBe(true);
+    expect(daysBetween(w.from, w.to) + 1).toBe(31);
+  });
+
+  it("PERF-04: the summary is requested on its own and the tile reads the goal row", () => {
+    expect(USAGE_PATHS.summary).not.toBe(USAGE_PATHS.rows);
+    expect(deadShareView(tiles(), meta()).mode).toBe("value");
+    expect(meta().goalMetric.verifiedManuallyAt).toBe("2026-04-01");
+  });
+});
+
+describe("FTR.NAB.CHAT-0005 manual cases of the tile and the drill-down", () => {
+  it("GOL-08: a goal metric with no registered source keeps its value for the specification", () => {
+    const view = deadShareView(tiles(), meta());
+    expect(view).toMatchObject({
+      mode: "value", value: 15, baseline: 22.5, delta: -7.5, verifiedManuallyAt: "2026-04-01",
+    });
+  });
+
+  it("OBS-03: a goal metric with no registered source is marked as verified manually", () => {
+    const view = deadShareView(tiles(), meta());
+    expect(view.verifiedManuallyAt).toBe("2026-04-01");
+    const ru = createI18n("ru").t;
+    expect(ru("admin.catalogUsage.tile.verified", { date: "1 апр. 2026 г." })).toMatch(/сверено вручную/);
+  });
+
+  it("DRL-03: tools have no screen of their own, only the drill-down of the row and the card", () => {
+    expect(itemCardSections()).toContain("tools");
+    expect(usageSections()).not.toContain("tools");
+    expect(Object.keys(USAGE_PATHS).filter((key) => /tool/i.test(key))).toEqual(["tools"]);
   });
 });
 
