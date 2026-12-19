@@ -282,11 +282,12 @@ table.comm-t td:nth-child(1),table.comm-t td:nth-child(2){display:inline-block;w
 .type-tile{border:1px solid var(--border);border-radius:var(--r-m);padding:9px;background:var(--surface);color:var(--text);font-size:14px}
 .type-tile.on{border-color:var(--violet);background:var(--violet-soft);color:var(--violet-text);font-weight:500}
 @media (max-width:700px){.type-tiles,.caps-grid{grid-template-columns:1fr 1fr}}
-/* FTR.NAB.CMN-0007 design §3.1–3.3: groups and the access of a user */
-.groups-page{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:start}
+/* FTR.NAB.CMN-0007 design §3.1–3.3: groups and the access of a user; the card of a group opens in the side panel of the kit */
+.groups-page{min-width:0}
 .groups-list{min-width:0}
-.group-panel{width:400px;max-width:100%;border:1px solid var(--border);border-radius:var(--r-l);background:var(--surface);padding:16px;position:sticky;top:12px;max-height:calc(100vh - 130px);overflow-y:auto}
-.group-foot{display:flex;align-items:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
+.grp-tabs{display:flex;flex-wrap:wrap;gap:4px;height:auto;margin-bottom:12px;border:0;border-radius:0;overflow:visible}
+.grp-tabs button{height:var(--ctl-s);padding:0 10px;border:1px solid var(--border-strong);border-radius:var(--r-m);background:var(--surface)}
+.grp-tabs button.on{border-color:var(--violet);background:var(--violet);color:#fff}
 .grp-sec{margin-bottom:10px}
 .grp-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:14px}
 .grp-row .grp-name{flex:1;min-width:0}
@@ -317,7 +318,7 @@ table.comm-t td:nth-child(1),table.comm-t td:nth-child(2){display:inline-block;w
 .access-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .acc-row{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--border);font-size:14px}
 .acc-row:last-child{border-bottom:0}
-@media (max-width:1000px){.groups-page{grid-template-columns:1fr}.group-panel{width:auto;position:static;max-height:none}.access-grid{grid-template-columns:1fr}}
+@media (max-width:1000px){.access-grid{grid-template-columns:1fr}}
 
 /* FTR.NAB.CMN-0008 design §1, §3: sandbox images — requests of libraries and profiles */
 .nb-sbx-split{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:20px;align-items:start}
