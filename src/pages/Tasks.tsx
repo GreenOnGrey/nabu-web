@@ -7,7 +7,7 @@ import { keys, useAgent } from "../api/queries";
 import type { AvailableModel, List, MyChannel, Task, TaskRun } from "../api/types";
 import { errorText } from "../lib/errors";
 import { intlLocale } from "../lib/i18n";
-import { dateTime, price } from "../lib/format";
+import { dateTime, plainText, price } from "../lib/format";
 import { useEvent } from "../lib/sse";
 import { Empty, Icon, Modal, Select, useToast } from "@green-on-grey/ui-kit";
 
@@ -130,7 +130,7 @@ function TaskRow({ task, lng, selected, onOpen, onRun, running, onCancel, onResu
             <span className={task.lastRun.status === "succeeded" ? "ok-t" : task.lastRun.status === "failed" ? "err-t" : "muted"}>
               {t(`tasks.run.${task.lastRun.status}`)}
             </span>
-            <div className="small muted task-run-note">{task.lastRun.error ?? (memory ? memorySummary(t, task.lastRun.summary) : task.lastRun.summary) ?? ""}</div>
+            <div className="small muted task-run-note">{task.lastRun.error ?? (memory ? memorySummary(t, task.lastRun.summary) : plainText(task.lastRun.summary ?? "")) ?? ""}</div>
           </>
         ) : <span className="muted">—</span>}
         {task.status === "paused" && memory && task.pauseKind && task.pauseKind !== "user" && <div className="small warn-t">{t(`comm.tasks.paused.${task.pauseKind}`, { defaultValue: task.pauseReason ?? "" })}</div>}
@@ -653,7 +653,7 @@ function Runs({ task, lng }: { task: Task; lng: string }) {
         <div className="r" key={r.id}>
           <span>{dateTime(r.startedAt, lng)}</span>
           <span className={r.status === "succeeded" ? "ok-t" : r.status === "failed" ? "err-t" : "muted"}>{t(`tasks.run.${r.status}`)}</span>
-          <span className="t2" style={{ whiteSpace: "pre-line" }}>{r.errorText ?? (task.kind !== "agent" ? memorySummary(t, r.summary) : r.result ?? r.summary) ?? ""}
+          <span className="t2" style={{ whiteSpace: "pre-line" }}>{r.errorText ?? (task.kind !== "agent" ? memorySummary(t, r.summary) : plainText(r.result ?? r.summary ?? "")) ?? ""}
             {r.manual && <span className="small muted"> · {t("tasks.run.manual")}</span>}
             {r.status === "succeeded" && r.notify === false && <span className="small muted"> · {t("tasks.run.suppressed")}</span>}
             {r.deliveryNote === "channel_unavailable" && <span className="small warn-t"> · {t("tasks.channelUnavailable")}</span>}
