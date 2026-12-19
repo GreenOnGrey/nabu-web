@@ -24,6 +24,7 @@ function periodStart(days: number): { days: number; from: string } {
  * whose mail it reads (FTR.NAB.CMN-0003 R30). A personal agent acts for its
  * user, through a client if there was one. */
 function auditActor(e: AuditEntry, t: TFunction): { name: string | null; note: string | null } {
+  if (e.agentKind === "plugin") return { name: e.agent, note: e.userEmail || t("admin.audit.system") };
   if (e.agentKind !== "service") return { name: e.userEmail, note: e.clientName && t("admin.audit.via", { client: e.clientName }) };
   if (e.clientName) return { name: e.clientName, note: e.initiatorEmail };
   return { name: t("admin.audit.system"), note: e.initiatorEmail || e.userEmail };
@@ -85,7 +86,7 @@ export function AuditAdmin() {
         <a className="btn sm" href={apiUrl(`/admin/api/v1/audit/export.csv${query}`)}><Icon name="download" size={14} />{t("admin.audit.export")}</a>
       </div>
       <div className="row" style={{ gap: 12, margin: "14px 0" }}>
-        <div className="mini-seg">{["", "personal", "service"].map((k) => <button key={k} className={agentKind === k ? "on" : ""} onClick={() => setAgentKind(k)}>{t(`admin.audit.kinds.${k || "all"}`)}</button>)}</div>
+        <div className="mini-seg">{["", "personal", "service", "plugin"].map((k) => <button key={k} className={agentKind === k ? "on" : ""} onClick={() => setAgentKind(k)}>{t(`admin.audit.kinds.${k || "all"}`)}</button>)}</div>
         <div className="mini-seg">{[1, 7, 30].map((d) => <button key={d} className={days === d ? "on" : ""} onClick={() => setDays(d)}>{t("admin.usage.days", { count: d })}</button>)}</div>
         <div className="mini-seg">{["", "ok", "error"].map((r) => <button key={r} className={result === r ? "on" : ""} onClick={() => setResult(r)}>{t(`admin.audit.results.${r || "all"}`)}</button>)}</div>
         {user && <span className="chip on">{t("admin.audit.oneUser")}</span>}

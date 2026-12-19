@@ -25,6 +25,51 @@ export interface PublicConfig {
   version: string;
   /** Documents and spreadsheets open in the preview (FTR.NAB.CHAT-0003 R22). */
   previewOffice?: boolean;
+  /** FTR.NAB.PLG-0001: enabled plugins available to the user and the top bar order. */
+  plugins?: PluginInfo[];
+  menu?: PluginMenuItem[];
+}
+
+export interface PluginSection {
+  key: string;
+  path?: string;
+  labelKey: string;
+  icon?: string;
+  order?: number;
+}
+
+export interface PluginInfo {
+  id: string;
+  name: string;
+  version: string;
+  ui: {
+    entry: string;
+    uiKit: string;
+    sections: PluginSection[];
+    adminSections: PluginSection[];
+  };
+}
+
+export interface PluginMenuItem {
+  key: string;
+  href: string;
+  labelKey?: string;
+  label?: string;
+  kind: "core" | "plugin";
+  pluginId?: string;
+}
+
+export interface AdminPlugin {
+  id: string;
+  name: string;
+  version: string;
+  apiVersion: string;
+  uiKit: string;
+  status: "running" | "disabled" | "error" | "incompatible";
+  error: string | null;
+  enabled: boolean;
+  adminPath: string | null;
+  uiEntry: string;
 }
 
 /** A channel in the Connections of a user (FTR.NAB.CMN-0002 tech §3). */
@@ -1040,7 +1085,7 @@ export interface UsageGroup {
 export interface AuditEntry {
   id: number;
   at: string;
-  agentKind: "personal" | "service";
+  agentKind: "personal" | "service" | "plugin";
   agent: string;
   userEmail: string | null;
   clientName: string | null;
@@ -1060,6 +1105,7 @@ export interface GroupGrants {
   defaultModel: Choice | null;
   channels: string[];
   catalogItems: string[];
+  plugins?: string[];
 }
 
 export interface UserGroup {
