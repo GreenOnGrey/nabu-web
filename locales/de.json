@@ -582,7 +582,13 @@
       "unfold": "Fähigkeiten von {model}",
       "fold": "Fähigkeiten von {model} ausblenden",
       "limitsHint": "Kontextfenster und längste Antwort kommen vom Anbieter (LiteLLM), dann aus dem Verzeichnis; sagt keiner etwas, bleiben 128 000 und 16 000. Preise in US-Dollar pro eine Million Token; das Lesen des Caches ist dabei, das Schreiben steht nur hier.",
-      "priceLegend": "Preis pro 1 Mio., USD: Eingabe / Ausgabe / Cache-Lesen"
+      "priceLegend": "Preis pro 1 Mio., USD: Eingabe / Ausgabe / Cache-Lesen",
+      "thinkingOffMethod": "Denken ausschalten",
+      "thinkingOffChatTemplate": "chat_template_kwargs — Qwen über vLLM oder LiteLLM",
+      "thinkingOffReasoningEffort": "reasoning_effort = none — OpenAI-kompatibel",
+      "thinkingOffProvider": "Der eigene Parameter des Anbieters (DeepSeek und Z.AI).",
+      "thinkingOffGigachat": "Die öffentliche GigaChat-API unterstützt keine Steuerung des Denkens.",
+      "thinkingOffHint": "Gilt, wenn „Denken ausschalten“ im Gedächtnis oder in einem anderen Szenario aktiviert ist. DeepSeek und Z.AI nutzen ihren eigenen Parameter; die öffentliche GigaChat-API lässt sich nicht steuern."
     },
     "catalog": {
       "title": "Katalog",
@@ -1333,7 +1339,8 @@
       "tabs": {
         "settings": "Einstellungen",
         "stats": "Statistik"
-      }
+      },
+      "thinkingWayInConnection": "Der Weg zum Ausschalten des Denkens wird in der Modellverbindung festgelegt."
     },
     "groups": {
       "title": "Gruppen",
