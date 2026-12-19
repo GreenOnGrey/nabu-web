@@ -47,7 +47,7 @@ export function AdminNav({ inBurger, onPick }: { inBurger?: boolean; onPick?: ()
         <NavLink key={s.path} to={adminPath(s.path)} onClick={onPick}><Icon name={s.icon} />{t(`admin.${s.path}.title`)}</NavLink>
       ))}
       {pluginItems.map((p) => (
-        <NavLink key={p.id} to={p.adminPath!} onClick={onPick}><Icon name="plug" />{p.name}</NavLink>
+        <NavLink key={p.id} to={p.adminPath!} onClick={onPick}><Icon name="plug" />{p.adminLabelKey ? t(p.adminLabelKey, { defaultValue: p.name }) : p.name}</NavLink>
       ))}
       {AFTER_PLUGINS.map((s) => (
         <NavLink key={s.path} to={adminPath(s.path)} onClick={onPick}><Icon name={s.icon} />{t(`admin.${s.path}.title`)}</NavLink>
