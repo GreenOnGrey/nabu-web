@@ -582,7 +582,13 @@
       "unfold": "Возможности {model}",
       "fold": "Скрыть возможности {model}",
       "limitsHint": "Окно контекста и максимальный ответ берутся у провайдера (LiteLLM), затем из справочника; если не сообщены — 128 000 и 16 000. Цены — в долларах США за 1 млн токенов: чтение кеша показывается и пользователю, запись кеша — только здесь.",
-      "priceLegend": "Цена за 1 млн, USD: вход / выход / кеш-чтение"
+      "priceLegend": "Цена за 1 млн, USD: вход / выход / кеш-чтение",
+      "thinkingOffMethod": "Отключение размышления",
+      "thinkingOffChatTemplate": "chat_template_kwargs — Qwen через vLLM или LiteLLM",
+      "thinkingOffReasoningEffort": "reasoning_effort = none — OpenAI-совместимые",
+      "thinkingOffProvider": "Собственный параметр провайдера (DeepSeek и Z.AI).",
+      "thinkingOffGigachat": "Публичный GigaChat API не поддерживает управление рассуждением.",
+      "thinkingOffHint": "Применяется, когда переключатель «Отключать размышление» включён в памяти или другом сценарии. У DeepSeek и Z.AI действует собственный параметр провайдера; у публичного GigaChat API управление недоступно."
     },
     "catalog": {
       "title": "Каталог",
@@ -1333,7 +1339,8 @@
       "tabs": {
         "settings": "Настройки",
         "stats": "Статистика"
-      }
+      },
+      "thinkingWayInConnection": "Способ отключения задаётся в подключении модели."
     },
     "groups": {
       "title": "Группы",

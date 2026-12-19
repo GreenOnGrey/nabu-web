@@ -582,7 +582,13 @@
       "unfold": "{model} 的能力",
       "fold": "隐藏 {model} 的能力",
       "limitsHint": "上下文窗口和最长回答取自服务商（LiteLLM），其次取自已知目录；都没有时保留 128 000 和 16 000。价格以美元/百万 token 计：包含缓存读取，缓存写入只在这里显示。",
-      "priceLegend": "每百万价格（USD）：输入 / 输出 / 缓存读取"
+      "priceLegend": "每百万价格（USD）：输入 / 输出 / 缓存读取",
+      "thinkingOffMethod": "关闭思考",
+      "thinkingOffChatTemplate": "chat_template_kwargs — 通过 vLLM 或 LiteLLM 的 Qwen",
+      "thinkingOffReasoningEffort": "reasoning_effort = none — 兼容 OpenAI",
+      "thinkingOffProvider": "服务商自有参数（DeepSeek 和 Z.AI）。",
+      "thinkingOffGigachat": "公开 GigaChat API 不支持控制思考。",
+      "thinkingOffHint": "在记忆或其他场景中开启“关闭思考”时生效。DeepSeek 和 Z.AI 使用服务商自有参数；公开 GigaChat API 无法控制。"
     },
     "catalog": {
       "title": "目录",
@@ -1333,7 +1339,8 @@
       "tabs": {
         "settings": "设置",
         "stats": "统计"
-      }
+      },
+      "thinkingWayInConnection": "关闭思考的方式在模型连接中设置。"
     },
     "groups": {
       "title": "群组",

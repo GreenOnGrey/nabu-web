@@ -582,7 +582,13 @@
       "unfold": "Capacidades de {model}",
       "fold": "Ocultar las capacidades de {model}",
       "limitsHint": "La ventana y la respuesta más larga vienen del proveedor (LiteLLM) y luego del directorio; si ninguno las indica, quedan 128 000 y 16 000. Los precios son en dólares por millón de tokens: la lectura de caché se incluye, la escritura solo se muestra aquí.",
-      "priceLegend": "Precio por 1 M, USD: entrada / salida / lectura de caché"
+      "priceLegend": "Precio por 1 M, USD: entrada / salida / lectura de caché",
+      "thinkingOffMethod": "Desactivar el razonamiento",
+      "thinkingOffChatTemplate": "chat_template_kwargs — Qwen con vLLM o LiteLLM",
+      "thinkingOffReasoningEffort": "reasoning_effort = none — compatibles con OpenAI",
+      "thinkingOffProvider": "El parámetro propio del proveedor (DeepSeek y Z.AI).",
+      "thinkingOffGigachat": "La API pública de GigaChat no permite controlar el razonamiento.",
+      "thinkingOffHint": "Se aplica cuando «Desactivar el razonamiento» está activado en la memoria u otro escenario. DeepSeek y Z.AI usan su propio parámetro; la API pública de GigaChat no permite controlarlo."
     },
     "catalog": {
       "title": "Catálogo",
@@ -1333,7 +1339,8 @@
       "tabs": {
         "settings": "Ajustes",
         "stats": "Estadísticas"
-      }
+      },
+      "thinkingWayInConnection": "La forma de desactivar el razonamiento se configura en la conexión del modelo."
     },
     "groups": {
       "title": "Grupos",

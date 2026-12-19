@@ -582,7 +582,13 @@
       "unfold": "Capabilities of {model}",
       "fold": "Hide the capabilities of {model}",
       "limitsHint": "The window and the longest answer come from the provider (LiteLLM), then from the directory; when neither says, Nabu keeps 128 000 and 16 000. Prices are in US dollars per million tokens; the cache of the read input is included, the written cache is shown here only.",
-      "priceLegend": "Price per 1M, USD: input / output / read cache"
+      "priceLegend": "Price per 1M, USD: input / output / read cache",
+      "thinkingOffMethod": "Switching thinking off",
+      "thinkingOffChatTemplate": "chat_template_kwargs — Qwen behind vLLM or LiteLLM",
+      "thinkingOffReasoningEffort": "reasoning_effort = none — OpenAI-compatible",
+      "thinkingOffProvider": "The provider's own parameter (DeepSeek and Z.AI).",
+      "thinkingOffGigachat": "The public GigaChat API does not support controlling reasoning.",
+      "thinkingOffHint": "Applies when «Switch thinking off» is turned on in memory or another scenario. DeepSeek and Z.AI use their own parameter; the public GigaChat API is not manageable."
     },
     "catalog": {
       "title": "Catalog",
@@ -1333,7 +1339,8 @@
       "tabs": {
         "settings": "Settings",
         "stats": "Statistics"
-      }
+      },
+      "thinkingWayInConnection": "The way to switch thinking off is set in the model connection."
     },
     "groups": {
       "title": "Groups",
