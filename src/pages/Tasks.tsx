@@ -139,7 +139,7 @@ function TaskRow({ task, lng, selected, onOpen, onRun, running, onCancel, onResu
       <td>{t(`channels.${task.channel}`, { defaultValue: task.channel })}</td>
       <td className="task-actions">
         <div className="task-actions-inner">
-          {memory && active && <Link className="btn sm task-action task-action-icon" to="/memory?tab=tasks" onClick={(e) => e.stopPropagation()}
+          {memory && active && <Link className="btn sm task-action task-action-icon" to="/plugins/memory?tab=tasks" onClick={(e) => e.stopPropagation()}
             title={t("tasks.memory.configure")} aria-label={t("tasks.memory.configure")}><Icon name="gear" size={15} /></Link>}
           {!memory && active && <button className="btn sm task-action task-action-icon" disabled={running} onClick={(e) => stop(e, onRun)}
             title={t("tasks.runNow.button")} aria-label={t("tasks.runNow.button")}><Icon name="play" size={15} /></button>}
@@ -421,7 +421,7 @@ function TaskPanel({ id, lng, onClose, onCancel }: { id: string; lng: string; on
             <div className="taskside-ft">
               {memory ? (
                 <>
-                  <Link className="btn sm task-foot-btn" to="/memory?tab=tasks"
+                  <Link className="btn sm task-foot-btn" to="/plugins/memory?tab=tasks"
                     title={t("tasks.memory.configure")} aria-label={t("tasks.memory.configure")}><Icon name="gear" size={15} /></Link>
                   {task.data.status === "paused"
                     ? <button type="button" className="btn task-foot-btn" onClick={() => act.mutate("resume")}

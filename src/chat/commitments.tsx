@@ -2,14 +2,14 @@ import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { api } from "../../api/client";
-import { keys } from "../../api/queries";
-import type { CommTag, Commitment, Conversation } from "../../api/types";
-import { errorText } from "../../lib/errors";
-import { intlLocale } from "../../lib/i18n";
+import { api } from "../api/client";
+import { keys } from "../api/queries";
+import type { CommTag, Commitment, Conversation } from "../api/types";
+import { errorText } from "../lib/errors";
+import { intlLocale } from "../lib/i18n";
 import { Empty, Icon, useToast } from "@green-on-grey/ui-kit";
-import { TagChip, dueText } from "./tags";
-import { TagPicker } from "./TagPicker";
+import { TagChip, dueText } from "./commitmentTags";
+import { TagPicker } from "./commitmentTagPicker";
 
 type Bucket = "overdue" | "today" | "week" | "later" | "undated" | "closed";
 const BUCKETS: Bucket[] = ["overdue", "today", "week", "later", "undated", "closed"];
@@ -48,7 +48,7 @@ export function useCommitments(query: string, enabled = true) {
     queryKey: keys.commitments(query),
     enabled,
     queryFn: async (): Promise<Grouped[]> => {
-      const r = await api.get<{ items: Commitment[] }>(`/api/v1/commitments?${query}`);
+      const r = await api.get<{ items: Commitment[] }>(`/api/v1/plugins/memory/commitments?${query}`);
       const now = new Date();
       return r.items.map((c) => ({ c, bucket: bucketOf(c, now) }));
     },
@@ -76,7 +76,7 @@ export function useCommitmentActions() {
   const toast = useToast();
   const { t } = useTranslation();
   return useMutation({
-    mutationFn: ({ id, ...body }: { id: string; state?: Commitment["state"]; due?: string | null }) => api.patch<Commitment>(`/api/v1/commitments/${id}`, body),
+    mutationFn: ({ id, ...body }: { id: string; state?: Commitment["state"]; due?: string | null }) => api.patch<Commitment>(`/api/v1/plugins/memory/commitments/${id}`, body),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["commitments"] });
       qc.invalidateQueries({ queryKey: ["comm"] });
@@ -134,7 +134,7 @@ export function CommitmentRow({ c, onTag, layout = "full", chatPath = (id) => `/
         )}
         {!compact && (
           <span className="links">
-            {c.noteId && <Link to={`/memory?tab=comm&note=${c.noteId}`}>{c.noteTitle}</Link>}
+            {c.noteId && <Link to={`/plugins/memory?tab=comm&note=${c.noteId}`}>{c.noteTitle}</Link>}
             {c.basisUrl && c.origin !== "meeting" && <a href={c.basisUrl} target="_blank" rel="noreferrer">{t("comm.source")} <Icon name="ext" size={11} /></a>}
             {c.state === "open" && <button type="button" className="linkish" onClick={() => act.mutate({ id: c.id, state: "cancelled" })}>{t("comm.cm.cancel")}</button>}
           </span>

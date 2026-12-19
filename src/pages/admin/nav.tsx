@@ -19,7 +19,6 @@ const BEFORE_PLUGINS = [
   { path: "sandbox-images", icon: "box" }, // FTR.NAB.CMN-0008 design §2
   { path: "models", icon: "cpu" },
   { path: "catalog", icon: "plug" },
-  { path: "comm", icon: "brain" },
   { path: "clients", icon: "server" },
 ] as const;
 

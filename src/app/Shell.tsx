@@ -9,11 +9,10 @@ import { useSession } from "./session";
 
 // The sections of the site (FTR.NAB.CMN-0001 design §2; the order and the
 // place of Connections — FTR.NAB.CMN-0003 design, decisions 21–23): Chat,
-// Memory, Space, Tasks in the top menu, and behind the burger on a phone;
+// Space, Tasks and the plugin sections in the top menu, and behind a burger on a phone;
 // Connections live in the profile menu the avatar opens.
 export const SECTIONS = [
   { to: "/", key: "chat", match: (p: string) => p === "/" || p.startsWith("/chat") },
-  { to: "/memory", key: "memory", match: (p: string) => p.startsWith("/memory") },
   { to: "/space", key: "space", match: (p: string) => p.startsWith("/space") },
   { to: "/tasks", key: "tasks", match: (p: string) => p.startsWith("/tasks") },
 ] as const;
