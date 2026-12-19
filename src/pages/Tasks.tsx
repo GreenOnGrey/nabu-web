@@ -82,7 +82,7 @@ export function TasksPage() {
                 <TaskRow key={task.id} task={task} lng={lng} selected={selected === task.id} onOpen={() => open(task.id)}
                   onRun={() => runNow.mutate(task.id)} running={runNow.isPending && runNow.variables === task.id}
                   onCancel={() => setCancelling(task)} onResume={() => act.mutate({ id: task.id, action: "resume" })}
-                  onPause={() => act.mutate({ id: task.id, action: "pause" })} />
+                  />
               ))}
             </tbody>
           </table>
@@ -101,20 +101,17 @@ export function TasksPage() {
   );
 }
 
-function TaskRow({ task, lng, selected, onOpen, onRun, running, onCancel, onResume, onPause }: {
-  task: Task; lng: string; selected: boolean; onOpen: () => void; onRun: () => void; running: boolean; onCancel: () => void; onResume: () => void; onPause: () => void;
+function TaskRow({ task, lng, selected, onOpen, onRun, running, onCancel, onResume }: {
+  task: Task; lng: string; selected: boolean; onOpen: () => void; onRun: () => void; running: boolean; onCancel: () => void; onResume: () => void;
 }) {
   const { t } = useTranslation();
   const active = task.status === "active" || task.status === "paused";
-  // FTR.NAB.CMN-0003 R14, design §3.8: a prepared memory task
-  const memory = task.kind !== "agent";
   return (
     <tr className={`task-row${selected ? " sel" : ""}`} onClick={onOpen}>
       <td className="task-cell">
-        <div className="title">{memory ? t(`tasks.memory.${task.kind}`) : task.title}</div>
-        {memory && <span className="pchip"><Icon name="brain" size={11} />{t("nav.memory")}</span>}
-        {!memory && task.model && <div className="small muted">{task.model.name}</div>}
-        <div className="small muted task-text">{memory ? t(`tasks.memory.${task.kind}_text`) : task.instruction}</div>
+        <div className="title">{task.title}</div>
+        {task.model && <div className="small muted">{task.model.name}</div>}
+        <div className="small muted task-text">{task.instruction}</div>
       </td>
       <td>
         <span className="task-sched"><Icon name={task.schedule.kind === "cron" ? "repeat" : "clock"} size={14} />{scheduleText(t, task, lng)}</span>
@@ -130,24 +127,19 @@ function TaskRow({ task, lng, selected, onOpen, onRun, running, onCancel, onResu
             <span className={task.lastRun.status === "succeeded" ? "ok-t" : task.lastRun.status === "failed" ? "err-t" : "muted"}>
               {t(`tasks.run.${task.lastRun.status}`)}
             </span>
-            <div className="small muted task-run-note">{task.lastRun.error ?? (memory ? memorySummary(t, task.lastRun.summary) : plainText(task.lastRun.summary ?? "")) ?? ""}</div>
+            <div className="small muted task-run-note">{task.lastRun.error ?? plainText(task.lastRun.summary ?? "") ?? ""}</div>
           </>
         ) : <span className="muted">—</span>}
-        {task.status === "paused" && memory && task.pauseKind && task.pauseKind !== "user" && <div className="small warn-t">{t(`comm.tasks.paused.${task.pauseKind}`, { defaultValue: task.pauseReason ?? "" })}</div>}
-        {task.status === "paused" && task.pauseReason && !(memory && task.pauseKind) && <div className="small err-t">{task.pauseReason}</div>}
+        {task.status === "paused" && task.pauseReason && <div className="small err-t">{task.pauseReason}</div>}
       </td>
       <td>{t(`channels.${task.channel}`, { defaultValue: task.channel })}</td>
       <td className="task-actions">
         <div className="task-actions-inner">
-          {memory && active && <Link className="btn sm task-action task-action-icon" to="/plugins/memory?tab=tasks" onClick={(e) => e.stopPropagation()}
-            title={t("tasks.memory.configure")} aria-label={t("tasks.memory.configure")}><Icon name="gear" size={15} /></Link>}
-          {!memory && active && <button className="btn sm task-action task-action-icon" disabled={running} onClick={(e) => stop(e, onRun)}
+          {active && <button className="btn sm task-action task-action-icon" disabled={running} onClick={(e) => stop(e, onRun)}
             title={t("tasks.runNow.button")} aria-label={t("tasks.runNow.button")}><Icon name="play" size={15} /></button>}
           {task.status === "paused" && <button className="btn sm task-action task-action-icon" onClick={(e) => stop(e, onResume)}
             title={t("tasks.resume")} aria-label={t("tasks.resume")}><Icon name="refresh" size={15} /></button>}
-          {memory && task.status === "active" && <button className="btn ghost sm task-action task-action-icon" onClick={(e) => stop(e, onPause)}
-            title={t("tasks.memory.pause")} aria-label={t("tasks.memory.pause")}><Icon name="pause" size={15} /></button>}
-          {!memory && active && <button className="btn sm danger task-action task-action-icon" onClick={(e) => stop(e, onCancel)}
+          {active && <button className="btn sm danger task-action task-action-icon" onClick={(e) => stop(e, onCancel)}
             title={t("tasks.cancel")} aria-label={t("tasks.cancel")}><Icon name="x" size={15} /></button>}
         </div>
       </td>
@@ -302,7 +294,7 @@ function TaskPanel({ id, lng, onClose, onCancel }: { id: string; lng: string; on
     },
     onError: (e) => {
       setError(e);
-      if (e instanceof ApiError && (e.code === "task_not_active" || e.code === "memory_task_locked")) {
+      if (e instanceof ApiError && (e.code === "task_not_active")) {
         qc.invalidateQueries({ queryKey: ["task", id] });
       }
     },
@@ -333,8 +325,7 @@ function TaskPanel({ id, lng, onClose, onCancel }: { id: string; lng: string; on
     setConfirmClose(false);
   };
 
-  const memory = task.data ? task.data.kind !== "agent" : false;
-  const editable = task.data ? task.data.kind === "agent" && (task.data.status === "active" || task.data.status === "paused") : false;
+  const editable = task.data ? task.data.status === "active" || task.data.status === "paused" : false;
   const original = task.data ? toForm(task.data) : null;
   const body = () => {
     if (!form || !task.data) return {};
@@ -373,7 +364,7 @@ function TaskPanel({ id, lng, onClose, onCancel }: { id: string; lng: string; on
       <div className="taskside-backdrop" onClick={requestClose} />
       <aside className="taskside" role="dialog" aria-modal="true" aria-label={t("tasks.panel.title")}>
         <div className="taskside-hd">
-          <b>{task.data ? (memory ? t(`tasks.memory.${task.data.kind}`) : task.data.title) : t("tasks.panel.title")}</b>
+          <b>{task.data ? task.data.title : t("tasks.panel.title")}</b>
           {task.data && <StatusChip t={t} task={task.data} />}
           <span className="taskside-sp" />
           {closeButton}
@@ -419,17 +410,7 @@ function TaskPanel({ id, lng, onClose, onCancel }: { id: string; lng: string; on
               <Runs task={task.data} lng={lng} />
             </div>
             <div className="taskside-ft">
-              {memory ? (
-                <>
-                  <Link className="btn sm task-foot-btn" to="/plugins/memory?tab=tasks"
-                    title={t("tasks.memory.configure")} aria-label={t("tasks.memory.configure")}><Icon name="gear" size={15} /></Link>
-                  {task.data.status === "paused"
-                    ? <button type="button" className="btn task-foot-btn" onClick={() => act.mutate("resume")}
-                      title={t("tasks.resume")} aria-label={t("tasks.resume")}><Icon name="refresh" size={15} /></button>
-                    : task.data.status === "active" && <button type="button" className="btn ghost task-foot-btn" onClick={() => act.mutate("pause")}
-                      title={t("tasks.memory.pause")} aria-label={t("tasks.memory.pause")}><Icon name="pause" size={15} /></button>}
-                </>
-              ) : editable ? (
+              {editable ? (
                 <>
                   <button type="button" className="btn danger task-foot-btn" onClick={() => onCancel(task.data)}
                     title={t("tasks.cancel")} aria-label={t("tasks.cancel")}><Icon name="x" size={15} /></button>
@@ -571,10 +552,9 @@ function ChannelSelect({ t, value, onChange, channels, error }: {
 }
 
 function ReadOnlyTask({ t, task, lng }: { t: (k: string, o?: Record<string, unknown>) => string; task: Task; lng: string }) {
-  const memory = task.kind !== "agent";
   return (
     <>
-      {!memory && <div className="field"><div className="lab">{t("tasks.fields.title")}</div><div>{task.title}</div></div>}
+      <div className="field"><div className="lab">{t("tasks.fields.title")}</div><div>{task.title}</div></div>
       <div className="field"><div className="lab">{t("tasks.fields.instruction")}</div>
         <div className="taskside-text">{task.instruction}</div></div>
       <div className="field"><div className="lab">{t("tasks.fields.schedule")}</div>
@@ -583,47 +563,15 @@ function ReadOnlyTask({ t, task, lng }: { t: (k: string, o?: Record<string, unkn
         <div>{task.nextRunAt ? dateTime(task.nextRunAt, lng) : t("tasks.paused")}</div>
         {task.status === "paused" && task.pauseReason && <div className="small err-t">{task.pauseReason}</div>}</div>
       <div className="field"><div className="lab">{t("tasks.fields.channel")}</div><div>{t(`channels.${task.channel}`, { defaultValue: task.channel })}</div></div>
-      {!memory && <div className="field"><div className="lab">{t("tasks.fields.model")}</div><div>{task.model ? task.model.name : t("tasks.model.default", { model: "—" })}</div></div>}
-      <div className="small muted taskside-preview">{memory ? t("tasks.panel.memoryHint") : t("tasks.panel.finishedHint")}</div>
+      <div className="field"><div className="lab">{t("tasks.fields.model")}</div><div>{task.model ? task.model.name : t("tasks.model.default", { model: "—" })}</div></div>
+      <div className="small muted taskside-preview">{t("tasks.panel.finishedHint")}</div>
     </>
   );
-}
-
-/** The outcome of a run of a memory task: the server stores counters, the text is ours. */
-function memorySummary(t: (k: string, o?: Record<string, unknown>) => string, s: string | null): string | null {
-  if (!s) return s;
-  // FTR.NAB.ADM-0001 R10: a second line names the chats read up to the limit
-  const nl = s.indexOf("\ntruncated:");
-  if (nl >= 0) {
-    let chats: Record<string, number> = {};
-    try {
-      const parsed: unknown = JSON.parse(s.slice(nl + "\ntruncated:".length));
-      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) chats = parsed as Record<string, number>;
-    } catch { /* the first line alone */ }
-    const list = Object.entries(chats).map(([chat, count]) => t("tasks.memory.truncatedChat", { chat, count })).join("; ");
-    const head = memorySummary(t, s.slice(0, nl)) ?? "";
-    return list ? head + "\n" + t("tasks.memory.truncated", { chats: list }) : head;
-  }
-  if (s === "rate_limited") return t("tasks.memory.rateLimited");
-  // FTR.NAB.CMN-0003 decision 53: the batches of an earlier run were still going
-  if (s === "busy") return t("tasks.memory.busy");
-  const collect = /^messages:(\d+) notes:(\d+)$/.exec(s);
-  if (collect) return t("tasks.memory.collected", { messages: Number(collect[1]), notes: Number(collect[2]) });
-  const items = /^items:(\d+)$/.exec(s);
-  if (items) return t("tasks.memory.items", { count: Number(items[1]) });
-  if (s === "nothing_to_remind") return t("tasks.memory.nothing");
-  if (s === "new:0" || s === "no_sources") return t("tasks.memory.nothingNew");
-  if (s.startsWith("paused:")) return t(`comm.tasks.paused.${s.slice(7)}`, { defaultValue: s });
-  return s;
 }
 
 /** The schedule in the user's language for common forms, the server's text otherwise. */
 function scheduleText(t: (k: string, o?: Record<string, unknown>) => string, task: Task, lng: string): string {
   const s = task.schedule;
-  // the collection runs at a minute of its own inside the interval: the interval is what the user chose
-  if (task.kind === "memory_collect" && task.settings?.interval) {
-    return t(`comm.tasks.intervals.${task.settings.interval}`) + (task.settings.roundTheClock ? "" : ", 8:00–20:00");
-  }
   if (s.kind === "once" && s.at) return t("tasks.once", { at: dateTime(s.at, lng) });
   return humanCron(t, s.cron ?? "") ?? s.human;
 }
@@ -653,7 +601,7 @@ function Runs({ task, lng }: { task: Task; lng: string }) {
         <div className="r" key={r.id}>
           <span>{dateTime(r.startedAt, lng)}</span>
           <span className={r.status === "succeeded" ? "ok-t" : r.status === "failed" ? "err-t" : "muted"}>{t(`tasks.run.${r.status}`)}</span>
-          <span className="t2" style={{ whiteSpace: "pre-line" }}>{r.errorText ?? (task.kind !== "agent" ? memorySummary(t, r.summary) : plainText(r.result ?? r.summary ?? "")) ?? ""}
+          <span className="t2" style={{ whiteSpace: "pre-line" }}>{r.errorText ?? plainText(r.result ?? r.summary ?? "") ?? ""}
             {r.manual && <span className="small muted"> · {t("tasks.run.manual")}</span>}
             {r.status === "succeeded" && r.notify === false && <span className="small muted"> · {t("tasks.run.suppressed")}</span>}
             {r.deliveryNote === "channel_unavailable" && <span className="small warn-t"> · {t("tasks.channelUnavailable")}</span>}

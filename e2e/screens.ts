@@ -10,11 +10,6 @@ export interface Screen {
   only?: "desktop" | "phone";
   /** The memory of communications is on (mock-comm). */
   comm?: boolean;
-  /** The type of the connection of the model of the collection (mock-collect-model); LiteLLM by default. */
-  collectModel?: "deepseek";
-  /** The muted groups of the collection (mock-muted-groups): "one" — a group is returned to the collection,
-   * "none" — the source is connected and nothing is returned. */
-  mutedGroups?: "one" | "none";
   /** What to do after the page has settled, before the shot. */
   act?: (page: Page) => Promise<void>;
 }
@@ -49,9 +44,9 @@ export const SCREENS: Screen[] = [
   { name: "sections", path: "/", only: "phone", act: click("Разделы") },
   // FTR.NAB.CMN-0005 design §4: in the administration the burger holds its sections
   { name: "admin-sections", path: "/admin/audit", only: "phone", act: click("Администрирование") },
-  // FTR.NAB.MEM-0002 R3, R5: the chat panel shows what the chosen subordinates owe without a filter of its own
-  { name: "chat-commitments-subordinates", path: "/", comm: true, only: "desktop", act: async (page) => {
-    await page.getByText("Прислать смету клиенту").waitFor();
+  // FTR.NAB.MEM-0002 R5: the chat panel shows the open commitments of the user from the memory plugin
+  { name: "chat-commitments", path: "/", comm: true, only: "desktop", act: async (page) => {
+    await page.getByText("Отправить смету на согласование").waitFor();
   } },
   { name: "tasks", path: "/tasks" },
   // FTR.NAB.TSK-0001 R1, R3: the task in the panel at the right, with its model and the runs
@@ -116,10 +111,6 @@ export const SCREENS: Screen[] = [
   // FTR.NAB.CMN-0001 design §3.10: a row of the audit opens its arguments and the
   // full error with the copy button
   { name: "admin-audit-open", path: "/admin/audit", act: async (page) => { await page.locator("tbody tr").first().click(); } },
-  // FTR.NAB.CMN-0003 qa UI-13: the explicit thinking off of the model of the collection, under the block «Сбор»
-  // FTR.NAB.MEM-0001 design §3.7: the usage of the memory of communications is a tab of its own
-  // FTR.NAB.MEM-0003 R8, design §3.6: the fourth chart «Compacted voice recordings» under the levels
-  // UI-13: a DeepSeek model of the collection gets the hint instead of the switch
   // FTR.NAB.CHAT-0001 design §3.4: a new connection — the models the provider lists and their prices
   { name: "admin-models-add", path: "/admin/models", act: async (page) => {
     await page.getByRole("button", { name: "Добавить подключение" }).click();

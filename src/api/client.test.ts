@@ -75,7 +75,7 @@ describe("an upload that reports its share", () => {
   it("stops the body on the signal and rejects as cancelled", async () => {
     useFake();
     const ctrl = new AbortController();
-    const done = api.upload("/api/v1/comm/meetings", new FormData(), () => {}, ctrl.signal);
+    const done = api.upload("/api/v1/attachments", new FormData(), () => {}, ctrl.signal);
     const xhr = FakeXHR.last!;
     ctrl.abort();
     await expect(done).rejects.toMatchObject({ name: "AbortError" });
