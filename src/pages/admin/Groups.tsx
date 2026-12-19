@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { Avatar, Icon, Modal, Switch, useToast } from "@green-on-grey/ui-kit";
+import { Avatar, Icon, Modal, SidePanel, Switch, useToast } from "@green-on-grey/ui-kit";
 import { api } from "../../api/client";
 import { adminKeys, useAdminCatalog, useAdminChannels, useAdminGroups, useModelConnections } from "../../api/queries";
 import type { AdminCatalogItem, AdminPlugin, AdminUser, Choice, GroupGrants, GroupMember, List, UserGroup } from "../../api/types";
@@ -200,19 +200,24 @@ function GroupPanel({ group, onClose, onDirty }: { group: UserGroup; onClose: ()
     tab === "mcp" ? c.type === "mcp" : tab === "skills" ? c.type === "skill" : tab === "contexts" ? c.type === "context" : false
   ) && (!readOnly || c.published));
   const title = (id: string) => catalog.data?.items.find((c) => c.id === id)?.title ?? id;
+  const subtitle = group.builtin === "admins" ? t("admin.groups.adminsHint") : group.builtin === "all" ? t("admin.groups.everyone")
+    : t("admin.groups.memberCount", { count: group.memberCount });
+  const footer = (
+    <>
+      {!group.builtin && <button className="btn ghost danger" onClick={() => setDeleting(true)}>{t("admin.groups.delete")}</button>}
+      <span className="spacer" />
+      {!readOnly && tab !== "members" && (
+        <button className="btn primary" disabled={!dirty || save.isPending} onClick={() => void trySave()}>{t("common.save")}</button>
+      )}
+    </>
+  );
   return (
-    <aside className="group-panel" aria-label={groupName(t, group)}>
-      <div className="row" style={{ justifyContent: "space-between", flexWrap: "nowrap" }}>
-        <div>
-          <h3 style={{ margin: 0 }}>{group.builtin && <Icon name="lock" size={14} />} {groupName(t, group)}</h3>
-          <div className="small muted">{group.builtin === "admins" ? t("admin.groups.adminsHint") : group.builtin === "all" ? t("admin.groups.everyone")
-            : t("admin.groups.memberCount", { count: group.memberCount })}</div>
+    <>
+      <SidePanel wide title={<>{group.builtin && <Icon name="lock" size={14} />} {groupName(t, group)}</>} subtitle={subtitle}
+        label={groupName(t, group)} onClose={onClose} footer={footer}>
+        <div className="mini-seg grp-tabs">
+          {TABS.map((x) => <button key={x} className={tab === x ? "on" : ""} aria-pressed={tab === x} onClick={() => setTab(x)}>{t(`admin.groups.${x}`)}</button>)}
         </div>
-        <button className="iconbtn" aria-label={t("common.close")} onClick={onClose}><Icon name="x" /></button>
-      </div>
-      <div className="mini-seg" style={{ display: "inline-flex", margin: "12px 0" }}>
-        {TABS.map((x) => <button key={x} className={tab === x ? "on" : ""} aria-pressed={tab === x} onClick={() => setTab(x)}>{t(`admin.groups.${x}`)}</button>)}
-      </div>
       {readOnly && tab !== "members" && <div className="hintbox small"><Icon name="lock" /><span>{t("admin.groups.adminsAll")}</span></div>}
       {tab === "members" && <Members group={group} />}
       {tab === "models" && (conns.data?.items ?? []).filter((c) => !readOnly || c.enabled).map((c) => (
@@ -260,13 +265,7 @@ function GroupPanel({ group, onClose, onDirty }: { group: UserGroup; onClose: ()
         </label>
       ))}
       {tab === "plugins" && (plugins.data?.items.length ?? 0) === 0 && <div className="small muted">{t("admin.plugins.empty")}</div>}
-      <div className="group-foot">
-        {!group.builtin && <button className="btn ghost danger" onClick={() => setDeleting(true)}>{t("admin.groups.delete")}</button>}
-        <span className="spacer" />
-        {!readOnly && tab !== "members" && (
-          <button className="btn primary" disabled={!dirty || save.isPending} onClick={() => void trySave()}>{t("common.save")}</button>
-        )}
-      </div>
+      </SidePanel>
       {confirm && (
         <Modal title={t("admin.groups.mcpRevokeTitle")} onClose={() => setConfirm(null)} footer={<>
           <button className="btn ghost" onClick={() => setConfirm(null)}>{t("common.cancel")}</button>
@@ -283,7 +282,7 @@ function GroupPanel({ group, onClose, onDirty }: { group: UserGroup; onClose: ()
           <p style={{ marginTop: 0 }}>{t("admin.groups.deleteText", { name: group.name, count: group.memberCount })}</p>
         </Modal>
       )}
-    </aside>
+    </>
   );
 }
 
