@@ -34,8 +34,8 @@ export function duration(fromIso: string, lng: string, now: Date = new Date()): 
   return "";
 }
 
-export function dateTime(iso: string, lng: string): string {
-  return new Intl.DateTimeFormat(lng, { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
+export function dateTime(iso: string, lng: string, timeZone?: string): string {
+  return new Intl.DateTimeFormat(lng, { dateStyle: "medium", timeStyle: "short", timeZone: timeZone || undefined }).format(new Date(iso));
 }
 
 export function bytes(n: number, lng: string): string {
