@@ -4,6 +4,7 @@ import { useSearchParams } from "react-router-dom";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { apiUrl } from "../../api/base";
+import { useSession } from "../../app/session";
 import { api, qs } from "../../api/client";
 import type { AuditEntry, List } from "../../api/types";
 import { intlLocale } from "../../lib/i18n";
@@ -51,6 +52,7 @@ function Detail({ label, text, copyLabel, onCopy }: { label: string; text: strin
  * error opens its details: the full text with a copy button (design §3.10). */
 export function AuditAdmin() {
   const { t, i18n } = useTranslation();
+  const { me } = useSession();
   const toast = useToast();
   const [params] = useSearchParams();
   const [agentKind, setAgentKind] = useState("");
@@ -119,7 +121,7 @@ export function AuditAdmin() {
                   >
                     <td className="small" style={{ whiteSpace: "normal" }}>
                       {detailed && <span style={{ display: "inline-block", transform: expanded ? "rotate(180deg)" : undefined }}><Icon name="down" size={12} className="muted" /></span>}{" "}
-                      {dateTime(e.at, lng)}
+                      {dateTime(e.at, lng, me.timezone)}
                     </td>
                     <td>{e.agent}<div className="small muted">{t(`admin.audit.kinds.${e.agentKind}`)}</div></td>
                     <td>{actor.name}{actor.note && <div className="small muted">{actor.note}</div>}</td>
