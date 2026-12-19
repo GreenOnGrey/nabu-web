@@ -995,7 +995,8 @@
       "kinds": {
         "all": "全部智能体",
         "personal": "个人",
-        "service": "服务"
+        "service": "服务",
+        "plugin": "插件"
       },
       "results": {
         "all": "任意结果",
@@ -1376,7 +1377,9 @@
       "discard": "不保存离开",
       "connectionOff": "该连接已关闭",
       "addChosen": "{count, plural, other {添加 # 位用户}}",
-      "moreMembers": "显示更多"
+      "moreMembers": "显示更多",
+      "plugins": "插件",
+      "pluginsHint": ""
     },
     "access": {
       "title": "访问权限",
@@ -1393,6 +1396,25 @@
       },
       "admin": "管理员",
       "deletedGroup": "已删除的组"
+    },
+    "plugins": {
+      "title": "插件",
+      "lead": "已安装插件：状态、启用和顶部栏顺序。",
+      "empty": "未安装插件。请使用安装器安装插件。",
+      "name": "插件",
+      "version": "版本",
+      "status": "状态",
+      "enabled": "已启用",
+      "open": "打开",
+      "statuses": {
+        "running": "运行中",
+        "disabled": "已禁用",
+        "error": "错误",
+        "incompatible": "不兼容"
+      },
+      "menuTitle": "顶部菜单顺序",
+      "menuLead": "移动项目；隐藏项目保留位置。",
+      "pluginChip": "插件"
     }
   },
   "errors": {
@@ -1612,7 +1634,16 @@
     "context_card_missing": "仓库中找不到卡片文件",
     "context_card_too_large": "卡片超过 10 KB",
     "context_secret_file": "仓库中包含环境文件或密钥，快照未被接受",
-    "context_read_only": "上下文为只读：请在仓库中修改"
+    "context_read_only": "上下文为只读：请在仓库中修改",
+    "plugin_not_found": "未找到插件",
+    "plugin_disabled": "插件已禁用",
+    "plugin_not_granted": "该插件对您不可用",
+    "plugin_unavailable": "插件服务不可用",
+    "plugin_incompatible": "插件与当前 Nabu 版本不兼容",
+    "plugin_tool_conflict": "两个插件声明了同名工具",
+    "plugin_job_unknown": "未知的插件任务类型",
+    "plugin_agent_not_allowed": "该插件无权调用此服务代理",
+    "invalid_menu_order": "菜单顺序无效"
   },
   "comm": {
     "lead": "助手了解的关于您和您工作往来的信息",
@@ -1968,5 +1999,9 @@
     },
     "unconfirmed": "未确认",
     "windowSource": "上下文窗口来源：{source}"
+  },
+  "plugins": {
+    "noAccess": "该部分不可用",
+    "loadFailed": "无法加载插件页面"
   }
 }

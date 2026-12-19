@@ -15,6 +15,7 @@ import { TasksPage } from "../pages/Tasks";
 import { MemoryPage } from "../pages/Memory";
 import { SpacePage } from "../pages/Space";
 import { ConnectionsPage } from "../pages/Connections";
+import { PluginRoute } from "../plugins/host";
 
 const AdminPage = lazy(() => import("../pages/admin/Admin").then((m) => ({ default: m.AdminPage })));
 
@@ -123,6 +124,7 @@ function Authenticated() {
         <Route path="memory" element={<MemoryPage />} />
         <Route path="space" element={<SpacePage />} />
         <Route path="connections" element={<ConnectionsPage />} />
+        <Route path="plugins/:pluginId/*" element={<PluginRoute />} />
         <Route path="admin/*" element={<Suspense fallback={<Loading />}><AdminPage /></Suspense>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
