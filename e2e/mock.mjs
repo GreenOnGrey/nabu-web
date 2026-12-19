@@ -299,6 +299,13 @@ function api(url, theme, comm) {
   }
   if (p === "/api/v1/space") return space;
   if (p === "/api/v1/space/files") return { items: files, nextCursor: null };
+  if (p === "/api/v1/space/tree") {
+    const section = url.searchParams.get("section") ?? "";
+    const path = url.searchParams.get("path") ?? "";
+    if (section !== "other" || path) return { items: [], totalBytes: 0, totalFiles: 0 };
+    const items = files.map((f) => ({ path: f.path, name: f.path.split("/").pop(), isDir: false, size: f.size, files: 0, modifiedAt: f.modifiedAt }));
+    return { items, totalBytes: files.reduce((n, f) => n + f.size, 0), totalFiles: files.length };
+  }
   if (p === "/api/v1/catalog") return { items: catalog };
   if (p === "/api/v1/channels") return { items: me().channels };
   if (p === "/api/v1/comm/state") return comm ? commOn : commState;
