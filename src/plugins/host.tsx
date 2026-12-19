@@ -3,7 +3,9 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Empty, Loading } from "@green-on-grey/ui-kit";
-import { api, request } from "../api/client";
+import { getInstance, loadRemote, registerRemotes } from "@module-federation/enhanced/runtime";
+import kitManifest from "@green-on-grey/ui-kit/manifest.json";
+import { api } from "../api/client";
 import { apiUrl } from "../api/base";
 import { csrfToken } from "../api/client";
 import type { AdminPlugin, PluginInfo } from "../api/types";
@@ -30,12 +32,44 @@ interface PluginModule {
   component?: PluginComponent;
 }
 
-/** Loads the ESM bundle declared by the plugin manifest (Module Federation-compatible entry). */
-export async function loadPluginComponent(entry: string): Promise<PluginComponent> {
+/** A remote name of Module Federation for a plugin id: DNS label to a JS identifier. */
+export function pluginRemoteName(pluginId: string): string {
+  return `nabu_plugin_${pluginId.replace(/[^a-zA-Z0-9_]/g, "_")}`;
+}
+
+/** The host and a plugin may share a kit only within the same major.minor version. */
+export function compatibleUIKit(required: string | undefined, host = kitManifest.version): boolean {
+  if (!required) return true;
+  const a = required.split(".");
+  const b = host.split(".");
+  return a[0] === b[0] && a[1] === b[1];
+}
+
+async function waitForFederationRuntime(timeoutMs = 5000) {
+  const started = Date.now();
+  while (!getInstance()) {
+    if (Date.now() - started > timeoutMs) throw new Error("Module Federation runtime is not initialized");
+    await new Promise((resolve) => setTimeout(resolve, 25));
+  }
+}
+
+/** Loads the Module Federation remote declared by the plugin manifest. The remote
+ * exposes "./routes"; React, Router, Query, i18next and @green-on-grey/ui-kit are
+ * singletons provided by the host (FTR.NAB.PLG-0001 R9). */
+export async function loadPluginComponent(pluginId: string, entry: string, requiredUIKit?: string): Promise<PluginComponent> {
   if (!entry) throw new Error("plugin has no UI entry");
-  const mod = (await import(/* @vite-ignore */ entry)) as PluginModule;
+  if (!compatibleUIKit(requiredUIKit)) {
+    throw new Error(`ui-kit ${requiredUIKit} is not compatible with host ui-kit ${kitManifest.version}`);
+  }
+  const url = new URL(entry, window.location.origin);
+  if (url.protocol !== "http:" && url.protocol !== "https:") throw new Error("plugin UI entry must be http(s)");
+  await waitForFederationRuntime();
+  const remote = pluginRemoteName(pluginId);
+  registerRemotes([{ name: remote, type: "module", entry: url.href } as never], { force: true });
+  const mod = await loadRemote<PluginModule>(`${remote}/routes`);
+  if (!mod) throw new Error("plugin remote did not expose ./routes");
   const c = mod.default ?? mod.routes ?? mod.component;
-  if (!c) throw new Error("UI module has no default component");
+  if (!c) throw new Error("the exposed routes module has no component");
   return c;
 }
 
@@ -47,22 +81,22 @@ export async function pluginApiFetch(path: string, init: RequestInit = {}): Prom
   return fetch(apiUrl(path), { ...init, method, headers, credentials: "include" });
 }
 
-function usePluginComponent(entry: string | undefined) {
+function usePluginComponent(pluginId: string | undefined, entry: string | undefined, requiredUIKit: string | undefined) {
   const [state, setState] = useState<{ loading: boolean; error: string | null; Component: PluginComponent | null }>({
     loading: Boolean(entry), error: null, Component: null,
   });
   useEffect(() => {
     let alive = true;
-    if (!entry) {
+    if (!pluginId || !entry) {
       setState({ loading: false, error: "plugin has no UI entry", Component: null });
       return;
     }
     setState({ loading: true, error: null, Component: null });
-    loadPluginComponent(entry)
+    loadPluginComponent(pluginId, entry, requiredUIKit)
       .then((C) => { if (alive) setState({ loading: false, error: null, Component: C }); })
       .catch((e: unknown) => { if (alive) setState({ loading: false, error: e instanceof Error ? e.message : String(e), Component: null }); });
     return () => { alive = false; };
-  }, [entry]);
+  }, [pluginId, entry, requiredUIKit]);
   return state;
 }
 
@@ -89,7 +123,7 @@ export function PluginRoute() {
   const cfg = useQuery({ queryKey: ["config"], queryFn: () => api.get<{ plugins?: PluginInfo[] }>("/api/v1/config"), staleTime: 30_000 });
   const plugin = cfg.data?.plugins?.find((p) => p.id === pluginId);
   const ctx = useHostContext(pluginId, false);
-  const comp = usePluginComponent(plugin?.ui.entry);
+  const comp = usePluginComponent(plugin?.id, plugin?.ui.entry, plugin?.ui.uiKit);
   if (cfg.isLoading) return <Loading />;
   if (!plugin) return <main className="main"><Empty icon="lock" title={t("plugins.noAccess")} /></main>;
   if (comp.loading) return <Loading />;
@@ -107,7 +141,7 @@ export function PluginAdminRoute() {
   const list = useQuery({ queryKey: ["admin", "plugins"], queryFn: () => api.get<{ items: AdminPlugin[] }>("/admin/api/v1/plugins") });
   const plugin = list.data?.items.find((p) => p.id === pluginId && p.enabled);
   const ctx = useHostContext(pluginId, true);
-  const comp = usePluginComponent(plugin?.uiEntry);
+  const comp = usePluginComponent(plugin?.id, plugin?.uiEntry, plugin?.uiKit);
   if (list.isLoading) return <Loading />;
   if (!plugin) return <Empty icon="lock" title={t("plugins.noAccess")} />;
   if (comp.loading) return <Loading />;
@@ -118,4 +152,4 @@ export function PluginAdminRoute() {
   return <C {...ctx} />;
 }
 
-export { request, errorText };
+export { errorText };
