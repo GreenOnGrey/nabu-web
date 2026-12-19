@@ -69,6 +69,7 @@ export interface AdminPlugin {
   error: string | null;
   enabled: boolean;
   adminPath: string | null;
+  adminLabelKey?: string | null;
   uiEntry: string;
 }
 
