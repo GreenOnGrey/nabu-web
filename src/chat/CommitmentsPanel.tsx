@@ -7,7 +7,7 @@ import { keys } from "../api/queries";
 import type { CommState } from "../api/types";
 import { Icon } from "@green-on-grey/ui-kit";
 import { errorText } from "../lib/errors";
-import { CommitmentGroups, CommitmentRow, useCommitments } from "../pages/memory/Commitments";
+import { CommitmentGroups, CommitmentRow, useCommitments } from "./commitments";
 import { PANEL_STORAGE_KEY } from "./commitmentsStorage";
 
 /** The server returns at most this many; the counter says "200+" then. */
@@ -37,7 +37,7 @@ function startOpen(): boolean {
 export function CommitmentsPanel() {
   const { t } = useTranslation();
   const [open, setOpen] = useState(startOpen);
-  const state = useQuery({ queryKey: keys.commState, queryFn: () => api.get<CommState>("/api/v1/comm/state") });
+  const state = useQuery({ queryKey: keys.commState, queryFn: () => api.get<CommState>("/api/v1/plugins/memory/comm/state") });
   const shown = Boolean(state.data?.allowed && state.data.consentAt);
   const navigate = useNavigate();
   const list = useCommitments(panelQuery(), shown);
@@ -77,10 +77,10 @@ export function CommitmentsPanel() {
         {list.isLoading && <div className="small muted cm-note">{t("common.loading")}</div>}
         {list.data && items.length === 0 && <div className="small muted cm-note">{t("chat.commitments.empty")}</div>}
         <CommitmentGroups items={items} row={(c) => (
-          <CommitmentRow key={c.id} c={c} layout="narrow" onTag={(tag) => navigate(`/memory?tab=comm&${tag.kind}=${tag.id}`)} />
+          <CommitmentRow key={c.id} c={c} layout="narrow" onTag={(tag) => navigate(`/plugins/memory?tab=comm&${tag.kind}=${tag.id}`)} />
         )} />
       </div>
-      <Link className="all" to="/memory?tab=commitments">{t("chat.commitments.all")}</Link>
+      <Link className="all" to="/plugins/memory?tab=commitments">{t("chat.commitments.all")}</Link>
     </aside>
   );
 }

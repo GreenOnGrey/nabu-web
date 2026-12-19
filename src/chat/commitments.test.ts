@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { COMMITMENT_DIRECTIONS, commitmentsQuery } from "./Commitments";
+import { COMMITMENT_DIRECTIONS, commitmentsQuery } from "./commitments";
 
 // FTR.NAB.MEM-0002 R5: the fourth segment of the direction of the Commitments tab.
 describe("FTR.NAB.MEM-0002 R5: the direction of the commitments", () => {

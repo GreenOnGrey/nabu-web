@@ -1,7 +1,7 @@
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
-import { qs, request } from "../../api/client";
-import type { CommTag, List } from "../../api/types";
+import { qs, request } from "../api/client";
+import type { CommTag, List } from "../api/types";
 import { Combobox, type ComboItem } from "@green-on-grey/ui-kit";
 
 /** The days of communication as the field of suggestions shows them, or nothing. */
@@ -14,7 +14,7 @@ const dayLabel = (t: TFunction, days?: number) => (days ? t("comm.days", { count
 export function TagPicker({ onPick }: { onPick: (tag: Pick<CommTag, "id" | "kind" | "label">) => void }) {
   const { t } = useTranslation();
   const load = async (q: string, signal: AbortSignal): Promise<ComboItem[]> => {
-    const path = (kind: "people" | "topics") => `/api/v1/comm/${kind}${qs({ q, limit: 8 })}`;
+    const path = (kind: "people" | "topics") => `/api/v1/plugins/memory/comm/${kind}${qs({ q, limit: 8 })}`;
     const [p, tp] = await Promise.all([
       request<List<CommTag>>("GET", path("people"), undefined, { signal }),
       request<List<CommTag>>("GET", path("topics"), undefined, { signal }),

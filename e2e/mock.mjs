@@ -309,7 +309,7 @@ const commitments = [
 // FTR.NAB.MEM-0003 R5: the commitment the confirmed proposal leaves in the note, with its person
 let meetingConfirmed = false;
 const savedMeetingCommitment = commitment("c9", "Прислать смету до пятницы", "theirs", "2026-11-20",
-  { person: cmPerson("p1"), origin: "meeting", noteId: "n5", noteTitle: "Согласование релиза 2.3", basisUrl: "/memory?tab=comm&note=n5&at=754" });
+  { person: cmPerson("p1"), origin: "meeting", noteId: "n5", noteTitle: "Согласование релиза 2.3", basisUrl: "/plugins/memory?tab=comm&note=n5&at=754" });
 const personEmail = { p1: "anna@example.com", p2: "ivan@example.com", p3: "" };
 const manyPersonNames = ["Анна Петрова", "Иван Соколов", "Мария Ли", "Пётр Орлов", "Лена Ким", "Олег Зайцев", "Даша Волкова", "Тимур Ахметов"];
 const commTags = (kind) => ({ items: commGraph.nodes.filter((n) => n.kind === kind).map(({ id, kind: k, label, notes, days }) => ({ id, kind: k, label, notes, days })) });
@@ -511,6 +511,10 @@ const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css
 
 http.createServer((req, res) => {
   const url = new URL(req.url, "http://x");
+  // The memory plugin talks through the plugin gateway (FTR.NAB.MEM-0004):
+  // its API paths carry the plugin id; the mock keeps one table of routes.
+  if (url.pathname.startsWith("/api/v1/plugins/memory/")) url.pathname = "/api/v1/" + url.pathname.slice("/api/v1/plugins/memory/".length);
+  if (url.pathname.startsWith("/admin/api/v1/plugins/memory/")) url.pathname = "/admin/api/v1/" + url.pathname.slice("/admin/api/v1/plugins/memory/".length);
   const cookie = (name) => new RegExp(`(?:^|; )${name}=([^;]*)`).exec(req.headers.cookie ?? "")?.[1];
   if (url.pathname === "/config.json") { res.writeHead(404); return res.end(); }
   if (url.pathname === "/api/v1/events") {
