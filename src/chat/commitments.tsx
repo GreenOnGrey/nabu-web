@@ -2,29 +2,16 @@ import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { api } from "../../api/client";
-import { keys } from "../../api/queries";
-import type { CommTag, Commitment, Conversation } from "../../api/types";
-import { errorText } from "../../lib/errors";
-import { intlLocale } from "../../lib/i18n";
-import { Empty, Icon, useToast } from "@green-on-grey/ui-kit";
-import { TagChip, dueText } from "./tags";
-import { TagPicker } from "./TagPicker";
+import { api } from "../api/client";
+import { keys } from "../api/queries";
+import type { CommTag, Commitment } from "../api/types";
+import { errorText } from "../lib/errors";
+import { intlLocale } from "../lib/i18n";
+import { Icon, useToast } from "@green-on-grey/ui-kit";
+import { TagChip, dueText } from "./commitmentTags";
 
 type Bucket = "overdue" | "today" | "week" | "later" | "undated" | "closed";
 const BUCKETS: Bucket[] = ["overdue", "today", "week", "later", "undated", "closed"];
-
-/** The segments of the direction (FTR.NAB.MEM-0002 R5): the fourth one is what the chosen subordinates owe. */
-export const COMMITMENT_DIRECTIONS = ["", "mine", "theirs", "subordinate"] as const;
-export type CommitmentDirection = (typeof COMMITMENT_DIRECTIONS)[number];
-
-/** The filter of the API of a direction, a state and one tag. */
-export function commitmentsQuery(direction: CommitmentDirection, state: "open" | "closed", filter: Pick<CommTag, "id" | "kind"> | null): string {
-  const query = new URLSearchParams({ state });
-  if (direction) query.set("direction", direction);
-  if (filter) query.set(filter.kind === "person" ? "person" : "topic", filter.id);
-  return query.toString();
-}
 
 const day = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
@@ -48,7 +35,7 @@ export function useCommitments(query: string, enabled = true) {
     queryKey: keys.commitments(query),
     enabled,
     queryFn: async (): Promise<Grouped[]> => {
-      const r = await api.get<{ items: Commitment[] }>(`/api/v1/commitments?${query}`);
+      const r = await api.get<{ items: Commitment[] }>(`/api/v1/plugins/memory/commitments?${query}`);
       const now = new Date();
       return r.items.map((c) => ({ c, bucket: bucketOf(c, now) }));
     },
@@ -76,7 +63,7 @@ export function useCommitmentActions() {
   const toast = useToast();
   const { t } = useTranslation();
   return useMutation({
-    mutationFn: ({ id, ...body }: { id: string; state?: Commitment["state"]; due?: string | null }) => api.patch<Commitment>(`/api/v1/commitments/${id}`, body),
+    mutationFn: ({ id, ...body }: { id: string; state?: Commitment["state"]; due?: string | null }) => api.patch<Commitment>(`/api/v1/plugins/memory/commitments/${id}`, body),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["commitments"] });
       qc.invalidateQueries({ queryKey: ["comm"] });
@@ -134,7 +121,7 @@ export function CommitmentRow({ c, onTag, layout = "full", chatPath = (id) => `/
         )}
         {!compact && (
           <span className="links">
-            {c.noteId && <Link to={`/memory?tab=comm&note=${c.noteId}`}>{c.noteTitle}</Link>}
+            {c.noteId && <Link to={`/plugins/memory?tab=comm&note=${c.noteId}`}>{c.noteTitle}</Link>}
             {c.basisUrl && c.origin !== "meeting" && <a href={c.basisUrl} target="_blank" rel="noreferrer">{t("comm.source")} <Icon name="ext" size={11} /></a>}
             {c.state === "open" && <button type="button" className="linkish" onClick={() => act.mutate({ id: c.id, state: "cancelled" })}>{t("comm.cm.cancel")}</button>}
           </span>
@@ -156,49 +143,5 @@ export function CommitmentRow({ c, onTag, layout = "full", chatPath = (id) => `/
         </button>
       )}
     </div>
-  );
-}
-
-/** The Commitments tab (design §3.6): by due day, with the direction and the
- * state as segments and one field of the person or the topic — the field of the
- * Communications tab (design §3.4): a choice of one kind replaces the other. */
-export function CommitmentsTab({ onTag, subordinates }: { onTag: (tag: CommTag) => void; subordinates: boolean }) {
-  const { t } = useTranslation();
-  const [direction, setDirection] = useState<CommitmentDirection>("");
-  const [state, setState] = useState<"open" | "closed">("open");
-  // FTR.NAB.MEM-0002 R3: nothing is owed by the subordinates while the block is off, so its filter is not offered
-  const directions = subordinates ? COMMITMENT_DIRECTIONS : COMMITMENT_DIRECTIONS.filter((d) => d !== "subordinate");
-  // the picked filter keeps its own label: the list of the field is the last eight of the source, not the whole set
-  const [filter, setFilter] = useState<Pick<CommTag, "id" | "kind" | "label"> | null>(null);
-  const list = useCommitments(commitmentsQuery(direction, state, filter));
-  const items = list.data ?? [];
-  const convs = useQuery({ queryKey: keys.conversations(false), queryFn: () => api.get<{ items: Conversation[] }>("/api/v1/conversations?archived=false") });
-  const mainId = convs.data?.items.find((x) => x.kind === "main")?.id;
-  const chatPath = (id: string) => (id === mainId ? "/" : `/chat/${id}`);
-  return (
-    <>
-      <div className="ctlrow" style={{ marginBottom: 12 }}>
-        <div className="mini-seg">
-          {directions.map((d) => (
-            <button key={d || "all"} className={direction === d ? "on" : ""} aria-pressed={direction === d} onClick={() => setDirection(d)}>{t(`comm.cm.filter.${d || "all"}`)}</button>
-          ))}
-        </div>
-        <div className="mini-seg">
-          {(["open", "closed"] as const).map((s) => (
-            <button key={s} className={state === s ? "on" : ""} aria-pressed={state === s} onClick={() => setState(s)}>{t(`comm.cm.filter.${s}`)}</button>
-          ))}
-        </div>
-        <TagPicker onPick={setFilter} />
-      </div>
-      {filter && (
-        <div className="tgs cm-filter">
-          <TagChip tag={filter} removeLabel={t("comm.removeFilter")} onRemove={() => setFilter(null)} />
-          {list.data && <span className="small muted">{t("chat.commitments.count", { count: items.length })}</span>}
-        </div>
-      )}
-      {list.error && <div className="err-text">{errorText(t, list.error)}</div>}
-      {list.data && items.length === 0 && <Empty icon="check" title={t(direction === "subordinate" && state === "open" ? "comm.cm.emptySubordinate" : state === "open" ? "comm.cm.empty" : "comm.cm.emptyClosed")} />}
-      <CommitmentGroups items={items} row={(c) => <CommitmentRow key={c.id} c={c} onTag={onTag} chatPath={chatPath} />} />
-    </>
   );
 }

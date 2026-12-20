@@ -158,12 +158,12 @@ function RowActions({ item, section, office, onDelete, onView, onEdit }: {
   const { t } = useTranslation();
   const e = item as SpaceEntry;
   return (
-    <>
+    <span className="file-actions">
       {!item.isDir && <PreviewButton e={e} office={office} onOpen={() => onView(spaceAttachment(e))} />}
-      {!item.isDir && <a className="iconbtn" title={t("space.download")} href={contentUrl(item.path)}><Icon name="download" size={15} /></a>}
-      {item.isDir && section === "skills" && item.path.split("/").length === 3 && <button className="iconbtn" title={t("space.skillEdit")} onClick={() => onEdit({ name: item.name, description: "", valid: true })}><Icon name="edit" size={15} /></button>}
-      {!item.readOnly && <button className="iconbtn" title={t("common.delete")} onClick={() => onDelete(e)}><Icon name="trash" size={15} /></button>}
-    </>
+      {!item.isDir && <a className="iconbtn" title={t("space.download")} aria-label={t("space.download")} href={contentUrl(item.path)}><Icon name="download" size={15} /></a>}
+      {item.isDir && section === "skills" && item.path.split("/").length === 3 && <button className="iconbtn" title={t("space.skillEdit")} aria-label={t("space.skillEdit")} onClick={() => onEdit({ name: item.name, description: "", valid: true })}><Icon name="edit" size={15} /></button>}
+      {!item.readOnly && <button className="iconbtn" title={t("common.delete")} aria-label={t("common.delete")} onClick={() => onDelete(e)}><Icon name="trash" size={15} /></button>}
+    </span>
   );
 }
 
@@ -180,7 +180,8 @@ function PreviewButton({ e, office, onOpen }: { e: SpaceEntry; office: boolean; 
   const { t } = useTranslation();
   const kind = previewKind({ fileName: e.name }, office);
   if (!kind) return null;
-  return <button className="iconbtn" title={t("space.preview", { name: e.name })} onClick={onOpen}><Icon name={previewIcon(kind)} size={15} /></button>;
+  const label = t("space.preview", { name: e.name });
+  return <button className="iconbtn" title={label} aria-label={label} onClick={onOpen}><Icon name={previewIcon(kind)} size={15} /></button>;
 }
 
 function SkillModal({ skill, onClose, onSaved }: { skill: OwnSkill | null; onClose: () => void; onSaved: () => void }) {

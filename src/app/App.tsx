@@ -12,9 +12,9 @@ import { Shell } from "./Shell";
 import { LoginPage } from "../pages/Login";
 import { ChatPage } from "../chat/ChatPage";
 import { TasksPage } from "../pages/Tasks";
-import { MemoryPage } from "../pages/Memory";
 import { SpacePage } from "../pages/Space";
 import { ConnectionsPage } from "../pages/Connections";
+import { PluginRoute } from "../plugins/host";
 
 const AdminPage = lazy(() => import("../pages/admin/Admin").then((m) => ({ default: m.AdminPage })));
 
@@ -83,17 +83,6 @@ function Authenticated() {
         qc.invalidateQueries({ queryKey: ["tasks"] });
         qc.invalidateQueries({ queryKey: ["taskRuns"] });
       }),
-      onEvent("memory.changed", inv(["memories"])),
-      // FTR.NAB.CMN-0003: the memory of communications
-      onEvent("comm.changed", inv(["comm"])),
-      onEvent("commitments.changed", () => {
-        qc.invalidateQueries({ queryKey: ["commitments"] });
-        qc.invalidateQueries({ queryKey: ["comm"] });
-      }),
-      onEvent("comm.collect", () => {
-        qc.invalidateQueries({ queryKey: ["comm"] });
-        qc.invalidateQueries({ queryKey: keys.memoryTasks });
-      }),
       onEvent("agent.updated", inv(keys.agent)),
       onEvent("space.state", () => {
         qc.invalidateQueries({ queryKey: keys.space });
@@ -129,9 +118,9 @@ function Authenticated() {
         <Route index element={<ChatPage />} />
         <Route path="chat/:id" element={<ChatPage />} />
         <Route path="tasks" element={<TasksPage />} />
-        <Route path="memory" element={<MemoryPage />} />
         <Route path="space" element={<SpacePage />} />
         <Route path="connections" element={<ConnectionsPage />} />
+        <Route path="plugins/:pluginId/*" element={<PluginRoute />} />
         <Route path="admin/*" element={<Suspense fallback={<Loading />}><AdminPage /></Suspense>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

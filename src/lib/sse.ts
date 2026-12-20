@@ -8,13 +8,11 @@ export const EVENT_TYPES = [
   // FTR.NAB.CHAT-0001 R3: the fill of the context of a conversation
   "conversation.context",
   "task.created", "task.updated", "task.run.finished",
-  "memory.changed", "agent.updated", "connections.changed",
+  "agent.updated", "connections.changed",
   // FTR.NAB.CMN-0002 tech §3
   "confirmation.created", "confirmation.resolved", "conversation.unread", "access.changed", "restore.requested",
   // FTR.NAB.CMN-0004 tech §2: a turn waits for the pod of the agent
   "agent.state",
-  // FTR.NAB.CMN-0003 tech §3.5: the memory of communications
-  "comm.changed", "commitments.changed", "comm.collect",
   // FTR.NAB.CHAT-0005 tech §«Событие в админке»: a withdrawal, a publication or a grant revocation
   "catalog.changed",
 ] as const;

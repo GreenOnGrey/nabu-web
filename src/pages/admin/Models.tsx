@@ -85,6 +85,18 @@ export function ModelsAdmin() {
             {c.options.scope && <> · {c.options.scope}</>}
             {c.refreshedAt && <> · {t("admin.models.refreshedAt", { when: dateTime(c.refreshedAt, intlLocale(i18n.language)) })}</>}
           </div>
+          <div className="row" style={{ gap: 8, alignItems: "center", marginTop: 6 }}>
+            <span className="small muted">{t("admin.models.thinkingOffMethod")}:</span>
+            {c.type === "openai_compatible" ? (
+              <select className="sel" aria-label={t("admin.models.thinkingOffMethod")} value={c.thinkingOffMethod ?? "chat-template"}
+                onChange={(e) => patch.mutate({ id: c.id, body: { thinkingOffMethod: e.target.value } })}>
+                <option value="chat-template">{t("admin.models.thinkingOffChatTemplate")}</option>
+                <option value="reasoning-effort">{t("admin.models.thinkingOffReasoningEffort")}</option>
+              </select>
+            ) : (
+              <span className="small">{c.type === "gigachat" ? t("admin.models.thinkingOffGigachat") : t("admin.models.thinkingOffProvider")}</span>
+            )}
+          </div>
           <ModelRows conn={c} check={checks[c.id]} onSwitchOff={(m, cap) => switchOff(c, m, cap)} />
           {c.discovered.length > 0 && (
             <div className="model-new">
@@ -277,11 +289,12 @@ function AddConnection({ types, onClose }: { types: ModelConnectionList["types"]
   const [manual, setManual] = useState("");
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [edits, setEdits] = useState<Record<string, CapsPatch>>({});
+  const [thinkingOffMethod, setThinkingOffMethod] = useState<"chat-template" | "reasoning-effort">("chat-template");
   const preset = types.find((x) => x.type === type);
   const options = type === "gigachat" ? { scope } : type === "zai" ? { endpoint } : {};
   const ids = modelIds(picked, manual);
   const body = () => ({ type, name, baseUrl: type === "openai_compatible" ? baseUrl : baseUrl || preset?.baseUrl || "", apiKey, options,
-    models: refsOf(ids, edits) });
+    models: refsOf(ids, edits), ...(type === "openai_compatible" ? { thinkingOffMethod } : {}) });
   const discover = useMutation({
     mutationFn: () => api.post<{ listed: boolean; models: ModelDef[] }>("/admin/api/v1/model-connections/discover", body()),
     onSuccess: (d) => setPicked(new Set(d.models.filter(usableModel).map((m) => m.id))),
@@ -342,6 +355,18 @@ function AddConnection({ types, onClose }: { types: ModelConnectionList["types"]
           <div className="field" style={{ gridColumn: "1 / -1" }}><label htmlFor="c-url">{t("admin.models.baseUrl")}</label>
             <input id="c-url" className="inp" value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} placeholder="http://litellm:4000/v1" /></div>
         )}
+        <div className="field" style={{ gridColumn: "1 / -1" }}>
+          <label htmlFor="c-thinking">{t("admin.models.thinkingOffMethod")}</label>
+          {type === "openai_compatible" ? (
+            <select id="c-thinking" className="inp" value={thinkingOffMethod} onChange={(e) => setThinkingOffMethod(e.target.value as "chat-template" | "reasoning-effort")}>
+              <option value="chat-template">{t("admin.models.thinkingOffChatTemplate")}</option>
+              <option value="reasoning-effort">{t("admin.models.thinkingOffReasoningEffort")}</option>
+            </select>
+          ) : (
+            <div className="small muted">{type === "gigachat" ? t("admin.models.thinkingOffGigachat") : t("admin.models.thinkingOffProvider")}</div>
+          )}
+          <div className="hint">{t("admin.models.thinkingOffHint")}</div>
+        </div>
       </div>
       <div className="field">
         <div className="row" style={{ justifyContent: "space-between" }}>

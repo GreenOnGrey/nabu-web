@@ -25,6 +25,52 @@ export interface PublicConfig {
   version: string;
   /** Documents and spreadsheets open in the preview (FTR.NAB.CHAT-0003 R22). */
   previewOffice?: boolean;
+  /** FTR.NAB.PLG-0001: enabled plugins available to the user and the top bar order. */
+  plugins?: PluginInfo[];
+  menu?: PluginMenuItem[];
+}
+
+export interface PluginSection {
+  key: string;
+  path?: string;
+  labelKey: string;
+  icon?: string;
+  order?: number;
+}
+
+export interface PluginInfo {
+  id: string;
+  name: string;
+  version: string;
+  ui: {
+    entry: string;
+    uiKit: string;
+    sections: PluginSection[];
+    adminSections: PluginSection[];
+  };
+}
+
+export interface PluginMenuItem {
+  key: string;
+  href: string;
+  labelKey?: string;
+  label?: string;
+  kind: "core" | "plugin";
+  pluginId?: string;
+}
+
+export interface AdminPlugin {
+  id: string;
+  name: string;
+  version: string;
+  apiVersion: string;
+  uiKit: string;
+  status: "running" | "disabled" | "error" | "incompatible";
+  error: string | null;
+  enabled: boolean;
+  adminPath: string | null;
+  adminLabelKey?: string | null;
+  uiEntry: string;
 }
 
 /** A channel in the Connections of a user (FTR.NAB.CMN-0002 tech §3). */
@@ -211,15 +257,6 @@ export interface Message {
   createdAt: string;
 }
 
-export interface Memory {
-  id: string;
-  text: string;
-  source: "agent" | "user";
-  pinned: boolean;
-  createdAt: string;
-  updatedAt: string;
-}
-
 export interface TaskSchedule {
   kind: "once" | "cron";
   at?: string;
@@ -240,11 +277,8 @@ export interface Task {
   pauseReason: string | null;
   lastRun: { at: string; status: string; summary: string | null; error?: string | null } | null;
   createdAt: string;
-  /** FTR.NAB.CMN-0003 R14: agent — created in the chat; the rest are prepared memory tasks. */
-  kind: "agent" | "memory_collect" | "memory_digest_day" | "memory_digest_week";
-  pauseKind: "user" | "source_access" | "budget" | "archived" | null;
-  /** the settings of a memory task */
-  settings?: { interval?: "15m" | "1h" | "4h" | "1d"; roundTheClock?: boolean };
+  /** Agent tasks are the only tasks of the core; memory tasks live in the memory plugin. */
+  kind: "agent";
   /** FTR.NAB.TSK-0001 R1: the model of the task; null — the model of the agent at the moment of a run. */
   model: TaskModel | null;
 }
@@ -268,16 +302,6 @@ export interface CommTag {
   /** the days of communication with the person or on the topic (FTR.NAB.MEM-0001 R20) */
   days?: number;
   notes?: number;
-}
-
-export interface CommMessage {
-  id: string;
-  author: string;
-  sentAt: string | null;
-  title: string;
-  url: string;
-  /** a key message of a compacted record (FTR.NAB.MEM-0001 R6) */
-  key?: boolean;
 }
 
 export interface Commitment {
@@ -304,120 +328,10 @@ export interface Commitment {
   closeBasisUrl?: string;
 }
 
-export interface CommNote {
-  id: string;
-  title: string;
-  excerpt: string;
-  source: string;
-  /** the item of the source; for a meeting — the id of the recording (FTR.NAB.MEM-0003 R4) */
-  itemId: string;
-  firstAt: string;
-  lastAt: string;
-  timePrecision: "minute" | "day";
-  messageCount: number;
-  people: CommTag[];
-  topics: CommTag[];
-  openCommitments: number;
-  userEdited: boolean;
-  /** the level of the record and its period (FTR.NAB.MEM-0001 R1, R17; FTR.NAB.MEM-0003 R4) */
-  level: "day" | "week" | "month" | "thread" | "meeting";
-  periodFrom: string;
-  periodTo: string;
-  /** the days of communication of the record */
-  days: number;
-  /** the thread, the chat or the last message — one link of the record in its source */
-  sourceUrl: string;
-  /** how many records the compaction merged into this one, and when (null — not compacted) */
-  compactedFrom: number | null;
-  compactedAt: string | null;
-  summary?: string;
-  appended?: { at: string; text: string }[];
-  messages?: CommMessage[];
-  commitments?: Commitment[];
-}
-
-export interface CommGraph {
-  nodes: { id: string; kind: "person" | "topic"; label: string; notes: number; links: number; days: number }[];
-  edges: { a: string; b: string; notes: number; days: number }[];
-  totalNodes: number;
-  totalEdges: number;
-}
-
-export interface CommSource {
-  itemId: string;
-  source: string;
-  title: string;
-  connected: boolean;
-  enabled: boolean;
-}
-
 export interface CommState {
-  /** the administrator allows the function now */
+  /** the administrator allows the memory of communications now */
   allowed: boolean;
-  /** the tabs are shown: allowed, or switched off with something collected to see (R24) */
-  available: boolean;
   consentAt: string | null;
-  /** the retention in months of the monthly records and the mail threads (FTR.NAB.MEM-0001 R16) */
-  retentionMonths: number;
-  /** the same retention in days: the version before #42 */
-  retentionDays: number;
-  /** the last night the compaction of the user worked (FTR.NAB.MEM-0001 R17) */
-  compact: { lastAt: string | null };
-  semantic: boolean;
-  sources: CommSource[];
-  /** the block of the collection settings (FTR.NAB.MEM-0002 R3): off or on and how many people are chosen */
-  subordinates: { enabled: boolean; count: number };
-  /** the recordings of meetings: available now and how many are in the queue (FTR.NAB.MEM-0003 R1, R2) */
-  meetings: { enabled: boolean; active: number; queued: number };
-  collect: {
-    status: "off" | "active" | "paused";
-    pauseKind: Task["pauseKind"];
-    nextRunAt: string | null;
-    backfill: { done: number; total: number } | null;
-    budgetUsedPct: number;
-  };
-  counts: { notes: number; openCommitments: number };
-}
-
-export interface CollectSettings {
-  sources: { itemId: string; source: string }[];
-  interval: "15m" | "1h" | "4h" | "1d";
-  roundTheClock: boolean;
-  exclusions: { senders: string[]; folders: string[]; chats: string[] };
-  /** FTR.NAB.ADM-0001 R8: the muted groups of VK Teams collected all the same. */
-  includeMuted?: string[];
-  /** FTR.NAB.MEM-0002 R3: the people whose promises the collection reports as «subordinates». */
-  subordinates: Subordinates;
-}
-
-/** The block «Commitments of subordinates»: a switch and up to 20 people with an email. */
-export interface Subordinates {
-  enabled: boolean;
-  people: Subordinate[];
-}
-
-export interface Subordinate {
-  id: string;
-  email: string;
-  name?: string;
-}
-
-export interface DigestSettings {
-  time: string;
-  days?: number[];
-  weekday?: number;
-  channel: string;
-}
-
-export interface MemoryTask {
-  kind: "collect" | "digest_day" | "digest_week";
-  enabled: boolean;
-  taskId: string | null;
-  status: "off" | "active" | "paused";
-  pauseKind: Task["pauseKind"];
-  nextRunAt: string | null;
-  lastRun: Task["lastRun"];
-  settings: CollectSettings & DigestSettings;
 }
 
 export interface DigestCard {
@@ -435,143 +349,6 @@ export interface DigestCard {
     noteId: string;
     url: string;
   }[];
-}
-
-export interface CommAdminSettings {
-  enabled: boolean;
-  /** the retention of the monthly records and the mail threads in months (FTR.NAB.MEM-0001 R16) */
-  retentionMonths: number;
-  /** the same retention in days: the version before */
-  retentionDays: number;
-  model: { connectionId: string; model: string } | null;
-  /** the model of the compaction; null — the model of the collection (FTR.NAB.MEM-0001 R14, R25) */
-  compactModel: { connectionId: string; model: string } | null;
-  embeddings: { connectionId: string; model: string } | null;
-  monthlyLimitUsd: number;
-  /** the time of a run of the collector and the threads of a batch set by the administrator; null — the
-   * value of the installation in `defaults` (FTR.NAB.CMN-0003 tech, decision 52) */
-  runTimeoutMinutes: number | null;
-  batchThreads: number | null;
-  defaults: { runTimeoutMinutes: number; batchThreads: number };
-  /** how the collection and the compaction switch the thinking off: the provider's own parameter, a way of an
-   * OpenAI-compatible connection, or "allow" — no parameter, the default of the provider; null — the default of
-   * the connection type (FTR.NAB.CMN-0003 tech, decision 58; FTR.NAB.MEM-0001 tech, decision 23) */
-  thinkingOff: "provider" | "chat-template" | "reasoning-effort" | "allow" | null;
-  /** the database has the vector extension; the chosen model of embeddings resolves */
-  vectorsAvailable: boolean;
-  semantic: boolean;
-}
-
-/** The records of a user by level (FTR.NAB.MEM-0001 R25; FTR.NAB.MEM-0003 R8). */
-export interface CommLevels { day: number; week: number; month: number; thread: number; meeting: number }
-
-/** A month of the memory of communications in the administration (FTR.NAB.MEM-0001 R25, R26, tech §4). */
-export interface CommUsage {
-  month: string;
-  monthlyLimitUsd: number;
-  enabledUsers: number;
-  activeUsers: number;
-  notes: number;
-  costUsd: number;
-  cost: { collect: number; compact: number; meetings: number };
-  /** FTR.NAB.MEM-0003 R8: the recordings of meetings of the month, numbers only */
-  meetings: { count: number; minutes: number; costUsd: number; failed: number };
-  compaction: {
-    charsIn: number;
-    charsOut: number;
-    /** characters in to characters out, one decimal; null until the first compaction */
-    ratio: number | null;
-    ok: number;
-    failed: number;
-    lastNightAt: string | null;
-    brokenUsers: number;
-  };
-  levels: CommLevels;
-  commitments: { open: number; closedInMonth: number; overdue: number };
-  collect: {
-    outcomes: { ok: number; busy: number; rate_limited: number; source_access: number; timeout: number; error: number };
-    messagesBySource: { itemId: string; source: string; title: string; messages: number }[];
-  };
-  items: CommUsageRow[];
-}
-
-export interface CommUsageRow {
-  userId: string;
-  email: string;
-  notes: number;
-  levels: CommLevels;
-  runs: number;
-  lastCollect: { at: string; outcome: string } | null;
-  costUsd: number;
-  costCollect: number;
-  costCompact: number;
-  limitUsedPct: number;
-  lastCompactAt: string | null;
-  compactBroken: boolean;
-  openCommitments: number;
-  /** FTR.NAB.MEM-0003 R8: the recordings of meetings of the user and their minutes */
-  meetings: number;
-  meetingMinutes: number;
-}
-
-/** A day of the charts of the usage (FTR.NAB.MEM-0001 R26; FTR.NAB.MEM-0003 R8). */
-export interface CommUsageDay {
-  day: string;
-  costCollect: number;
-  costCompact: number;
-  messages: number;
-  created: number;
-  levels: CommLevels;
-  meetings: { records: number; minutes: number };
-}
-
-/** A recording of a meeting (FTR.NAB.MEM-0003 tech §3). */
-export interface Meeting {
-  id: string;
-  title: string;
-  status: "queued" | "transcribing" | "summarizing" | "ready" | "failed" | "cancelled";
-  position: number;
-  meetingAt: string;
-  queuedAt: string;
-  startedAt?: string;
-  finishedAt?: string;
-  durationSeconds: number;
-  language: string;
-  audioSize: number;
-  audioMime: string;
-  engine?: string;
-  model?: string;
-  errorClass?: string;
-  noteId?: string | null;
-  proposals: MeetingProposal[];
-  costUsd: number;
-  createdAt: string;
-}
-
-/** A commitment the model found in a meeting; saved only after the user confirms it (FTR.NAB.MEM-0003 R5). */
-export interface MeetingProposal {
-  index: number;
-  text: string;
-  owe: "mine" | "person";
-  personName?: string;
-  personEmail?: string | null;
-  /** the person is among the chosen subordinates: the server saves the direction itself */
-  subordinate?: boolean;
-  due?: string | null;
-  /** the second of the recording */
-  at?: number;
-  saved: boolean;
-  skipped: boolean;
-}
-
-/** One confirmed proposal of a meeting (FTR.NAB.MEM-0003 tech §3). */
-export interface MeetingCommitmentItem {
-  proposalIndex: number;
-  text: string;
-  owe: "mine" | "person";
-  personId?: string;
-  personName?: string;
-  due?: string;
 }
 
 export interface TaskRun {
@@ -887,6 +664,8 @@ export interface ModelConnection {
   checkedAt: string | null;
   refreshedAt: string | null;
   createdAt: string;
+  /** how an OpenAI-compatible connection switches thinking off (FTR.NAB.MEM-0004 R5) */
+  thinkingOffMethod?: "chat-template" | "reasoning-effort" | null;
 }
 
 export interface Choice {
@@ -1041,7 +820,7 @@ export interface UsageGroup {
 export interface AuditEntry {
   id: number;
   at: string;
-  agentKind: "personal" | "service";
+  agentKind: "personal" | "service" | "plugin";
   agent: string;
   userEmail: string | null;
   clientName: string | null;
@@ -1073,6 +852,7 @@ export interface GroupGrants {
   defaultModel: Choice | null;
   channels: string[];
   catalogItems: string[];
+  plugins?: string[];
 }
 
 export interface UserGroup {

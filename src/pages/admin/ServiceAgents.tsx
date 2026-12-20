@@ -151,7 +151,7 @@ function AgentForm({ agent, onClose }: { agent: ServiceAgent | null; onClose: ()
 
 function Runs({ name, onClose }: { name: string; onClose: () => void }) {
   const { t, i18n } = useTranslation();
-  const runs = useQuery({ queryKey: ["admin", "runs", name], queryFn: () => api.get<List<Run>>(`/admin/api/v1/service-agents/${name}/runs?limit=50`) });
+  const runs = useQuery({ queryKey: ["admin", "runs", name], queryFn: () => api.get<List<Run>>(`/admin/api/v1/service-agents/${name}/runs?limit=20`) });
   return (
     <Modal wide title={t("admin.service-agents.runsOf", { name })} onClose={onClose}>
       {runs.data?.items.length === 0 && <div className="muted">{t("admin.service-agents.noRuns")}</div>}

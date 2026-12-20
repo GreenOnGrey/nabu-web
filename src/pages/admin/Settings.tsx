@@ -2,11 +2,11 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api } from "../../api/client";
-import type { Harness } from "../../api/types";
+import type { AdminPlugin, Harness, PluginMenuItem } from "../../api/types";
 import { errorText } from "../../lib/errors";
 import { bytes } from "../../lib/format";
 import { intlLocale } from "../../lib/i18n";
-import { Icon, Modal, useToast } from "@green-on-grey/ui-kit";
+import { Icon, Modal, Switch, useToast } from "@green-on-grey/ui-kit";
 
 interface Archive { retentionDays: number; willPurge?: number }
 /** The model of live dictation (FTR.NAB.CHAT-0007 R8): absent when the deployment serves none. */
@@ -84,6 +84,7 @@ export function SettingsAdmin() {
         </div>
       )}
       <SpaceSettings />
+      <PluginsSettings />
       {confirm && (
         <Modal title={t("admin.settings.confirmTitle")} onClose={() => setConfirm(null)} footer={<>
           <button className="btn ghost" onClick={() => setConfirm(null)}>{t("common.cancel")}</button>
@@ -171,6 +172,97 @@ function SpaceSettings() {
           <p style={{ marginTop: 0 }}>{t("admin.settings.spaceWillDelete", { files: preview.total.files, bytes: bytes(preview.total.bytes, lng) })}</p>
         </Modal>
       )}
+    </>
+  );
+}
+
+/** FTR.NAB.PLG-0001 R1, R3: installed plugins, their status and the top bar order. */
+function PluginsSettings() {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const toast = useToast();
+  const list = useQuery({ queryKey: ["admin", "plugins"], queryFn: () => api.get<{ items: AdminPlugin[] }>("/admin/api/v1/plugins") });
+  const menu = useQuery({ queryKey: ["admin", "plugins", "menu"], queryFn: () => api.get<{ items: PluginMenuItem[] }>("/admin/api/v1/settings/menu") });
+  const toggle = useMutation({
+    mutationFn: (p: AdminPlugin) => api.patch<AdminPlugin>(`/admin/api/v1/plugins/${p.id}`, { enabled: !p.enabled }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin", "plugins"] });
+      qc.invalidateQueries({ queryKey: ["admin", "plugins", "menu"] });
+      qc.invalidateQueries({ queryKey: ["config"] });
+    },
+    onError: (e) => toast({ kind: "error", title: errorText(t, e) }),
+  });
+  const [order, setOrder] = useState<string[] | null>(null);
+  const items = menu.data?.items ?? [];
+  const current = order ?? items.map((x) => x.key);
+  const move = (i: number, d: number) => {
+    const next = [...current];
+    const j = i + d;
+    if (j < 0 || j >= next.length) return;
+    [next[i], next[j]] = [next[j], next[i]];
+    setOrder(next);
+  };
+  const saveOrder = useMutation({
+    mutationFn: () => api.put("/admin/api/v1/settings/menu", { order: current }),
+    onSuccess: () => {
+      setOrder(null);
+      qc.invalidateQueries({ queryKey: ["admin", "plugins", "menu"] });
+      qc.invalidateQueries({ queryKey: ["config"] });
+      toast({ kind: "ok", title: t("common.saved") });
+    },
+    onError: (e) => toast({ kind: "error", title: errorText(t, e) }),
+  });
+  const label = (it: PluginMenuItem) => it.kind === "core" ? t(`nav.${it.key}`) : t(it.labelKey ?? "", { defaultValue: it.label || it.key });
+  return (
+    <>
+      <div className="svc" style={{ maxWidth: 760, marginTop: 14 }}>
+        <div className="h"><Icon name="plug" /><b>{t("admin.plugins.title")}</b></div>
+        <div style={{ padding: 14 }}>
+          <p className="small t2" style={{ marginTop: 0 }}>{t("admin.plugins.lead")}</p>
+          {list.data?.items.length === 0 && <div className="muted">{t("admin.plugins.empty")}</div>}
+          {list.data && list.data.items.length > 0 && (
+            <div style={{ overflowX: "auto" }}>
+              <table className="t">
+                <thead><tr><th>{t("admin.plugins.name")}</th><th>{t("admin.plugins.version")}</th><th>{t("admin.plugins.status")}</th><th>{t("admin.plugins.enabled")}</th><th /></tr></thead>
+                <tbody>
+                  {list.data.items.map((p) => (
+                    <tr key={p.id} style={p.enabled ? undefined : { opacity: 0.6 }}>
+                      <td><b>{p.name}</b><div className="small muted mono">{p.id}</div></td>
+                      <td className="small">{p.version || "—"}</td>
+                      <td><span className={`small ${p.status === "running" ? "ok-t" : p.status === "error" || p.status === "incompatible" ? "err-t" : "muted"}`}>
+                        {t(`admin.plugins.statuses.${p.status}`, { defaultValue: p.status })}
+                      </span>{p.error && <div className="small muted">{p.error}</div>}</td>
+                      <td><Switch on={p.enabled} onChange={() => toggle.mutate(p)} disabled={p.status === "incompatible"} label={t("admin.plugins.enabled")} /></td>
+                      <td>{p.enabled && p.adminPath && <a className="btn sm" href={`/admin/plugins/${p.id}`}>{t("admin.plugins.open")}</a>}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
+      <div className="svc" style={{ maxWidth: 760, marginTop: 14 }}>
+        <div className="h"><Icon name="grid" /><b>{t("admin.plugins.menuTitle")}</b></div>
+        <div style={{ padding: 14 }}>
+          <p className="small t2" style={{ marginTop: 0 }}>{t("admin.plugins.menuLead")}</p>
+          <ul className="order" style={{ listStyle: "none", padding: 0, margin: 0 }}>
+            {current.map((key, i) => {
+              const it = items.find((x) => x.key === key);
+              return (
+                <li key={key} style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 0", borderBottom: "1px solid var(--border)" }}>
+                  <span style={{ flex: 1 }}>{it ? label(it) : key}{it?.kind === "plugin" && <span className="chip" style={{ marginLeft: 6 }}>{t("admin.plugins.pluginChip")}</span>}</span>
+                  <button className="iconbtn sm-ic" aria-label={t("admin.groups.up")} disabled={i === 0} onClick={() => move(i, -1)}>▲</button>
+                  <button className="iconbtn sm-ic" aria-label={t("admin.groups.down")} disabled={i === current.length - 1} onClick={() => move(i, 1)}>▼</button>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="row" style={{ justifyContent: "flex-end", marginTop: 12 }}>
+            <button className="btn primary" disabled={order === null || saveOrder.isPending} onClick={() => saveOrder.mutate()}>{t("common.save")}</button>
+          </div>
+        </div>
+      </div>
     </>
   );
 }

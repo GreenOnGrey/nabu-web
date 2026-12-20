@@ -16,8 +16,8 @@ import { ChannelsAdmin } from "./Channels";
 import { GroupAgentsAdmin } from "./GroupAgents";
 import { AgentPodsAdmin } from "./AgentPods";
 import { SettingsAdmin } from "./Settings";
-import { CommAdmin } from "./Comm";
 import { SandboxImagesAdmin } from "./SandboxImages";
+import { PluginAdminRoute } from "../../plugins/host";
 
 
 /** The administration panel (R33–R34, design §2): for platform administrators only. */
@@ -46,8 +46,8 @@ export function AdminPage() {
           <Route path="channels" element={<ChannelsAdmin />} />
           <Route path="group-agents" element={<GroupAgentsAdmin />} />
           <Route path="agent-pods" element={<AgentPodsAdmin />} />
-          <Route path="comm" element={<CommAdmin />} />
           <Route path="settings" element={<SettingsAdmin />} />
+          <Route path="plugins/:pluginId/*" element={<PluginAdminRoute />} />
           <Route path="*" element={<Navigate to={adminPath("users")} replace />} />
         </Routes>
       </main>

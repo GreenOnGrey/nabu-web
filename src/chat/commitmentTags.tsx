@@ -1,0 +1,22 @@
+import { Icon } from "@green-on-grey/ui-kit";
+import type { CommTag } from "../api/types";
+
+/** A person or a topic (FTR.NAB.CMN-0003 design §1, decision 19): a neutral
+ * chip with a green person icon or a violet hash — the colour is on the icon
+ * only and is not the only sign. */
+export function TagChip({ tag, onClick, onRemove, removeLabel }: {
+  tag: Pick<CommTag, "kind" | "label">; onClick?: () => void; onRemove?: () => void; removeLabel?: string;
+}) {
+  const cls = `tg ${tag.kind === "person" ? "p" : "t"}`;
+  const body = <><Icon name={tag.kind === "person" ? "user" : "hash"} size={12} />{tag.label}</>;
+  return (
+    <span className={cls}>
+      {onClick ? <button type="button" className="tg-b" onClick={onClick}>{body}</button> : body}
+      {onRemove && <button type="button" className="tg-x" onClick={onRemove} aria-label={removeLabel}><Icon name="x" size={11} /></button>}
+    </span>
+  );
+}
+
+export function dueText(due: string, lng: string): string {
+  return new Intl.DateTimeFormat(lng, { day: "numeric", month: "short", weekday: "short", timeZone: "UTC" }).format(new Date(due + "T00:00:00Z"));
+}

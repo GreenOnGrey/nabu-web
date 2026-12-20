@@ -6,8 +6,8 @@ import { keys } from "../api/queries";
 import type { Commitment, DigestCard } from "../api/types";
 import { intlLocale } from "../lib/i18n";
 import { Icon } from "@green-on-grey/ui-kit";
-import { useCommitmentActions } from "../pages/memory/Commitments";
-import { TagChip, dueText } from "../pages/memory/tags";
+import { useCommitmentActions } from "./commitments";
+import { TagChip, dueText } from "./commitmentTags";
 
 /** The digest of commitments in the web chat (FTR.NAB.CMN-0003 R16, design
  * §3.9): a card with checkboxes instead of the text other channels get. The
@@ -17,7 +17,7 @@ export function DigestCardView({ card }: { card: DigestCard }) {
   const { t, i18n } = useTranslation();
   const lng = intlLocale(i18n.language);
   const act = useCommitmentActions();
-  const all = useQuery({ queryKey: keys.commitments("state=all"), queryFn: () => api.get<{ items: Commitment[] }>("/api/v1/commitments?state=all"), retry: false });
+  const all = useQuery({ queryKey: keys.commitments("state=all"), queryFn: () => api.get<{ items: Commitment[] }>("/api/v1/plugins/memory/commitments?state=all"), retry: false });
   const now = new Map(all.data?.items.map((c) => [c.id, c]));
   const late = card.items.filter((i) => i.group === "overdue").length;
   return (
@@ -39,7 +39,7 @@ export function DigestCardView({ card }: { card: DigestCard }) {
               <span className="dir">{t(`comm.cm.${it.direction}`)}</span>
               <span className="what">{it.text}</span>
               <span className="links">
-                {person && <Link to={`/memory?tab=comm&person=${person.id}`} className="plain"><TagChip tag={person} /></Link>}
+                {person && <Link to={`/plugins/memory?tab=comm&person=${person.id}`} className="plain"><TagChip tag={person} /></Link>}
                 {it.url && <a href={it.url} target="_blank" rel="noreferrer">{t("comm.source")} <Icon name="ext" size={11} /></a>}
               </span>
             </span>
