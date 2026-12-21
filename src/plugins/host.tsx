@@ -73,6 +73,20 @@ export async function loadPluginComponent(pluginId: string, entry: string, requi
   return c;
 }
 
+/** Loads a plugin chat card renderer exported by the UI module (FTR.NAB.DSH-0002 R4). */
+export async function loadPluginCard(pluginId: string, entry: string, exportName: string, requiredUIKit?: string): Promise<ComponentType<Record<string, unknown>>> {
+  if (!entry) throw new Error("plugin has no UI entry");
+  if (!compatibleUIKit(requiredUIKit)) throw new Error(`ui-kit ${requiredUIKit} is not compatible with host ui-kit ${kitManifest.version}`);
+  const url = new URL(entry, window.location.origin);
+  if (url.protocol !== "http:" && url.protocol !== "https:") throw new Error("plugin UI entry must be http(s)");
+  await waitForFederationRuntime();
+  const remote = pluginRemoteName(pluginId);
+  registerRemotes([{ name: remote, type: "module", entry: url.href } as never], { force: true });
+  const mod = await loadRemote<{ default?: ComponentType<Record<string, unknown>> }>(`${remote}/${exportName.replace(/^\.\//, "")}`);
+  if (!mod?.default) throw new Error("plugin card renderer has no component");
+  return mod.default;
+}
+
 export async function pluginApiFetch(path: string, init: RequestInit = {}): Promise<Response> {
   const method = (init.method ?? "GET").toUpperCase();
   const headers = new Headers(init.headers);

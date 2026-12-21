@@ -18,6 +18,7 @@ import { intlLocale } from "../lib/i18n";
 import { llmErrorText, transientLLMError } from "../lib/llm";
 import { useEvent } from "../lib/sse";
 import { DigestCardView } from "./DigestCard";
+import { PluginCardView } from "./PluginCard";
 
 // The adapter of the chat of Nabu (FTR.NAB.CMN-0005 R12, tech §4): the requests,
 // the events and the turning of the answers of the API into the view types of
@@ -101,12 +102,13 @@ export function toChatMessage(t: TFunction, m: Message, wait: AgentWait | null, 
     const name = m.clientName ?? m.channel.replace(/^client:/, "");
     return { ...base, role: "assistant", variant: "notice", text: m.text, mark: { icon: "plug", text: name.replace(/^./, (c) => c.toUpperCase()) } };
   }
-  const digest = m.card?.type === "digest";
+  const pluginCard = m.card && "pluginId" in m.card ? m.card : null;
+  const digest = m.card && "type" in m.card && m.card.type === "digest" ? m.card : null;
   return {
-    ...base, role: "assistant", text: digest ? "" : m.text, mark: channelMark(t, m), hint: m.model ?? undefined,
+    ...base, role: "assistant", text: digest || pluginCard ? "" : m.text, mark: channelMark(t, m), hint: m.model ?? undefined,
     steps: (m.toolSteps ?? []).map((s) => ({ id: s.id, text: stepText(t, s), title: s.summary, status: s.status, subagents: s.subagents })),
-    // FTR.NAB.CMN-0003 tech §3.5: the digest of commitments is drawn instead of the text
-    content: digest && m.card ? <DigestCardView card={m.card} /> : undefined,
+    // FTR.NAB.DSH-0002 R4: plugin cards are rendered by the UI module of the plugin
+    content: pluginCard ? <PluginCardView card={pluginCard} /> : digest ? <DigestCardView card={digest} /> : undefined,
     // FTR.NAB.CHAT-0001 R33: the files the agent sent
     attachments: chatAttachments(m),
     error: m.status === "failed" && m.errorClass ? { text: llmErrorText(t, m.errorClass), transient: transientLLMError(m.errorClass) } : undefined,
