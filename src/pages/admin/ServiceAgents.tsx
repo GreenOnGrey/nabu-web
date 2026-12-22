@@ -8,7 +8,7 @@ import { errorText } from "../../lib/errors";
 import { intlLocale } from "../../lib/i18n";
 import { bytes, dateTime } from "../../lib/format";
 import { ProxyChips } from "./SandboxProxies";
-import { Icon, Modal, Switch } from "@green-on-grey/ui-kit";
+import { Icon, Modal, Select, Switch } from "@green-on-grey/ui-kit";
 
 /** Service agents (R15–R17, design §3.8): the table and the configuration form, the run log. */
 export function ServiceAgentsAdmin() {
@@ -95,22 +95,20 @@ function AgentForm({ agent, onClose }: { agent: ServiceAgent | null; onClose: ()
     </>}>
       <div className="form-grid">
         <div className="field"><label htmlFor="sa-name">{t("admin.service-agents.name")}</label><input id="sa-name" className="inp mono" disabled={!!agent} value={f.name} onChange={(e) => set("name", e.target.value)} placeholder="report-builder" /></div>
-        <div className="field"><label htmlFor="sa-h">Harness</label>
-          <select id="sa-h" className="inp" value={f.harness} onChange={(e) => set("harness", e.target.value)}>
-            {(harnesses.data?.items ?? [{ name: "pi" }]).map((h) => <option key={h.name} value={h.name}>{h.name === "pi" ? "Pi" : h.name}</option>)}
-          </select></div>
+        <div className="field"><label>Harness</label>
+          <Select value={f.harness} label="Harness" onChange={(harness) => set("harness", harness)}
+            options={(harnesses.data?.items ?? [{ name: "pi" }]).map((h) => ({ value: h.name, label: h.name === "pi" ? "Pi" : h.name }))} /></div>
       </div>
       <div className="field"><label htmlFor="sa-d">{t("admin.service-agents.purpose")}</label><input id="sa-d" className="inp" value={f.description} onChange={(e) => set("description", e.target.value)} /></div>
       <div className="form-grid">
-        <div className="field"><label htmlFor="sa-m">{t("admin.service-agents.model")}</label>
-          <select id="sa-m" className="inp" value={`${f.model.connectionId}|${f.model.model}`} onChange={(e) => { const [connectionId, model] = e.target.value.split("|"); set("model", { connectionId, model, thinking: "off" }); }}>
-            <option value="|">—</option>
-            {models.map(({ c, m }) => <option key={`${c.id}|${m.id}`} value={`${c.id}|${m.id}`}>{c.name} · {m.id}</option>)}
-          </select></div>
-        <div className="field"><label htmlFor="sa-t">{t("admin.models.thinking")}</label>
-          <select id="sa-t" className="inp" value={f.model.thinking ?? "off"} onChange={(e) => set("model", { ...f.model, thinking: e.target.value })}>
-            {levels.map((l) => <option key={l} value={l}>{t(`admin.models.levels.${l}`, { defaultValue: l })}</option>)}
-          </select></div>
+        <div className="field"><label>{t("admin.service-agents.model")}</label>
+          <Select value={`${f.model.connectionId}|${f.model.model}`} label={t("admin.service-agents.model")}
+            onChange={(value) => { const [connectionId, model] = value.split("|"); set("model", { connectionId, model, thinking: "off" }); }}
+            options={[{ value: "|", label: "—" }, ...models.map(({ c, m }) => ({ value: `${c.id}|${m.id}`, label: `${c.name} · ${m.id}` }))]} /></div>
+        <div className="field"><label>{t("admin.models.thinking")}</label>
+          <Select value={f.model.thinking ?? "off"} label={t("admin.models.thinking")}
+            onChange={(thinking) => set("model", { ...f.model, thinking })}
+            options={levels.map((l) => ({ value: l, label: t(`admin.models.levels.${l}`, { defaultValue: l }) }))} /></div>
       </div>
       <div className="field"><label htmlFor="sa-i">{t("admin.service-agents.instructions")}</label><textarea id="sa-i" className="inp" rows={4} value={f.instructions} onChange={(e) => set("instructions", e.target.value)} /></div>
       <div className="field"><label>{t("admin.service-agents.skills")}</label><Chips all={[...new Set([...skills, ...f.skills])]} selected={f.skills} onChange={(v) => set("skills", v)} /></div>
@@ -124,13 +122,15 @@ function AgentForm({ agent, onClose }: { agent: ServiceAgent | null; onClose: ()
         <div className="hint">{t(`admin.service-agents.workspaceHints.${f.workspace}`)}</div></div>
       {f.workspace === "nabu" && (
         // FTR.NAB.CMN-0008 R6, design §3.5: the image the agent runs its commands in
-        <div className="field"><label htmlFor="sa-prof">{t("admin.service-agents.profile")}</label>
-          <select id="sa-prof" className="inp" value={f.workspaceProfile ?? ""} onChange={(e) => set("workspaceProfile", e.target.value || undefined)}>
-            <option value="">{t("admin.service-agents.profileDefault", { profile: profiles.data?.assignments.defaults.service ?? "base" })}</option>
-            {(profiles.data?.profiles ?? []).filter((p) => p.state === "ready" || !!p.imageDigest).map((p) => (
-              <option key={p.name} value={p.name}>{p.name}{p.kind === "custom" ? ` · ${t("admin.sandbox-images.kindCustom")}` : ""}</option>
-            ))}
-          </select>
+        <div className="field"><label>{t("admin.service-agents.profile")}</label>
+          <Select value={f.workspaceProfile ?? ""} label={t("admin.service-agents.profile")}
+            onChange={(value) => set("workspaceProfile", value || undefined)}
+            options={[
+              { value: "", label: t("admin.service-agents.profileDefault", { profile: profiles.data?.assignments.defaults.service ?? "base" }) },
+              ...(profiles.data?.profiles ?? []).filter((p) => p.state === "ready" || !!p.imageDigest).map((p) => ({
+                value: p.name, label: `${p.name}${p.kind === "custom" ? ` · ${t("admin.sandbox-images.kindCustom")}` : ""}`,
+              })),
+            ]} />
           <div className="hint">{t("admin.service-agents.profileHint")}</div></div>
       )}
       {f.workspace === "nabu" && (

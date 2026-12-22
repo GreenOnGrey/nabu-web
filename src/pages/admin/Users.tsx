@@ -11,7 +11,7 @@ import { errorText } from "../../lib/errors";
 import { intlLocale } from "../../lib/i18n";
 import { dateTime, relativeTime } from "../../lib/format";
 import { useEvent } from "../../lib/sse";
-import { Avatar, Icon, Modal, Switch, useToast } from "@green-on-grey/ui-kit";
+import { Avatar, Icon, Modal, Select, Switch, useToast } from "@green-on-grey/ui-kit";
 import { adminPath } from "./paths";
 import { channelLabel } from "./Channels";
 import { groupName } from "./groupName";
@@ -391,11 +391,9 @@ function UserAccess({ id }: { id: string }) {
           </span>
         ))}
         {otherGroups.length > 0 && (
-          <select className="inp" style={{ width: "auto" }} value="" aria-label={t("admin.access.addToGroup")}
-            onChange={(e) => { if (e.target.value) set.mutate([...ownGroupIds, e.target.value]); }}>
-            <option value="">{t("admin.access.addToGroup")}</option>
-            {otherGroups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
-          </select>
+          <Select value="" label={t("admin.access.addToGroup")}
+            onChange={(groupId) => { if (groupId) set.mutate([...ownGroupIds, groupId]); }}
+            options={[{ value: "", label: t("admin.access.addToGroup") }, ...otherGroups.map((g) => ({ value: g.id, label: g.name }))]} />
         )}
       </div>
       <div className="access-grid">
