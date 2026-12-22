@@ -95,6 +95,11 @@ function Authenticated() {
         qc.invalidateQueries({ queryKey: keys.channels });
         qc.invalidateQueries({ queryKey: keys.me });
       }),
+      onEvent("plugins.changed", () => {
+        qc.invalidateQueries({ queryKey: keys.config });
+        qc.invalidateQueries({ queryKey: ["admin", "plugins"] });
+        qc.invalidateQueries({ queryKey: ["admin", "plugins", "menu"] });
+      }),
       onReconnect(() => qc.invalidateQueries()),
     ];
     return () => {

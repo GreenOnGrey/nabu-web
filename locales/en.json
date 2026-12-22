@@ -1253,7 +1253,9 @@
       },
       "menuTitle": "Top bar menu order",
       "menuLead": "Drag or move items with arrows; hidden items keep their place.",
-      "pluginChip": "plugin"
+      "pluginChip": "plugin",
+      "refresh": "Refresh",
+      "refreshed": "Plugin updated: {name} {version}"
     },
     "dashboards": {
       "title": "Dashboards"
@@ -1544,6 +1546,7 @@
   },
   "plugins": {
     "noAccess": "Section is not available",
-    "loadFailed": "Could not load the plugin screen"
+    "loadFailed": "Could not load the plugin screen",
+    "retry": "Retry"
   }
 }

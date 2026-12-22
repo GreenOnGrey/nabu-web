@@ -42,6 +42,7 @@ export interface PluginInfo {
   id: string;
   name: string;
   version: string;
+  revision?: string;
   ui: {
     entry: string;
     uiKit: string;
@@ -72,6 +73,7 @@ export interface AdminPlugin {
   id: string;
   name: string;
   version: string;
+  revision?: string;
   apiVersion: string;
   uiKit: string;
   status: "running" | "disabled" | "error" | "incompatible";
