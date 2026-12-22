@@ -192,6 +192,16 @@ function PluginsSettings() {
     },
     onError: (e) => toast({ kind: "error", title: errorText(t, e) }),
   });
+  const refresh = useMutation({
+    mutationFn: (p: AdminPlugin) => api.post<AdminPlugin>(`/admin/api/v1/plugins/${p.id}/refresh`),
+    onSuccess: (p) => {
+      qc.invalidateQueries({ queryKey: ["admin", "plugins"] });
+      qc.invalidateQueries({ queryKey: ["admin", "plugins", "menu"] });
+      qc.invalidateQueries({ queryKey: ["config"] });
+      toast({ kind: "ok", title: t("admin.plugins.refreshed", { name: p.name, version: p.version }) });
+    },
+    onError: (e) => toast({ kind: "error", title: errorText(t, e) }),
+  });
   const [order, setOrder] = useState<string[] | null>(null);
   const items = menu.data?.items ?? [];
   const current = order ?? items.map((x) => x.key);
@@ -233,7 +243,14 @@ function PluginsSettings() {
                         {t(`admin.plugins.statuses.${p.status}`, { defaultValue: p.status })}
                       </span>{p.error && <div className="small muted">{p.error}</div>}</td>
                       <td><Switch on={p.enabled} onChange={() => toggle.mutate(p)} disabled={p.status === "incompatible"} label={t("admin.plugins.enabled")} /></td>
-                      <td>{p.enabled && p.adminPath && <a className="btn sm" href={`/admin/plugins/${p.id}`}>{t("admin.plugins.open")}</a>}</td>
+                      <td>
+                        <div className="row" style={{ gap: 6, justifyContent: "flex-end" }}>
+                          <button type="button" className="btn sm" disabled={refresh.isPending} onClick={() => refresh.mutate(p)}>
+                            {t("admin.plugins.refresh")}
+                          </button>
+                          {p.enabled && p.adminPath && <a className="btn sm" href={`/admin/plugins/${p.id}`}>{t("admin.plugins.open")}</a>}
+                        </div>
+                      </td>
                     </tr>
                   ))}
                 </tbody>

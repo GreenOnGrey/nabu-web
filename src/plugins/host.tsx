@@ -37,6 +37,40 @@ export function pluginRemoteName(pluginId: string): string {
   return `nabu_plugin_${pluginId.replace(/[^a-zA-Z0-9_]/g, "_")}`;
 }
 
+/** A remote name unique to one UI revision: MF runtime must not reuse an old
+ * module after a plugin update in the same browser session. */
+function pluginRevisionRemoteName(pluginId: string, version?: string, revision?: string, attempt = 0): string {
+  const tag = [version || "dev", revision || "0", String(attempt)].join("_").replace(/[^a-zA-Z0-9_]/g, "_");
+  return `${pluginRemoteName(pluginId)}__${tag}`;
+}
+
+function pluginEntryUrl(entry: string, version?: string, revision?: string, attempt = 0): URL {
+  const url = new URL(entry, window.location.origin);
+  if (url.protocol !== "http:" && url.protocol !== "https:") throw new Error("plugin UI entry must be http(s)");
+  url.searchParams.set("v", version || "dev");
+  if (revision) url.searchParams.set("r", revision);
+  if (attempt > 0) url.searchParams.set("retry", String(attempt));
+  return url;
+}
+
+async function loadRemoteModule<T>(pluginId: string, entry: string, version: string | undefined, revision: string | undefined, expose: string): Promise<T> {
+  const remote = pluginRevisionRemoteName(pluginId, version, revision);
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const url = pluginEntryUrl(entry, version, revision, attempt);
+    const name = attempt === 0 ? remote : pluginRevisionRemoteName(pluginId, version, revision, attempt);
+    try {
+      registerRemotes([{ name, type: "module", entry: url.href } as never], { force: true });
+      const mod = await loadRemote<T>(`${name}/${expose}`);
+      if (mod) return mod;
+      lastError = new Error("plugin remote returned no module");
+    } catch (e) {
+      lastError = e;
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error(String(lastError));
+}
+
 /** A plugin declares the minimum ui-kit it was built against (FTR.NAB.PLG-0001 R9).
  * Inside one major the host may be newer than the plugin: minor versions only add
  * to the contract. A plugin that needs a newer minor than the host is incompatible. */
@@ -63,17 +97,14 @@ async function waitForFederationRuntime(timeoutMs = 5000) {
 /** Loads the Module Federation remote declared by the plugin manifest. The remote
  * exposes "./routes"; React, Router, Query, i18next and @green-on-grey/ui-kit are
  * singletons provided by the host (FTR.NAB.PLG-0001 R9). */
-export async function loadPluginComponent(pluginId: string, entry: string, requiredUIKit?: string): Promise<PluginComponent> {
+export async function loadPluginComponent(pluginId: string, entry: string, requiredUIKit?: string, version?: string, revision?: string): Promise<PluginComponent> {
   if (!entry) throw new Error("plugin has no UI entry");
   if (!compatibleUIKit(requiredUIKit)) {
     throw new Error(`plugin requires ui-kit ${requiredUIKit}, host has ui-kit ${kitManifest.version}`);
   }
-  const url = new URL(entry, window.location.origin);
-  if (url.protocol !== "http:" && url.protocol !== "https:") throw new Error("plugin UI entry must be http(s)");
+  pluginEntryUrl(entry, version, revision);
   await waitForFederationRuntime();
-  const remote = pluginRemoteName(pluginId);
-  registerRemotes([{ name: remote, type: "module", entry: url.href } as never], { force: true });
-  const mod = await loadRemote<PluginModule>(`${remote}/routes`);
+  const mod = await loadRemoteModule<PluginModule>(pluginId, entry, version, revision, "routes");
   if (!mod) throw new Error("plugin remote did not expose ./routes");
   const c = mod.default ?? mod.routes ?? mod.component;
   if (!c) throw new Error("the exposed routes module has no component");
@@ -81,15 +112,12 @@ export async function loadPluginComponent(pluginId: string, entry: string, requi
 }
 
 /** Loads a plugin chat card renderer exported by the UI module (FTR.NAB.DSH-0002 R4). */
-export async function loadPluginCard(pluginId: string, entry: string, exportName: string, requiredUIKit?: string): Promise<ComponentType<Record<string, unknown>>> {
+export async function loadPluginCard(pluginId: string, entry: string, exportName: string, requiredUIKit?: string, version?: string, revision?: string): Promise<ComponentType<Record<string, unknown>>> {
   if (!entry) throw new Error("plugin has no UI entry");
   if (!compatibleUIKit(requiredUIKit)) throw new Error(`plugin requires ui-kit ${requiredUIKit}, host has ui-kit ${kitManifest.version}`);
-  const url = new URL(entry, window.location.origin);
-  if (url.protocol !== "http:" && url.protocol !== "https:") throw new Error("plugin UI entry must be http(s)");
+  pluginEntryUrl(entry, version, revision);
   await waitForFederationRuntime();
-  const remote = pluginRemoteName(pluginId);
-  registerRemotes([{ name: remote, type: "module", entry: url.href } as never], { force: true });
-  const mod = await loadRemote<{ default?: ComponentType<Record<string, unknown>> }>(`${remote}/${exportName.replace(/^\.\//, "")}`);
+  const mod = await loadRemoteModule<{ default?: ComponentType<Record<string, unknown>> }>(pluginId, entry, version, revision, exportName.replace(/^\.\//, ""));
   if (!mod?.default) throw new Error("plugin card renderer has no component");
   return mod.default;
 }
@@ -102,7 +130,7 @@ export async function pluginApiFetch(path: string, init: RequestInit = {}): Prom
   return fetch(apiUrl(path), { ...init, method, headers, credentials: "include" });
 }
 
-function usePluginComponent(pluginId: string | undefined, entry: string | undefined, requiredUIKit: string | undefined) {
+function usePluginComponent(pluginId: string | undefined, entry: string | undefined, requiredUIKit: string | undefined, version?: string, revision?: string, retry = 0) {
   const [state, setState] = useState<{ loading: boolean; error: string | null; Component: PluginComponent | null }>({
     loading: Boolean(entry), error: null, Component: null,
   });
@@ -113,11 +141,11 @@ function usePluginComponent(pluginId: string | undefined, entry: string | undefi
       return;
     }
     setState({ loading: true, error: null, Component: null });
-    loadPluginComponent(pluginId, entry, requiredUIKit)
+    loadPluginComponent(pluginId, entry, requiredUIKit, version, retry > 0 ? `${revision || "0"}_${retry}` : revision)
       .then((C) => { if (alive) setState({ loading: false, error: null, Component: C }); })
       .catch((e: unknown) => { if (alive) setState({ loading: false, error: e instanceof Error ? e.message : String(e), Component: null }); });
     return () => { alive = false; };
-  }, [pluginId, entry, requiredUIKit]);
+  }, [pluginId, entry, requiredUIKit, version, revision, retry]);
   return state;
 }
 
@@ -141,15 +169,21 @@ function useHostContext(pluginId: string, admin: boolean): PluginHostContext {
 export function PluginRoute() {
   const { pluginId = "" } = useParams();
   const { t } = useTranslation();
-  const cfg = useQuery({ queryKey: ["config"], queryFn: () => api.get<{ plugins?: PluginInfo[] }>("/api/v1/config"), staleTime: 30_000 });
+  const [retry, setRetry] = useState(0);
+  const cfg = useQuery({ queryKey: ["config"], queryFn: () => api.get<{ plugins?: PluginInfo[] }>("/api/v1/config"), staleTime: 0 });
   const plugin = cfg.data?.plugins?.find((p) => p.id === pluginId);
   const ctx = useHostContext(pluginId, false);
-  const comp = usePluginComponent(plugin?.id, plugin?.ui.entry, plugin?.ui.uiKit);
+  const comp = usePluginComponent(plugin?.id, plugin?.ui.entry, plugin?.ui.uiKit, plugin?.version, plugin?.revision, retry);
   if (cfg.isLoading) return <Loading />;
   if (!plugin) return <main className="main"><Empty icon="lock" title={t("plugins.noAccess")} /></main>;
   if (comp.loading) return <Loading />;
   if (comp.error || !comp.Component) {
-    return <main className="main"><Empty icon="alert" title={t("plugins.loadFailed")}><span className="small muted">{comp.error}</span></Empty></main>;
+    return <main className="main"><Empty icon="alert" title={t("plugins.loadFailed")}>
+      <span className="small muted">{comp.error}</span>
+      <div style={{ marginTop: 10 }}>
+        <button type="button" className="btn sm" onClick={() => { void cfg.refetch(); setRetry((n) => n + 1); }}>{t("plugins.retry")}</button>
+      </div>
+    </Empty></main>;
   }
   const C = comp.Component;
   return <C {...ctx} />;
@@ -159,15 +193,21 @@ export function PluginRoute() {
 export function PluginAdminRoute() {
   const { pluginId = "" } = useParams();
   const { t } = useTranslation();
+  const [retry, setRetry] = useState(0);
   const list = useQuery({ queryKey: ["admin", "plugins"], queryFn: () => api.get<{ items: AdminPlugin[] }>("/admin/api/v1/plugins") });
   const plugin = list.data?.items.find((p) => p.id === pluginId && p.enabled);
   const ctx = useHostContext(pluginId, true);
-  const comp = usePluginComponent(plugin?.id, plugin?.uiEntry, plugin?.uiKit);
+  const comp = usePluginComponent(plugin?.id, plugin?.uiEntry, plugin?.uiKit, plugin?.version, plugin?.revision, retry);
   if (list.isLoading) return <Loading />;
   if (!plugin) return <Empty icon="lock" title={t("plugins.noAccess")} />;
   if (comp.loading) return <Loading />;
   if (comp.error || !comp.Component) {
-    return <Empty icon="alert" title={t("plugins.loadFailed")}><span className="small muted">{comp.error}</span></Empty>;
+    return <Empty icon="alert" title={t("plugins.loadFailed")}>
+      <span className="small muted">{comp.error}</span>
+      <div style={{ marginTop: 10 }}>
+        <button type="button" className="btn sm" onClick={() => { void list.refetch(); setRetry((n) => n + 1); }}>{t("plugins.retry")}</button>
+      </div>
+    </Empty>;
   }
   const C = comp.Component;
   return <C {...ctx} />;

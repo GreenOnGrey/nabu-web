@@ -1253,7 +1253,9 @@
       },
       "menuTitle": "顶部菜单顺序",
       "menuLead": "移动项目；隐藏项目保留位置。",
-      "pluginChip": "插件"
+      "pluginChip": "插件",
+      "refresh": "刷新",
+      "refreshed": "插件已更新：{name} {version}"
     },
     "dashboards": {
       "title": "仪表盘"
@@ -1544,6 +1546,7 @@
   },
   "plugins": {
     "noAccess": "该部分不可用",
-    "loadFailed": "无法加载插件页面"
+    "loadFailed": "无法加载插件页面",
+    "retry": "重试"
   }
 }

@@ -1253,7 +1253,9 @@
       },
       "menuTitle": "Reihenfolge der oberen Leiste",
       "menuLead": "Elemente verschieben; ausgeblendete Elemente behalten ihren Platz.",
-      "pluginChip": "Plugin"
+      "pluginChip": "Plugin",
+      "refresh": "Aktualisieren",
+      "refreshed": "Plugin aktualisiert: {name} {version}"
     },
     "dashboards": {
       "title": "Dashboards"
@@ -1544,6 +1546,7 @@
   },
   "plugins": {
     "noAccess": "Bereich nicht verfügbar",
-    "loadFailed": "Plugin-Ansicht konnte nicht geladen werden"
+    "loadFailed": "Plugin-Ansicht konnte nicht geladen werden",
+    "retry": "Erneut versuchen"
   }
 }
