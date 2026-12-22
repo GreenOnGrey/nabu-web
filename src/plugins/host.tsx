@@ -37,12 +37,19 @@ export function pluginRemoteName(pluginId: string): string {
   return `nabu_plugin_${pluginId.replace(/[^a-zA-Z0-9_]/g, "_")}`;
 }
 
-/** The host and a plugin may share a kit only within the same major.minor version. */
+/** A plugin declares the minimum ui-kit it was built against (FTR.NAB.PLG-0001 R9).
+ * Inside one major the host may be newer than the plugin: minor versions only add
+ * to the contract. A plugin that needs a newer minor than the host is incompatible. */
 export function compatibleUIKit(required: string | undefined, host = kitManifest.version): boolean {
   if (!required) return true;
-  const a = required.split(".");
-  const b = host.split(".");
-  return a[0] === b[0] && a[1] === b[1];
+  const parse = (v: string): [number, number] | null => {
+    const m = /^(\d+)\.(\d+)(?:\.\d+)?$/.exec(v.trim());
+    return m ? [Number(m[1]), Number(m[2])] : null;
+  };
+  const a = parse(required);
+  const b = parse(host);
+  if (!a || !b) return false;
+  return a[0] === b[0] && b[1] >= a[1];
 }
 
 async function waitForFederationRuntime(timeoutMs = 5000) {
@@ -59,7 +66,7 @@ async function waitForFederationRuntime(timeoutMs = 5000) {
 export async function loadPluginComponent(pluginId: string, entry: string, requiredUIKit?: string): Promise<PluginComponent> {
   if (!entry) throw new Error("plugin has no UI entry");
   if (!compatibleUIKit(requiredUIKit)) {
-    throw new Error(`ui-kit ${requiredUIKit} is not compatible with host ui-kit ${kitManifest.version}`);
+    throw new Error(`plugin requires ui-kit ${requiredUIKit}, host has ui-kit ${kitManifest.version}`);
   }
   const url = new URL(entry, window.location.origin);
   if (url.protocol !== "http:" && url.protocol !== "https:") throw new Error("plugin UI entry must be http(s)");
@@ -76,7 +83,7 @@ export async function loadPluginComponent(pluginId: string, entry: string, requi
 /** Loads a plugin chat card renderer exported by the UI module (FTR.NAB.DSH-0002 R4). */
 export async function loadPluginCard(pluginId: string, entry: string, exportName: string, requiredUIKit?: string): Promise<ComponentType<Record<string, unknown>>> {
   if (!entry) throw new Error("plugin has no UI entry");
-  if (!compatibleUIKit(requiredUIKit)) throw new Error(`ui-kit ${requiredUIKit} is not compatible with host ui-kit ${kitManifest.version}`);
+  if (!compatibleUIKit(requiredUIKit)) throw new Error(`plugin requires ui-kit ${requiredUIKit}, host has ui-kit ${kitManifest.version}`);
   const url = new URL(entry, window.location.origin);
   if (url.protocol !== "http:" && url.protocol !== "https:") throw new Error("plugin UI entry must be http(s)");
   await waitForFederationRuntime();

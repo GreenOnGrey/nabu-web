@@ -29,7 +29,7 @@ const shared = {
   "@tanstack/react-query": { singleton: true, strictVersion: false },
   i18next: { singleton: true, strictVersion: false },
   "react-i18next": { singleton: true, strictVersion: false },
-  "@green-on-grey/ui-kit": { singleton: true, requiredVersion: "1.30.1" },
+  "@green-on-grey/ui-kit": { singleton: true, requiredVersion: "^1.39.0" },
 };
 
 export default defineConfig({
