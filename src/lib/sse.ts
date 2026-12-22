@@ -13,6 +13,8 @@ export const EVENT_TYPES = [
   "confirmation.created", "confirmation.resolved", "conversation.unread", "access.changed", "restore.requested",
   // FTR.NAB.CMN-0004 tech §2: a turn waits for the pod of the agent
   "agent.state",
+  // FTR.NAB.CHAT-0005 tech §«Событие в админке»: a withdrawal, a publication or a grant revocation
+  "catalog.changed",
 ] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 
