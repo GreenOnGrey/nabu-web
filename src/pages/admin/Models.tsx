@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { adminPath } from "./paths";
-import { Icon, Modal, Switch, useToast } from "@green-on-grey/ui-kit";
+import { Icon, Modal, Select, Switch, useToast } from "@green-on-grey/ui-kit";
 import { api, ApiError } from "../../api/client";
 import { adminKeys, useModelConnections } from "../../api/queries";
 import type { CapsPatch, CheckResult, Choice, ConnectionType, ModelConnection, ModelConnectionList, ModelDef, ModelRef, PersonalModels } from "../../api/types";
@@ -88,11 +88,12 @@ export function ModelsAdmin() {
           <div className="row" style={{ gap: 8, alignItems: "center", marginTop: 6 }}>
             <span className="small muted">{t("admin.models.thinkingOffMethod")}:</span>
             {c.type === "openai_compatible" ? (
-              <select className="sel" aria-label={t("admin.models.thinkingOffMethod")} value={c.thinkingOffMethod ?? "chat-template"}
-                onChange={(e) => patch.mutate({ id: c.id, body: { thinkingOffMethod: e.target.value } })}>
-                <option value="chat-template">{t("admin.models.thinkingOffChatTemplate")}</option>
-                <option value="reasoning-effort">{t("admin.models.thinkingOffReasoningEffort")}</option>
-              </select>
+              <Select value={c.thinkingOffMethod ?? "chat-template"} label={t("admin.models.thinkingOffMethod")}
+                onChange={(method) => patch.mutate({ id: c.id, body: { thinkingOffMethod: method } })}
+                options={[
+                  { value: "chat-template", label: t("admin.models.thinkingOffChatTemplate") },
+                  { value: "reasoning-effort", label: t("admin.models.thinkingOffReasoningEffort") },
+                ]} />
             ) : (
               <span className="small">{c.type === "gigachat" ? t("admin.models.thinkingOffGigachat") : t("admin.models.thinkingOffProvider")}</span>
             )}
@@ -339,29 +340,31 @@ function AddConnection({ types, onClose }: { types: ModelConnectionList["types"]
             aria-invalid={keyRefused} aria-describedby={keyRefused ? "c-key-err" : undefined} />
           {keyRefused && <div id="c-key-err" className="err-text">{errorText(t, discover.error ?? draft.error)}</div>}</div>
         {type === "gigachat" && (
-          <div className="field"><label htmlFor="c-scope">{t("admin.models.scope")}</label>
-            <select id="c-scope" className="inp" value={scope} onChange={(e) => setScope(e.target.value)}>
-              {(preset?.scopes ?? ["GIGACHAT_API_PERS", "GIGACHAT_API_B2B", "GIGACHAT_API_CORP"]).map((s) => <option key={s} value={s}>{t(`admin.models.scopes.${s}`)}</option>)}
-            </select></div>
+          <div className="field"><label>{t("admin.models.scope")}</label>
+            <Select value={scope} label={t("admin.models.scope")} onChange={setScope}
+              options={(preset?.scopes ?? ["GIGACHAT_API_PERS", "GIGACHAT_API_B2B", "GIGACHAT_API_CORP"]).map((s) => ({ value: s, label: t(`admin.models.scopes.${s}`) }))} /></div>
         )}
         {type === "zai" && (
-          <div className="field"><label htmlFor="c-ep">{t("admin.models.endpoint")}</label>
-            <select id="c-ep" className="inp" value={endpoint} onChange={(e) => setEndpoint(e.target.value)}>
-              <option value="general">{t("admin.models.endpoints.general")}</option>
-              <option value="coding">{t("admin.models.endpoints.coding")}</option>
-            </select></div>
+          <div className="field"><label>{t("admin.models.endpoint")}</label>
+            <Select value={endpoint} label={t("admin.models.endpoint")} onChange={setEndpoint}
+              options={[
+                { value: "general", label: t("admin.models.endpoints.general") },
+                { value: "coding", label: t("admin.models.endpoints.coding") },
+              ]} /></div>
         )}
         {type === "openai_compatible" && (
           <div className="field" style={{ gridColumn: "1 / -1" }}><label htmlFor="c-url">{t("admin.models.baseUrl")}</label>
             <input id="c-url" className="inp" value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} placeholder="http://litellm:4000/v1" /></div>
         )}
         <div className="field" style={{ gridColumn: "1 / -1" }}>
-          <label htmlFor="c-thinking">{t("admin.models.thinkingOffMethod")}</label>
+          <label>{t("admin.models.thinkingOffMethod")}</label>
           {type === "openai_compatible" ? (
-            <select id="c-thinking" className="inp" value={thinkingOffMethod} onChange={(e) => setThinkingOffMethod(e.target.value as "chat-template" | "reasoning-effort")}>
-              <option value="chat-template">{t("admin.models.thinkingOffChatTemplate")}</option>
-              <option value="reasoning-effort">{t("admin.models.thinkingOffReasoningEffort")}</option>
-            </select>
+            <Select value={thinkingOffMethod} label={t("admin.models.thinkingOffMethod")}
+              onChange={(v) => setThinkingOffMethod(v as "chat-template" | "reasoning-effort")}
+              options={[
+                { value: "chat-template", label: t("admin.models.thinkingOffChatTemplate") },
+                { value: "reasoning-effort", label: t("admin.models.thinkingOffReasoningEffort") },
+              ]} />
           ) : (
             <div className="small muted">{type === "gigachat" ? t("admin.models.thinkingOffGigachat") : t("admin.models.thinkingOffProvider")}</div>
           )}
@@ -461,22 +464,21 @@ function PersonalModelsBlock({ conns }: { conns: ModelConnection[] }) {
       <div className="small t2" style={{ marginBottom: 10 }}>{t("admin.models.personalHint")}</div>
       <div className="form-grid">
         <div className="field">
-          <label htmlFor="pm-def">{t("admin.models.default")}</label>
-          <select id="pm-def" className="inp" value={cur.default ? choiceKey(cur.default) : ""}
-            onChange={(e) => {
-              const pickedModel = all.find((c) => choiceKey(c) === e.target.value);
+          <label>{t("admin.models.default")}</label>
+          <Select value={cur.default ? choiceKey(cur.default) : ""} label={t("admin.models.default")}
+            onChange={(value) => {
+              const pickedModel = all.find((c) => choiceKey(c) === value);
               save.mutate({ ...cur, default: pickedModel ? { ...pickedModel, thinking: "off" } : null });
-            }}>
-            <option value="">—</option>
-            {all.map((c) => <option key={choiceKey(c)} value={choiceKey(c)}>{label(c)}</option>)}
-          </select>
+            }}
+            options={[{ value: "", label: "—" }, ...all.map((c) => ({ value: choiceKey(c), label: label(c) }))]} />
         </div>
         <div className="field">
-          <label htmlFor="pm-th">{t("admin.models.thinking")}</label>
-          <select id="pm-th" className="inp" disabled={!cur.default} value={cur.default?.thinking ?? "off"}
-            onChange={(e) => cur.default && save.mutate({ ...cur, default: { ...cur.default, thinking: e.target.value } })}>
-            {levels.map((l) => <option key={l} value={l}>{t(`admin.models.levels.${l}`, { defaultValue: l })}</option>)}
-          </select>
+          <label>{t("admin.models.thinking")}</label>
+          <fieldset disabled={!cur.default} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
+            <Select value={cur.default?.thinking ?? "off"} label={t("admin.models.thinking")}
+              onChange={(thinking) => cur.default && save.mutate({ ...cur, default: { ...cur.default, thinking } })}
+              options={levels.map((l) => ({ value: l, label: t(`admin.models.levels.${l}`, { defaultValue: l }) }))} />
+          </fieldset>
         </div>
       </div>
       {/* FTR.NAB.CMN-0007 R2: the models users may choose are granted to groups */}

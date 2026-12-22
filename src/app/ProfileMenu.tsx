@@ -6,7 +6,7 @@ import { api } from "../api/client";
 import { keys } from "../api/queries";
 import type { Me } from "../api/types";
 import { LANGUAGES, LANGUAGE_NAMES, LANGUAGE_SHORT, setDocumentLanguage } from "../lib/i18n";
-import { Avatar, Icon, useOutside } from "@green-on-grey/ui-kit";
+import { Avatar, Icon, Select, useOutside } from "@green-on-grey/ui-kit";
 import { useSession } from "./session";
 
 /** Common time zones offered in the profile; the browser's own zone comes first. */
@@ -85,11 +85,10 @@ export function ProfileMenu({ onClose }: { onClose: () => void }) {
         </div>
         <div className="line" style={{ marginTop: 12 }}>
           <span>{t("profile.timezone")}</span>
-          <span className="ctlrow">
-            <select className="inp" style={{ width: 180 }} value={me.timezone} aria-label={t("profile.timezone")}
-              onChange={(e) => patch.mutate({ timezone: e.target.value })}>
-              {zones.map((z) => <option key={z} value={z}>{z}</option>)}
-            </select>
+          <span className="ctlrow" style={{ display: "grid", width: 180 }}>
+            <Select value={me.timezone} label={t("profile.timezone")}
+              onChange={(timezone) => patch.mutate({ timezone })}
+              options={zones.map((z) => ({ value: z, label: z }))} />
           </span>
         </div>
       </div>

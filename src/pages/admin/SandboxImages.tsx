@@ -7,7 +7,7 @@ import type { PackageCard, PackageRow, PackageStatus, SandboxProfile } from "../
 import { errorText } from "../../lib/errors";
 import { intlLocale } from "../../lib/i18n";
 import { dateTime, relativeTime } from "../../lib/format";
-import { Empty, Icon, Modal, Tabs, useToast } from "@green-on-grey/ui-kit";
+import { Empty, Icon, Modal, Select, Tabs, useToast } from "@green-on-grey/ui-kit";
 import { adminPath } from "./paths";
 import { ProxiesTab, ProxyChips } from "./SandboxProxies";
 
@@ -65,19 +65,22 @@ function Requests() {
               <button key={p} className={period === p ? "on" : ""} aria-pressed={period === p} onClick={() => setPeriod(p)}>{t(`admin.sandbox-images.periods.${p}`)}</button>
             ))}
           </div>
-          <select className="inp" aria-label={t("admin.sandbox-images.ecosystem")} value={ecosystem} onChange={(e) => setEcosystem(e.target.value)}>
-            <option value="">{t("admin.sandbox-images.allEcosystems")}</option>
-            {(["pypi", "apt", "binary", "python-module", "command"] as const).map((e) => <option key={e} value={e}>{t(`admin.sandbox-images.ecosystems.${e}`)}</option>)}
-          </select>
-          <select className="inp" aria-label={t("admin.sandbox-images.status")} value={status} onChange={(e) => setStatus(e.target.value)}>
-            <option value="">{t("admin.sandbox-images.allStatuses")}</option>
-            {(["new", "planned", "added", "rejected"] as const).map((s) => <option key={s} value={s}>{t(`admin.sandbox-images.statuses.${s}`)}</option>)}
-          </select>
-          <select className="inp" aria-label={t("admin.sandbox-images.source")} value={source} onChange={(e) => setSource(e.target.value)}>
-            <option value="">{t("admin.sandbox-images.allSources")}</option>
-            <option value="agent">{t("admin.sandbox-images.sourceAgent")}</option>
-            <option value="auto">{t("admin.sandbox-images.sourceAuto")}</option>
-          </select>
+          <Select value={ecosystem} label={t("admin.sandbox-images.ecosystem")} onChange={setEcosystem}
+            options={[
+              { value: "", label: t("admin.sandbox-images.allEcosystems") },
+              ...(["pypi", "apt", "binary", "python-module", "command"] as const).map((e) => ({ value: e, label: t(`admin.sandbox-images.ecosystems.${e}`) })),
+            ]} />
+          <Select value={status} label={t("admin.sandbox-images.status")} onChange={setStatus}
+            options={[
+              { value: "", label: t("admin.sandbox-images.allStatuses") },
+              ...(["new", "planned", "added", "rejected"] as const).map((s) => ({ value: s, label: t(`admin.sandbox-images.statuses.${s}`) })),
+            ]} />
+          <Select value={source} label={t("admin.sandbox-images.source")} onChange={setSource}
+            options={[
+              { value: "", label: t("admin.sandbox-images.allSources") },
+              { value: "agent", label: t("admin.sandbox-images.sourceAgent") },
+              { value: "auto", label: t("admin.sandbox-images.sourceAuto") },
+            ]} />
           <input className="inp nb-sbx-search" type="search" placeholder={t("admin.sandbox-images.search")} value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
         {list.isLoading && <p className="muted">{t("common.loading")}</p>}
@@ -288,11 +291,9 @@ function AddedModal({ name, pending, onClose, onSave }: { name: string; pending:
       <button className="btn primary" disabled={!profile || pending} onClick={() => onSave(profile, version.trim())}>{t("common.save")}</button>
     </>}>
       <div className="form-grid">
-        <div className="field"><label htmlFor="sbx-prof">{t("admin.sandbox-images.profile")}</label>
-          <select id="sbx-prof" className="inp" value={profile} onChange={(e) => setProfile(e.target.value)}>
-            <option value="">—</option>
-            {(profiles.data?.profiles ?? []).map((p) => <option key={p.name} value={p.name}>{p.name}</option>)}
-          </select></div>
+        <div className="field"><label>{t("admin.sandbox-images.profile")}</label>
+          <Select value={profile} label={t("admin.sandbox-images.profile")} onChange={setProfile}
+            options={[{ value: "", label: "—" }, ...(profiles.data?.profiles ?? []).map((p) => ({ value: p.name, label: p.name }))]} /></div>
         <div className="field"><label htmlFor="sbx-ver">{t("admin.sandbox-images.version")}</label>
           <input id="sbx-ver" className="inp mono" value={version} placeholder={profiles.data?.currentVersion} onChange={(e) => setVersion(e.target.value)} /></div>
       </div>
@@ -314,17 +315,17 @@ function MapModal({ row, onClose, onDone }: { row: PackageRow; onClose: () => vo
       <button className="btn primary" disabled={!f.name || !f.packageName || save.isPending} onClick={() => save.mutate()}>{t("common.save")}</button>
     </>}>
       <div className="form-grid">
-        <div className="field"><label htmlFor="sbx-me">{t("admin.sandbox-images.moduleKind")}</label>
-          <select id="sbx-me" className="inp" value={f.ecosystem} onChange={(e) => setF({ ...f, ecosystem: e.target.value })}>
-            <option value="python-module">{t("admin.sandbox-images.ecosystems.python-module")}</option>
-            <option value="command">{t("admin.sandbox-images.ecosystems.command")}</option>
-          </select></div>
+        <div className="field"><label>{t("admin.sandbox-images.moduleKind")}</label>
+          <Select value={f.ecosystem} label={t("admin.sandbox-images.moduleKind")} onChange={(ecosystem) => setF({ ...f, ecosystem })}
+            options={[
+              { value: "python-module", label: t("admin.sandbox-images.ecosystems.python-module") },
+              { value: "command", label: t("admin.sandbox-images.ecosystems.command") },
+            ]} /></div>
         <div className="field"><label htmlFor="sbx-mn">{t("admin.sandbox-images.moduleName")}</label>
           <input id="sbx-mn" className="inp mono" value={f.name} placeholder="cv2" onChange={(e) => setF({ ...f, name: e.target.value })} /></div>
-        <div className="field"><label htmlFor="sbx-pe">{t("admin.sandbox-images.ecosystem")}</label>
-          <select id="sbx-pe" className="inp" value={f.packageEcosystem} onChange={(e) => setF({ ...f, packageEcosystem: e.target.value })}>
-            {(["pypi", "apt", "binary"] as const).map((e) => <option key={e} value={e}>{t(`admin.sandbox-images.ecosystems.${e}`)}</option>)}
-          </select></div>
+        <div className="field"><label>{t("admin.sandbox-images.ecosystem")}</label>
+          <Select value={f.packageEcosystem} label={t("admin.sandbox-images.ecosystem")} onChange={(packageEcosystem) => setF({ ...f, packageEcosystem })}
+            options={(["pypi", "apt", "binary"] as const).map((e) => ({ value: e, label: t(`admin.sandbox-images.ecosystems.${e}`) }))} /></div>
         <div className="field"><label htmlFor="sbx-pn">{t("admin.sandbox-images.packageName")}</label>
           <input id="sbx-pn" className="inp mono" value={f.packageName} placeholder="opencv-python" onChange={(e) => setF({ ...f, packageName: e.target.value })} /></div>
       </div>
@@ -365,11 +366,12 @@ function Profiles() {
         <div className="nb-sbx-assign-row small muted"><span /><span>{t("admin.sandbox-images.assignProfile")}</span><span>{t("admin.sandbox-images.assignProxies")}</span></div>
         {(["personal", "group"] as const).map((target) => (
           <div key={target} className="nb-sbx-assign-row">
-            <label htmlFor={`sbx-a-${target}`}>{t(`admin.sandbox-images.assign.${target}`)}</label>
-            <select id={`sbx-a-${target}`} className="inp" value={d.assignments[target]} disabled={assign.isPending}
-              onChange={(e) => assign.mutate({ [target]: e.target.value })}>
-              {ready.map((p) => <option key={p.name} value={p.name}>{p.name}</option>)}
-            </select>
+            <label>{t(`admin.sandbox-images.assign.${target}`)}</label>
+            <fieldset disabled={assign.isPending} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
+              <Select value={d.assignments[target]} label={t(`admin.sandbox-images.assign.${target}`)}
+                onChange={(profile) => assign.mutate({ [target]: profile })}
+                options={ready.map((p) => ({ value: p.name, label: p.name }))} />
+            </fieldset>
             {/* FTR.HMR.CMN-0007 R24, design §3.3: the proxies next to the profile */}
             <ProxyChips selected={d.assignments.proxies?.[target] ?? []} disabled={assign.isPending}
               onChange={(proxies) => assign.mutate({ [target]: { proxies } })} />

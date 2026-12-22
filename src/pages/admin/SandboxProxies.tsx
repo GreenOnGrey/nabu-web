@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { Icon, Modal, useToast } from "@green-on-grey/ui-kit";
+import { Icon, Modal, Select, useToast } from "@green-on-grey/ui-kit";
 import { api, ApiError } from "../../api/client";
 import { adminKeys, useProxies } from "../../api/queries";
 import type { ProxyEnv, ProxyHost, ProxyRegistry, ProxyTemplates, SandboxProxy } from "../../api/types";
@@ -190,9 +190,9 @@ function ProxyModal({ proxy, onClose }: { proxy: SandboxProxy | null; onClose: (
             {f.registries.map((r, i) => (
               <div key={i}>
                 <div className="nb-px-row nb-px-row4">
-                  <select className="inp" aria-label={t("admin.sandbox-images.proxies.ecosystem")} value={r.ecosystem}
-                    onChange={(e) => patch("registries", i, { ecosystem: e.target.value })}>
-                    {ECOSYSTEMS.map((e) => <option key={e} value={e}>{ecoName(e)}</option>)}</select>
+                  <Select value={r.ecosystem} label={t("admin.sandbox-images.proxies.ecosystem")}
+                    onChange={(ecosystem) => patch("registries", i, { ecosystem })}
+                    options={ECOSYSTEMS.map((e) => ({ value: e, label: ecoName(e) }))} />
                   <input className="inp mono" placeholder="https://npm.company.local" aria-label={t("admin.sandbox-images.proxies.hosts")} value={r.url}
                     onChange={(e) => patch("registries", i, { url: e.target.value })} />
                   <label className="small"><input type="checkbox" checked={r.internal}
