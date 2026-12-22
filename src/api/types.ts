@@ -47,7 +47,16 @@ export interface PluginInfo {
     uiKit: string;
     sections: PluginSection[];
     adminSections: PluginSection[];
+    cards?: { key: string; export: string }[];
   };
+}
+
+/** FTR.NAB.DSH-0002: a card of a plugin rendered by its UI module in a chat message. */
+export interface PluginCard {
+  pluginId: string;
+  cardId: string;
+  cardKey: string;
+  payload: unknown;
 }
 
 export interface PluginMenuItem {
@@ -249,7 +258,7 @@ export interface Message {
   toolSteps: ToolStep[];
   context?: MessageContext;
   /** FTR.NAB.CMN-0003 tech §3.5: the digest of commitments drawn instead of the text. */
-  card?: DigestCard;
+  card?: DigestCard | PluginCard;
   model: string | null;
   errorClass: string | null;
   errorText: string | null;
