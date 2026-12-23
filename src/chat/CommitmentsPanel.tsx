@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/client";
-import { keys } from "../api/queries";
+import { keys, useConfig } from "../api/queries";
 import type { CommState } from "../api/types";
 import { Icon } from "@green-on-grey/ui-kit";
 import { errorText } from "../lib/errors";
@@ -12,6 +12,11 @@ import { PANEL_STORAGE_KEY } from "./commitmentsStorage";
 
 /** The server returns at most this many; the counter says "200+" then. */
 const LIST_CAP = 200;
+
+/** Whether the memory plugin is available to the user according to the host config. */
+export function memoryPluginGranted(plugins?: { id: string }[]): boolean {
+  return !!plugins?.some((p) => p.id === "memory");
+}
 
 /** The query of the panel (FTR.NAB.MEM-0002 R5): only what the user owes, never what the
  * subordinates owe — the panel answers "what do I have to do", and their commitments live in
@@ -37,8 +42,10 @@ function startOpen(): boolean {
 export function CommitmentsPanel() {
   const { t } = useTranslation();
   const [open, setOpen] = useState(startOpen);
-  const state = useQuery({ queryKey: keys.commState, queryFn: () => api.get<CommState>("/api/v1/plugins/memory/comm/state") });
-  const shown = Boolean(state.data?.allowed && state.data.consentAt);
+  const cfg = useConfig();
+  const granted = memoryPluginGranted(cfg.data?.plugins);
+  const state = useQuery({ queryKey: keys.commState, queryFn: () => api.get<CommState>("/api/v1/plugins/memory/comm/state"), enabled: granted });
+  const shown = granted && Boolean(state.data?.allowed && state.data.consentAt);
   const navigate = useNavigate();
   const list = useCommitments(panelQuery(), shown);
   if (!shown) return null;

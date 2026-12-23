@@ -2,11 +2,12 @@ import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api } from "../api/client";
-import { keys } from "../api/queries";
+import { keys, useConfig } from "../api/queries";
 import type { Commitment, DigestCard } from "../api/types";
 import { intlLocale } from "../lib/i18n";
 import { Icon } from "@green-on-grey/ui-kit";
 import { useCommitmentActions } from "./commitments";
+import { memoryPluginGranted } from "./CommitmentsPanel";
 import { TagChip, dueText } from "./commitmentTags";
 
 /** The digest of commitments in the web chat (FTR.NAB.CMN-0003 R16, design
@@ -17,7 +18,9 @@ export function DigestCardView({ card }: { card: DigestCard }) {
   const { t, i18n } = useTranslation();
   const lng = intlLocale(i18n.language);
   const act = useCommitmentActions();
-  const all = useQuery({ queryKey: keys.commitments("state=all"), queryFn: () => api.get<{ items: Commitment[] }>("/api/v1/plugins/memory/commitments?state=all"), retry: false });
+  const cfg = useConfig();
+  const granted = memoryPluginGranted(cfg.data?.plugins);
+  const all = useQuery({ queryKey: keys.commitments("state=all"), queryFn: () => api.get<{ items: Commitment[] }>("/api/v1/plugins/memory/commitments?state=all"), retry: false, enabled: granted });
   const now = new Map(all.data?.items.map((c) => [c.id, c]));
   const late = card.items.filter((i) => i.group === "overdue").length;
   return (
@@ -31,7 +34,7 @@ export function DigestCardView({ card }: { card: DigestCard }) {
         const person = it.person;
         return (
           <div key={it.commitmentId} className={`cm${done ? " done" : ""}`}>
-            <button type="button" className="cm-box" role="checkbox" aria-checked={done} disabled={gone || act.isPending || all.isError}
+            <button type="button" className="cm-box" role="checkbox" aria-checked={done} disabled={gone || act.isPending || all.isError || !granted}
               aria-label={done ? t("comm.cm.reopen") : t("comm.cm.close")} onClick={() => act.mutate({ id: it.commitmentId, state: done ? "open" : "done" })}>
               {done && <Icon name="check" size={12} />}
             </button>
