@@ -128,6 +128,8 @@ table.comm-t .ex{color:var(--text-2);display:-webkit-box;-webkit-line-clamp:2;-w
 .cm span.when{cursor:default}
 .cm .when.late{color:var(--red);font-weight:500}
 .cm .due-inp{width:150px;padding:4px 8px}
+@media (min-width:861px){
+.cm > .tgs{max-width:360px;justify-content:flex-end}}
 .auto{font-size:12px;color:var(--text-2);background:var(--surface-2);border-radius:999px;padding:1px 8px;margin-left:6px;white-space:nowrap}
 .tcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
 .tcard{border:1px solid var(--border);border-radius:var(--r-m);background:var(--surface);padding:16px;font-size:14px;min-width:0}
