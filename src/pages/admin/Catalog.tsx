@@ -7,7 +7,7 @@ import { errorText } from "../../lib/errors";
 import { dateTime } from "../../lib/format";
 import { intlLocale } from "../../lib/i18n";
 import { Icon, Modal, Switch, useToast } from "@green-on-grey/ui-kit";
-import { ToolsBlock, type ToolsValue } from "./CatalogTools";
+import { ToolsBlock, type ToolsValue } from "./ToolsBlock";
 import { actionResult, allowedCount, allowedOf, bytesToMb, DEFAULT_FILE_MAX_BYTES, DEFAULT_RESULT_MAX_BYTES, mbToBytes, readOnlyPreset, type ToolChoice } from "./catalogTools";
 
 /** The catalog of skills and MCP (R11–R14, design §3.11): source (URL, upload,
