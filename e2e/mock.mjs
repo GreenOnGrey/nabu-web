@@ -161,7 +161,7 @@ const catalog = [
   { id: "i6", type: "mcp", name: "grafana", title: "Grafana", description: "Дашборды и алерты.", mode: "platform", readOnly: true, status: "available", connected: true, connectedAt: T("09:00", "02"), expiresAt: null, accessState: "none", needsReconnect: false },
   { id: "i2", type: "skill", name: "summary", title: "Сводка", description: "Краткое изложение длинных текстов.", mode: "platform", readOnly: true, status: "available", connected: false, connectedAt: null, expiresAt: null, accessState: "none", needsReconnect: false },
   // FTR.NAB.CMN-0011: a connected context with a missing required connection and a second one to replace it
-  { id: "ctx1", type: "context", name: "analytics", title: "Аналитика CityDrive", description: "База знаний, метрики и процедуры аналитика каршеринга.",
+  { id: "ctx1", type: "context", name: "analytics", title: "Аналитика данных", description: "База знаний, метрики и процедуры аналитика каршеринга.",
     mode: null, readOnly: true, status: "available", connected: true, connectedAt: T("09:00", "02"), expiresAt: null, accessState: "none", needsReconnect: false,
     syncedAt: T("10:00", "02"), skillCount: 5, missingConnections: [{ name: "greenplum", required: true, purpose: "витрины, которых нет в ClickHouse" }] },
   { id: "ctx2", type: "context", name: "marketing", title: "Маркетинг", description: "Метрики кампаний, отчёты по каналам и канон маркетинга.",
@@ -202,7 +202,7 @@ const providerModels = [
   mdef("nemotron-embed-1b", "nemotron-embed-1b", { embeddings: true, tools: false }),
 ];
 const modelConnections = [
-  { id: "mc1", name: "LiteLLM", type: "openai_compatible", baseUrl: "https://litellm.apps.citydrive.ru/v1", options: {}, keyLast4: "9f3a",
+  { id: "mc1", name: "LiteLLM", type: "openai_compatible", baseUrl: "https://litellm.apps.example/v1", options: {}, keyLast4: "9f3a",
     enabled: true, status: "ok", statusReason: null, checkedAt: T("10:00"), refreshedAt: T("10:00"), createdAt: T("09:00", "01"), newCount: 1,
     identityHeaders: true,
     models: providerModels.slice(0, 3), discovered: [{ id: "glm-5.3-air", name: "GLM-5.3 Air", firstSeenAt: T("10:00") }] },
@@ -240,11 +240,11 @@ const adminCatalog = [
     platformAuth: {}, readOnly: true, exposure: "deferred", published: true,
     status: null, statusReason: null, skills: [], syncedAt: null, checkedAt: null, tools: [], allowedTools: null, fileArgs: [], fileMaxBytes: 20971520, newTools: [],
     callbackUrl: "https://nabu.example/api/v1/oauth/callback/a2" },
-  { id: "a3", type: "context", name: "citydrive-analytics", title: "Аналитика CityDrive",
+  { id: "a3", type: "context", name: "analytics", title: "Аналитика данных",
     description: "База знаний, метрики и процедуры аналитика каршеринга.",
     source: { kind: "git", repo: "https://gitlab.company/dwh/ai-main.git", ref: "main" }, mode: null, personalAuth: null, platformAuth: {},
     readOnly: true, exposure: "deferred", published: true, status: "ok", statusReason: null,
-    skills: ["ch-sql", "gp-sql", "mart-ba", "metric-movement", "citydrive-brand"], syncedAt: T("10:00", "02"), checkedAt: null, tools: [],
+    skills: ["ch-sql", "gp-sql", "mart-ba", "metric-movement", "brand-guidelines"], syncedAt: T("10:00", "02"), checkedAt: null, tools: [],
     allowedTools: null, fileArgs: [], fileMaxBytes: 20971520, newTools: [],
     context: { skillsPath: "skills", instructionsPath: "AGENTS.md", exclude: ["evals/", "tools/"], sizeBytes: 7864320, files: 119,
       connections: [{ name: "clickhouse", required: true, purpose: "SQL к ClickHouse" }, { name: "greenplum", required: true, purpose: "витрины GP" }] } },
