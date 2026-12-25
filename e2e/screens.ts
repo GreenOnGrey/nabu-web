@@ -119,7 +119,7 @@ export const SCREENS: Screen[] = [
     await page.getByRole("button", { name: "Добавить подключение" }).click();
     await page.getByRole("button", { name: "OpenAI-совместимый" }).click();
     await page.getByLabel("Ключ", { exact: true }).fill("sk-live-0123456789");
-    await page.getByLabel("Базовый URL").fill("https://litellm.apps.citydrive.ru/v1");
+    await page.getByLabel("Базовый URL").fill("https://litellm.apps.example/v1");
     await page.getByRole("button", { name: "Загрузить модели" }).click();
     await page.getByRole("dialog").getByRole("checkbox", { name: "GLM-5.3" }).waitFor();
   } },
@@ -152,7 +152,7 @@ export const SCREENS: Screen[] = [
   { name: "admin-catalog-context", path: "/admin/catalog", act: click("Добавить контекст") },
   // FTR.NAB.CMN-0011 design §3.6: the opened context — synchronization, size, skills, connections
   { name: "admin-catalog-context-edit", path: "/admin/catalog", act: async (page) => {
-    await page.getByRole("row", { name: /Аналитика CityDrive/ }).getByRole("button", { name: "Изменить" }).click();
+    await page.getByRole("row", { name: /Аналитика данных/ }).getByRole("button", { name: "Изменить" }).click();
     await page.getByRole("dialog").getByText("Синхронизация", { exact: true }).waitFor();
   } },
   // FTR.NAB.CMN-0001 design §11: the deletion of an item of the catalog waits for the confirmation by name
