@@ -40,6 +40,7 @@ export const SCREENS: Screen[] = [
     await page.getByRole("dialog").locator("table").waitFor();
   } },
   { name: "chat-steps-open", path: "/", act: async (page) => { await page.getByRole("button", { name: /ещё \d+ шаг/ }).click(); } },
+  // FTR.NAB.CMN-0012 R6: the profile shows the group tags of the user
   { name: "profile-menu", path: "/", act: click("Профиль") },
   { name: "sections", path: "/", only: "phone", act: click("Разделы") },
   // FTR.NAB.CMN-0005 design §4: in the administration the burger holds its sections
@@ -113,7 +114,7 @@ export const SCREENS: Screen[] = [
   // FTR.NAB.CMN-0001 design §3.10: a row of the audit opens its arguments and the
   // full error with the copy button
   { name: "admin-audit-open", path: "/admin/audit", act: async (page) => { await page.locator("tbody tr").first().click(); } },
-  // FTR.NAB.CHAT-0001 design §3.4: a new connection — the models the provider lists and their prices
+  // FTR.NAB.CHAT-0001 design §3.4, FTR.NAB.CMN-0012 R1: a new connection — the models the provider lists and their prices
   { name: "admin-models-add", path: "/admin/models", act: async (page) => {
     await page.getByRole("button", { name: "Добавить подключение" }).click();
     await page.getByRole("button", { name: "OpenAI-совместимый" }).click();

@@ -104,6 +104,8 @@ export interface Me {
   theme: string;
   timezone: string;
   channels: MyChannel[];
+  /** The group memberships shown in the profile (FTR.NAB.CMN-0012 R6). */
+  groups: UserGroupRef[];
 }
 
 /** The capabilities of a model as the user sees them (FTR.NAB.CHAT-0001 R8, R16). */
@@ -676,6 +678,8 @@ export interface ModelConnection {
   createdAt: string;
   /** how an OpenAI-compatible connection switches thinking off (FTR.NAB.MEM-0004 R5) */
   thinkingOffMethod?: "chat-template" | "reasoning-effort" | null;
+  /** forwards the user email to LiteLLM as X-Nabu-User-Email (FTR.NAB.CMN-0012 R1) */
+  identityHeaders: boolean;
 }
 
 export interface Choice {

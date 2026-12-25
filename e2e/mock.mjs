@@ -14,7 +14,9 @@ const PORT = Number(process.env.PORT ?? 5300);
 const T = (hm, day = "11") => `2026-10-${day}T${hm}:00Z`;
 
 const me = (theme = "light") => ({ id: "u1", email: "ada@example.com", name: "Ада Лавлейс", isAdmin: true, language: "ru", theme, timezone: "Europe/Moscow",
-  channels: [{ kind: "telegram", available: true, reason: "all_users", binding: { account: "@ada", boundAt: T("09:00", "01") } }, { kind: "email", available: true, reason: "always", address: "ada@nabu.example" }] });
+  channels: [{ kind: "telegram", available: true, reason: "all_users", binding: { account: "@ada", boundAt: T("09:00", "01") } }, { kind: "email", available: true, reason: "always", address: "ada@nabu.example" }],
+  // FTR.NAB.CMN-0012 R6: groups of the user in the profile
+  groups: [{ id: "g1", name: "Аналитика", builtin: null }, { id: "g2", name: "Продукт", builtin: null }] });
 const config = { authProvider: "github", providerLabel: "GitHub", allowedOrg: "GreenOnGrey", languages: ["en", "ru", "de", "es", "zh"], defaultLanguage: "en",
   uploadMaxBytes: 20000000, voice: true, spaces: true, turnStaleSeconds: 1860, channels: { telegram: true, email: true }, version: "1.0.0",
   // FTR.NAB.CHAT-0007 R3: the stand of the screens dictates, in the languages of GigaAM
@@ -202,6 +204,7 @@ const providerModels = [
 const modelConnections = [
   { id: "mc1", name: "LiteLLM", type: "openai_compatible", baseUrl: "https://litellm.apps.citydrive.ru/v1", options: {}, keyLast4: "9f3a",
     enabled: true, status: "ok", statusReason: null, checkedAt: T("10:00"), refreshedAt: T("10:00"), createdAt: T("09:00", "01"), newCount: 1,
+    identityHeaders: true,
     models: providerModels.slice(0, 3), discovered: [{ id: "glm-5.3-air", name: "GLM-5.3 Air", firstSeenAt: T("10:00") }] },
 ];
 const connectionTypes = [

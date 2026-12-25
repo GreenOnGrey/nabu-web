@@ -41,6 +41,7 @@
   },
   "profile": {
     "title": "Profil",
+    "groups": "Gruppen",
     "language": "Sprache",
     "theme": "Design",
     "themes": {
@@ -136,6 +137,7 @@
       "rate_limit": "Das Modell ist überlastet. Versuchen Sie es in einer Minute erneut.",
       "unavailable": "Das Modell ist vorübergehend nicht verfügbar. Versuchen Sie es später erneut.",
       "bad_request": "Das Modell hat die Anfrage abgelehnt.",
+      "budget_exceeded": "Ihr persönliches Limit ist erschöpft. Wenden Sie sich an Ihren Administrator.",
       "context_overflow": "Das Gespräch ist für das Modell zu lang geworden. Beginnen Sie ein neues Thema.",
       "timeout": "Die Arbeit wurde nicht rechtzeitig fertig. Sie wird später erneut versucht.",
       "agent_crashed": "Der Agent wurde unerwartet beendet. Versuchen Sie es erneut.",
@@ -550,7 +552,10 @@
       "thinkingOffReasoningEffort": "reasoning_effort = none — OpenAI-kompatibel",
       "thinkingOffProvider": "Der eigene Parameter des Anbieters (DeepSeek und Z.AI).",
       "thinkingOffGigachat": "Die öffentliche GigaChat-API unterstützt keine Steuerung des Denkens.",
-      "thinkingOffHint": "Gilt, wenn „Denken ausschalten“ im Gedächtnis oder in einem anderen Szenario aktiviert ist. DeepSeek und Z.AI nutzen ihren eigenen Parameter; die öffentliche GigaChat-API lässt sich nicht steuern."
+      "thinkingOffHint": "Gilt, wenn „Denken ausschalten“ im Gedächtnis oder in einem anderen Szenario aktiviert ist. DeepSeek und Z.AI nutzen ihren eigenen Parameter; die öffentliche GigaChat-API lässt sich nicht steuern.",
+      "identityHeaders": "Benutzer-E-Mail an LiteLLM senden",
+      "identityHeadersShort": "Benutzer-E-Mail senden",
+      "identityHeadersHint": "Die E-Mail geht als Header X-Nabu-User-Email an LiteLLM. In LiteLLM muss sie der Rolle customer in user_header_mappings zugeordnet sein."
     },
     "catalog": {
       "title": "Katalog",
@@ -1378,6 +1383,7 @@
     "models_list_failed": "Die Modellliste konnte nicht abgerufen werden: {reason}",
     "invalid_scope": "Unbekannter GigaChat-Bereich.",
     "invalid_endpoint": "Der Endpunkt ist allgemein oder Coding Plan.",
+    "invalid_identity_headers": "Die Benutzer-E-Mail kann nur bei einer OpenAI-kompatiblen Verbindung gesendet werden.",
     "gigachat_unavailable": "GigaChat ist in dieser Installation nicht verfügbar.",
     "transcription_too_long": "Die Aufnahme ist länger als {maxSeconds, number} s.",
     "no_models_granted": "Ihnen ist kein Modell freigegeben — wenden Sie sich an einen Administrator.",

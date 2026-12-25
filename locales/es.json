@@ -41,6 +41,7 @@
   },
   "profile": {
     "title": "Perfil",
+    "groups": "Grupos",
     "language": "Idioma",
     "theme": "Tema",
     "themes": {
@@ -136,6 +137,7 @@
       "rate_limit": "El modelo está saturado. Reintente en un minuto.",
       "unavailable": "El modelo no está disponible temporalmente. Reintente más tarde.",
       "bad_request": "El modelo rechazó la solicitud.",
+      "budget_exceeded": "Tu límite personal está agotado. Contacta con tu administrador.",
       "context_overflow": "La conversación es demasiado larga para el modelo. Empiece un tema nuevo.",
       "timeout": "El trabajo no terminó en el tiempo previsto. Se reintentará más tarde.",
       "agent_crashed": "El agente se detuvo inesperadamente. Reintente.",
@@ -550,7 +552,10 @@
       "thinkingOffReasoningEffort": "reasoning_effort = none — compatibles con OpenAI",
       "thinkingOffProvider": "El parámetro propio del proveedor (DeepSeek y Z.AI).",
       "thinkingOffGigachat": "La API pública de GigaChat no permite controlar el razonamiento.",
-      "thinkingOffHint": "Se aplica cuando «Desactivar el razonamiento» está activado en la memoria u otro escenario. DeepSeek y Z.AI usan su propio parámetro; la API pública de GigaChat no permite controlarlo."
+      "thinkingOffHint": "Se aplica cuando «Desactivar el razonamiento» está activado en la memoria u otro escenario. DeepSeek y Z.AI usan su propio parámetro; la API pública de GigaChat no permite controlarlo.",
+      "identityHeaders": "Enviar el correo del usuario a LiteLLM",
+      "identityHeadersShort": "Enviar correo del usuario",
+      "identityHeadersHint": "El correo va a LiteLLM en la cabecera X-Nabu-User-Email. Debe asignarse al rol customer en user_header_mappings de LiteLLM."
     },
     "catalog": {
       "title": "Catálogo",
@@ -1378,6 +1383,7 @@
     "models_list_failed": "No se pudo obtener la lista de modelos: {reason}",
     "invalid_scope": "Ámbito de GigaChat desconocido.",
     "invalid_endpoint": "El endpoint es general o Coding Plan.",
+    "invalid_identity_headers": "El envío del correo del usuario solo está disponible para una conexión compatible con OpenAI.",
     "gigachat_unavailable": "GigaChat no está disponible en esta instalación.",
     "transcription_too_long": "La grabación dura más de {maxSeconds, number} s.",
     "no_models_granted": "No tiene ningún modelo disponible: consulte a un administrador.",
