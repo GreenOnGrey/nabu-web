@@ -49,6 +49,8 @@ export interface PluginInfo {
     sections: PluginSection[];
     adminSections: PluginSection[];
     cards?: { key: string; export: string }[];
+    chatNav?: { key: string; export: string; before?: string }[];
+    chatContext?: { key: string; export: string }[];
   };
 }
 
@@ -176,6 +178,7 @@ export interface Conversation {
   source: "chat" | "email" | "group";
   unreadCount: number;
   writesRequireConfirmation: boolean;
+  projectId?: string | null;
 }
 
 /** The letter of a mail message (messages.context.email). */

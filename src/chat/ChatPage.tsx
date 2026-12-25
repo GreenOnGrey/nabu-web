@@ -10,6 +10,7 @@ import { unseenImages, useAgentPatch, useConversation, useConversations } from "
 import { AgentMenu } from "./AgentMenu";
 import { CommitmentsPanel } from "./CommitmentsPanel";
 import { TONE_ICONS } from "./tones";
+import { PluginChatContext, PluginChatNav } from "../plugins/ChatSlots";
 
 /** The chat with the personal agent (R30, design §3.2): the main
  * conversation and topics on the left; the conversation on the right with
@@ -35,7 +36,8 @@ export function ChatPage() {
     <ChatLayout>
       <ConversationList conversations={rows} currentId={current?.id} open={sideOpen} onClose={() => setSideOpen(false)}
         onPick={(id) => { setSideOpen(false); const c = all.find((x) => x.id === id); if (c) open(c); }}
-        onCreate={async (title) => navigate(`/chat/${(await create(title)).id}`)} />
+        onCreate={async (title) => navigate(`/chat/${(await create(title)).id}`)}
+        beforeTopics={<PluginChatNav />} />
       {current ? (
         <ConversationView key={current.id} conv={current} onMenu={() => setSideOpen((v) => !v)} />
       ) : (
@@ -92,6 +94,7 @@ function ConversationView({ conv, onMenu }: { conv: Conversation; onMenu: () => 
               </div>
             </div>
             <span className="spacer" />
+            <PluginChatContext conversationId={conv.id} projectId={conv.projectId} />
             <span className="small muted hide-m">{conv.kind === "main" ? t("chat.mainHint") : <>{conv.source === "email" && <Icon name="mail" size={13} />} {conv.title}</>}</span>
           </div>
           {agentMenu && agent && <AgentMenu agent={agent} onClose={closeAgentMenu} />}
