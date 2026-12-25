@@ -41,6 +41,7 @@
   },
   "profile": {
     "title": "Профиль",
+    "groups": "Группы",
     "language": "Язык",
     "theme": "Тема",
     "themes": {
@@ -136,6 +137,7 @@
       "rate_limit": "Модель перегружена. Повторите через минуту.",
       "unavailable": "Модель временно недоступна. Повторите позже.",
       "bad_request": "Модель отклонила запрос.",
+      "budget_exceeded": "Личный лимит исчерпан. Обратитесь к администратору.",
       "context_overflow": "Разговор стал слишком длинным для модели. Начните новую тему.",
       "timeout": "Работа не уложилась в отведённое время. Повторим позже.",
       "agent_crashed": "Агент неожиданно остановился. Повторите.",
@@ -550,7 +552,10 @@
       "thinkingOffReasoningEffort": "reasoning_effort = none — OpenAI-совместимые",
       "thinkingOffProvider": "Собственный параметр провайдера (DeepSeek и Z.AI).",
       "thinkingOffGigachat": "Публичный GigaChat API не поддерживает управление рассуждением.",
-      "thinkingOffHint": "Применяется, когда переключатель «Отключать размышление» включён в памяти или другом сценарии. У DeepSeek и Z.AI действует собственный параметр провайдера; у публичного GigaChat API управление недоступно."
+      "thinkingOffHint": "Применяется, когда переключатель «Отключать размышление» включён в памяти или другом сценарии. У DeepSeek и Z.AI действует собственный параметр провайдера; у публичного GigaChat API управление недоступно.",
+      "identityHeaders": "Передавать email пользователя в LiteLLM",
+      "identityHeadersShort": "Передавать email пользователя",
+      "identityHeadersHint": "Email уйдёт в LiteLLM заголовком X-Nabu-User-Email. В LiteLLM он должен быть сопоставлен с ролью customer в user_header_mappings."
     },
     "catalog": {
       "title": "Каталог",
@@ -1378,6 +1383,7 @@
     "models_list_failed": "Не удалось получить список моделей: {reason}",
     "invalid_scope": "Неизвестная область доступа GigaChat.",
     "invalid_endpoint": "Эндпоинт — общий или GLM Coding Plan.",
+    "invalid_identity_headers": "Передача email пользователя доступна только для OpenAI-совместимого подключения.",
     "gigachat_unavailable": "GigaChat недоступен в этом развёртывании.",
     "transcription_too_long": "Запись длиннее {maxSeconds, number} с.",
     "no_models_granted": "Вам не доступна ни одна модель — обратитесь к администратору.",

@@ -41,6 +41,7 @@
   },
   "profile": {
     "title": "Profile",
+    "groups": "Groups",
     "language": "Language",
     "theme": "Theme",
     "themes": {
@@ -136,6 +137,7 @@
       "rate_limit": "The model is overloaded. Retry in a minute.",
       "unavailable": "The model is temporarily unavailable. Retry later.",
       "bad_request": "The model rejected the request.",
+      "budget_exceeded": "Your personal limit is exhausted. Contact your administrator.",
       "context_overflow": "The conversation became too long for the model. Start a new topic.",
       "timeout": "The work did not finish in the time allowed. It will be retried later.",
       "agent_crashed": "The agent stopped unexpectedly. Retry.",
@@ -550,7 +552,10 @@
       "thinkingOffReasoningEffort": "reasoning_effort = none — OpenAI-compatible",
       "thinkingOffProvider": "The provider's own parameter (DeepSeek and Z.AI).",
       "thinkingOffGigachat": "The public GigaChat API does not support controlling reasoning.",
-      "thinkingOffHint": "Applies when «Switch thinking off» is turned on in memory or another scenario. DeepSeek and Z.AI use their own parameter; the public GigaChat API is not manageable."
+      "thinkingOffHint": "Applies when «Switch thinking off» is turned on in memory or another scenario. DeepSeek and Z.AI use their own parameter; the public GigaChat API is not manageable.",
+      "identityHeaders": "Send user email to LiteLLM",
+      "identityHeadersShort": "Send user email",
+      "identityHeadersHint": "The email goes to LiteLLM in the X-Nabu-User-Email header. Map it to the customer role in LiteLLM user_header_mappings."
     },
     "catalog": {
       "title": "Catalog",
@@ -1378,6 +1383,7 @@
     "models_list_failed": "Could not get the list of models: {reason}",
     "invalid_scope": "Unknown scope of GigaChat.",
     "invalid_endpoint": "The endpoint is general or Coding Plan.",
+    "invalid_identity_headers": "Sending user email is only for an OpenAI-compatible connection.",
     "gigachat_unavailable": "GigaChat is not available in this deployment.",
     "transcription_too_long": "The recording is longer than {maxSeconds, number} s.",
     "no_models_granted": "No model is available to you — ask an administrator.",

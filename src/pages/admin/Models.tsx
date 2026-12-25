@@ -98,6 +98,12 @@ export function ModelsAdmin() {
               <span className="small">{c.type === "gigachat" ? t("admin.models.thinkingOffGigachat") : t("admin.models.thinkingOffProvider")}</span>
             )}
           </div>
+          {c.type === "openai_compatible" && (
+            <div className="row" style={{ gap: 8, alignItems: "center", marginTop: 6 }}>
+              <Switch on={c.identityHeaders} onChange={(v) => patch.mutate({ id: c.id, body: { identityHeaders: v } })}
+                label={t("admin.models.identityHeadersShort")} />
+            </div>
+          )}
           <ModelRows conn={c} check={checks[c.id]} onSwitchOff={(m, cap) => switchOff(c, m, cap)} />
           {c.discovered.length > 0 && (
             <div className="model-new">
@@ -291,11 +297,12 @@ function AddConnection({ types, onClose }: { types: ModelConnectionList["types"]
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [edits, setEdits] = useState<Record<string, CapsPatch>>({});
   const [thinkingOffMethod, setThinkingOffMethod] = useState<"chat-template" | "reasoning-effort">("chat-template");
+  const [identityHeaders, setIdentityHeaders] = useState(false);
   const preset = types.find((x) => x.type === type);
   const options = type === "gigachat" ? { scope } : type === "zai" ? { endpoint } : {};
   const ids = modelIds(picked, manual);
   const body = () => ({ type, name, baseUrl: type === "openai_compatible" ? baseUrl : baseUrl || preset?.baseUrl || "", apiKey, options,
-    models: refsOf(ids, edits), ...(type === "openai_compatible" ? { thinkingOffMethod } : {}) });
+    models: refsOf(ids, edits), ...(type === "openai_compatible" ? { thinkingOffMethod, identityHeaders } : {}) });
   const discover = useMutation({
     mutationFn: () => api.post<{ listed: boolean; models: ModelDef[] }>("/admin/api/v1/model-connections/discover", body()),
     onSuccess: (d) => setPicked(new Set(d.models.filter(usableModel).map((m) => m.id))),
@@ -370,6 +377,12 @@ function AddConnection({ types, onClose }: { types: ModelConnectionList["types"]
           )}
           <div className="hint">{t("admin.models.thinkingOffHint")}</div>
         </div>
+        {type === "openai_compatible" && (
+          <div className="field" style={{ gridColumn: "1 / -1" }}>
+            <Switch on={identityHeaders} onChange={setIdentityHeaders} label={t("admin.models.identityHeaders")} />
+            <div className="hint">{t("admin.models.identityHeadersHint")}</div>
+          </div>
+        )}
       </div>
       <div className="field">
         <div className="row" style={{ justifyContent: "space-between" }}>
