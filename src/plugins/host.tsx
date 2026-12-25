@@ -149,7 +149,7 @@ function usePluginComponent(pluginId: string | undefined, entry: string | undefi
   return state;
 }
 
-function useHostContext(pluginId: string, admin: boolean): PluginHostContext {
+export function useHostContext(pluginId: string, admin: boolean): PluginHostContext {
   const { me } = useSession();
   const navigate = useNavigate();
   const { i18n } = useTranslation();
