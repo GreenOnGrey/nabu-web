@@ -14,7 +14,7 @@ import { bytes } from "../lib/format";
 import { FileTree, Icon, Modal, useToast, type FileTreeItem } from "@green-on-grey/ui-kit";
 import { AttachmentPreview, previewIcon, previewKind, type ChatAttachment } from "@green-on-grey/ui-kit/chat";
 
-type Section = "output" | "context" | "skills" | "other";
+type Section = "output" | "context" | "skills" | "projects" | "other";
 
 /** The personal space (FTR.NAB.SPC-0001 R1–R10): four blocks, a lazy tree,
  * folder sizes and personal skills. */
@@ -68,6 +68,7 @@ export function SpacePage() {
       key: "skills", title: t("space.blocks.skills"), icon: "spark",
       actions: <button className="btn sm" onClick={() => setEditing("new")}><Icon name="plus" size={14} />{t("space.skillNew")}</button>,
     },
+    { key: "projects", title: t("space.blocks.projects"), icon: "box" },
     { key: "output", title: t("space.blocks.output"), icon: "terminal", hint: ttl(t, s?.retention?.piOutputDays, "space.ttl.output") },
     {
       key: "other", title: t("space.blocks.other"), icon: "box", hint: ttl(t, s?.retention?.otherFileDays, "space.ttl.other"),
@@ -129,7 +130,7 @@ function Block({ section, title, icon, hint, actions, total, hidden, treeRev, on
   const { t, i18n } = useTranslation();
   const lng = intlLocale(i18n.language);
   const [open, setOpen] = useState(false);
-  const root = section === "output" ? ".pi-output" : section === "context" ? ".context" : section === "skills" ? ".skills" : "";
+  const root = section === "output" ? ".pi-output" : section === "context" ? ".context" : section === "skills" ? ".skills" : section === "projects" ? ".projects" : "";
   return (
     <div className="svc" style={{ marginBottom: 12 }}>
       <div className="h" style={{ cursor: "pointer" }} onClick={() => setOpen(!open)}>

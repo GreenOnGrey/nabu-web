@@ -281,7 +281,8 @@
       "output": "Tool output",
       "context": "Context",
       "skills": "Skills",
-      "other": "Other files"
+      "other": "Other files",
+      "projects": "Projects"
     },
     "contextHint": "Managed by the context in Connections",
     "ttl": {
