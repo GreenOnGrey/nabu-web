@@ -281,7 +281,8 @@
       "output": "工具输出",
       "context": "上下文",
       "skills": "技能",
-      "other": "其他文件"
+      "other": "其他文件",
+      "projects": "项目"
     },
     "contextHint": "在“连接”中由上下文管理",
     "ttl": {

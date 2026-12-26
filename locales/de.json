@@ -281,7 +281,8 @@
       "output": "Werkzeugausgabe",
       "context": "Kontext",
       "skills": "Skills",
-      "other": "Andere Dateien"
+      "other": "Andere Dateien",
+      "projects": "Projekte"
     },
     "contextHint": "Wird vom Kontext in Verbindungen verwaltet",
     "ttl": {

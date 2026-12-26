@@ -281,7 +281,8 @@
       "output": "Salida de herramientas",
       "context": "Contexto",
       "skills": "Skills",
-      "other": "Otros archivos"
+      "other": "Otros archivos",
+      "projects": "Proyectos"
     },
     "contextHint": "Se gestiona desde el contexto en Conexiones",
     "ttl": {
