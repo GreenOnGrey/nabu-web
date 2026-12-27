@@ -103,7 +103,7 @@ export function SpacePage() {
       ))}
       {(s?.extraSections ?? []).map((sec) => (
         <Block key={sec.key} section={sec.key} root={sec.root} title={t(sec.labelKey)} icon="box"
-          total={s?.sections?.[sec.key]} hidden={hidden} treeRev={treeRev}
+          entryLabels={Boolean(sec.entryLabels)} total={s?.sections?.[sec.key]} hidden={hidden} treeRev={treeRev}
           onDelete={setDeleting} onView={setViewing} onEdit={setEditing} office={office} />
       ))}
       {editing && <SkillModal skill={editing === "new" ? null : editing} onClose={() => setEditing(null)}
@@ -126,9 +126,9 @@ function ttl(t: (k: string, o?: Record<string, unknown>) => string, days: number
   return days === 0 ? t("space.ttl.never") : t(key, { days });
 }
 
-function Block({ section, root, title, icon, hint, actions, total, hidden, treeRev, onDelete, onView, onEdit, office }: {
+function Block({ section, root, title, icon, hint, actions, entryLabels = false, total, hidden, treeRev, onDelete, onView, onEdit, office }: {
   section: Section; root: string; title: string; icon: "terminal" | "spark" | "box"; hint?: string; actions?: ReactNode;
-  total?: { bytes: number; files: number }; hidden: boolean; treeRev: number;
+  entryLabels?: boolean; total?: { bytes: number; files: number }; hidden: boolean; treeRev: number;
   onDelete: (e: SpaceEntry) => void; onView: (a: ChatAttachment) => void; onEdit: (s: OwnSkill | "new") => void;
   office: boolean;
 }) {
@@ -148,7 +148,10 @@ function Block({ section, root, title, icon, hint, actions, total, hidden, treeR
       </div>
       {open && (
         <FileTree root={root} reloadKey={treeRev} empty={emptyText(t, section)} error={(e) => errorText(t, e)}
-          load={(path) => api.get<SpaceTree>(`/api/v1/space/tree?section=${section}&path=${encodeURIComponent(path)}${hidden ? "&hidden=1" : ""}`).then((r) => r.items)}
+          load={(path) => api.get<SpaceTree>(`/api/v1/space/tree?section=${section}&path=${encodeURIComponent(path)}${hidden ? "&hidden=1" : ""}`).then((r) => r.items.map((item) => ({
+            ...item,
+            name: entryLabels && item.label ? item.label : item.name,
+          })))}
           actions={(item) => <RowActions item={item} section={section} office={office}
             onDelete={onDelete} onView={onView} onEdit={onEdit} />} />
       )}

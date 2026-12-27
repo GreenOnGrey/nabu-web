@@ -52,6 +52,7 @@ export interface PluginInfo {
     chatNav?: { key: string; export: string; before?: string }[];
     chatContext?: { key: string; export: string }[];
     chatPage?: boolean;
+    projectTopics?: boolean;
   };
 }
 
@@ -400,12 +401,13 @@ export interface SpaceInfo {
   enabled: boolean;
   /** FTR.NAB.SPC-0001: the totals of the four sections and their TTL. */
   sections?: Record<string, { bytes: number; files: number }>;
-  extraSections?: { key: string; root: string; labelKey: string; icon?: string; order?: number; readOnly?: boolean }[];
+  extraSections?: { key: string; root: string; labelKey: string; icon?: string; order?: number; readOnly?: boolean; entryLabels?: string }[];
   retention?: { piOutputDays: number; otherFileDays: number; bundleDays: number };
 }
 
 export interface SpaceEntry {
   name: string;
+  label?: string;
   path: string;
   isDir: boolean;
   size: number;

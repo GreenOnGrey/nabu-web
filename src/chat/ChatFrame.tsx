@@ -9,8 +9,9 @@ import { CommitmentsPanel } from "./CommitmentsPanel";
 /** The frame of the Chat section: the list of conversations and topics on the
  * left, the content in the middle and the commitments on the right. Both the
  * conversation and a plugin page embedded into Chat share it (FTR.NAB.PRJ-0001 R3). */
-export function ChatFrame({ currentId, children }: {
+export function ChatFrame({ currentId, embedded = false, children }: {
   currentId?: string;
+  embedded?: boolean;
   children: ReactNode | ((onMenu: () => void) => ReactNode);
 }) {
   const navigate = useNavigate();
@@ -26,14 +27,24 @@ export function ChatFrame({ currentId, children }: {
     setSideOpen(false);
   }
 
+  const content = typeof children === "function" ? children(() => setSideOpen((v) => !v)) : children;
   return (
     <ChatLayout>
       <ConversationList conversations={rows} currentId={currentId} open={sideOpen} onClose={() => setSideOpen(false)}
         onPick={(id) => { setSideOpen(false); const c = all.find((x) => x.id === id); if (c) open(c); }}
         onCreate={async (title) => navigate(`/chat/${(await create(title)).id}`)}
         beforeTopics={<PluginChatNav />} />
-      {typeof children === "function" ? children(() => setSideOpen((v) => !v)) : children}
-      <CommitmentsPanel />
+      {embedded ? (
+        <div className="plugin-chat-scroll">
+          <div className="plugin-chat-content">{content}</div>
+          <CommitmentsPanel />
+        </div>
+      ) : (
+        <>
+          {content}
+          <CommitmentsPanel />
+        </>
+      )}
     </ChatLayout>
   );
 }

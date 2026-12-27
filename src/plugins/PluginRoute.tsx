@@ -43,7 +43,7 @@ export function PluginRoute() {
 
   if (plugin?.ui.chatPage) {
     return (
-      <ChatFrame>
+      <ChatFrame embedded>
         <div className="plugin-chat-page">{content}</div>
       </ChatFrame>
     );
