@@ -51,8 +51,12 @@ table.tasks-t td.task-actions .task-action-icon{width:30px;min-width:30px;paddin
 .memrow .when{display:none}
 .runs .r{grid-template-columns:1fr auto}}
 .nbody{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
-/* A plugin page declared with ui.chatPage lives in the middle of ChatLayout. */
-.plugin-chat-page{min-width:0;min-height:0;overflow-y:auto;display:flex;flex-direction:column}
+/* A plugin page declared with ui.chatPage lives in ChatLayout and scrolls with
+   the commitments panel inside one right-side scroll container. */
+.plugin-chat-scroll{display:flex;align-items:flex-start;min-width:0;min-height:0;height:100%;overflow-y:auto}
+.plugin-chat-content{flex:1;min-width:0;min-height:0}
+.plugin-chat-scroll .cmside{position:sticky;top:0;align-self:flex-start;flex:none;height:100%;max-height:100%}
+.plugin-chat-page{min-width:0;min-height:0;display:flex;flex-direction:column}
 .nbody > .nb-adm{flex:1;min-height:0;overflow:hidden}
 .nbody > .nb-adm > .nb-adm-main{overflow-y:auto}
 .keybox{font-family:var(--mono);font-size:22px;letter-spacing:.06em;text-align:center;padding:16px 12px;border:2px dashed var(--violet);border-radius:var(--r-m);background:var(--violet-soft);color:var(--violet-text);user-select:all;word-break:break-all}

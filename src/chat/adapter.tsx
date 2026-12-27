@@ -7,7 +7,7 @@ import { tokens, type ChatAttachment, type ChatCommand, type ChatConfirmation, t
   type ChatUpload } from "@green-on-grey/ui-kit/chat";
 import { apiUrl, getApiBase } from "../api/base";
 import { api, ApiError } from "../api/client";
-import { keys } from "../api/queries";
+import { keys, useConfig } from "../api/queries";
 import type { Agent, AgentWait, Confirmation, ContextFill, Conversation, List, Message, Skill, Tone, ToolStep } from "../api/types";
 import { useSession } from "../app/session";
 import { openDictation, streamBase, type Dictation } from "./dictation";
@@ -181,9 +181,13 @@ export function useConversations() {
     queryKey: keys.conversations(true),
     queryFn: () => api.get<{ items: Conversation[] }>("/api/v1/conversations?archived=true"),
   });
+  const cfg = useConfig();
+  const hideProjectTopics = Boolean(cfg.data?.plugins?.some((p) => p.ui.projectTopics));
   const all = useMemo(() => [...(active.data?.items ?? []), ...(archived.data?.items ?? [])], [active.data, archived.data]);
   const locale = intlLocale(i18n.language);
-  const rows = useMemo(() => all.map((c) => toChatConversation(t, c, locale)), [all, t, locale]);
+  const rows = useMemo(() => all
+    .filter((c) => !hideProjectTopics || !c.projectId)
+    .map((c) => toChatConversation(t, c, locale)), [all, hideProjectTopics, t, locale]);
   /** Rejects with the text the dialog of a new topic shows. */
   const create = async (title: string): Promise<Conversation> => {
     try {

@@ -167,7 +167,7 @@ export function useHostContext(pluginId: string, admin: boolean): PluginHostCont
     locale: i18n.language,
     theme: me.theme,
     user: { id: me.id, email: me.email, name: me.name, isAdmin: me.isAdmin },
-    navigate: (path: string) => navigate(admin ? `/admin/plugins/${pluginId}${path === "/" ? "" : path}` : `/plugins/${pluginId}${path === "/" ? "" : path}`),
+    navigate: (path: string) => navigate(path),
     apiFetch: pluginApiFetch,
   };
 }
