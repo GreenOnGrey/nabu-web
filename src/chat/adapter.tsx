@@ -198,7 +198,7 @@ export function useConversations() {
       throw new Error(errorText(t, e), { cause: e });
     }
   };
-  return { all, rows, main: active.data?.items.find((c) => c.kind === "main"), create };
+  return { all, rows, main: active.data?.items.find((c) => c.kind === "main"), loading: active.isLoading || archived.isLoading, create };
 }
 
 /** The changes of the agent of the user (R31; FTR.NAB.CHAT-0001 R16): the name and the
@@ -284,6 +284,7 @@ export function useConversation(conv: Conversation, modelWindow = 0): Pick<ChatP
   | "commands" | "onCommand" | "context" | "onCompact" | "onReset" | "voiceMaxSeconds" | "onPendingChange"
   | "allowQueue" | "onCancelQueued" | "onStop" | "onVoiceFrame" | "onVoiceStart" | "voiceText" | "onVoiceEnd"> & {
   unarchive: () => void;
+  remove: () => Promise<boolean>;
   /** Images are attached to the message being written (R11). */
   pendingImages: boolean;
 } {
@@ -497,6 +498,10 @@ export function useConversation(conv: Conversation, modelWindow = 0): Pick<ChatP
     mutationFn: () => api.patch(`/api/v1/conversations/${conv.id}`, { archived: false }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["conversations"] }),
   });
+  const removeMutation = useMutation({
+    mutationFn: () => api.del(`/api/v1/conversations/${conv.id}`),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["conversations"] }),
+  });
 
   return {
     messages, confirmations, busy, allowQueue: true,
@@ -509,6 +514,15 @@ export function useConversation(conv: Conversation, modelWindow = 0): Pick<ChatP
     onLoadOlder: () => void history.fetchNextPage(),
     onConfirm: (id, approve) => !resolve.isPending && resolve.mutate({ id, action: approve ? "approve" : "reject" }),
     unarchive: () => unarchive.mutate(),
+    async remove() {
+      try {
+        await removeMutation.mutateAsync();
+        return true;
+      } catch (e) {
+        fail(e);
+        return false;
+      }
+    },
     async onSend(text, attachmentIds, _voice, skill) {
       setBusy(true);
       try {

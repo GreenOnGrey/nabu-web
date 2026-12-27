@@ -85,6 +85,9 @@
     "emptyHint": "Ask me to sort mail, find something in your tools or remind you later.",
     "archivedHint": "The topic is archived and read-only.",
     "unarchive": "Unarchive",
+    "delete": "Delete",
+    "deleteTitle": "Delete topic?",
+    "deleteText": "The topic and its conversation will be deleted. This action cannot be undone.",
     "taskMark": "Task",
     "tools": {
       "memory": "Memory",
@@ -1322,6 +1325,8 @@
     "invalid_tone": "Unknown tone.",
     "not_retryable": "Only a failed or stopped answer can be retried.",
     "main_not_archivable": "The main conversation cannot be archived.",
+    "main_not_deletable": "The main conversation cannot be deleted.",
+    "conversation_not_archived": "Only an archived topic can be deleted.",
     "agent_not_allowed": "The service agent is not allowed.",
     "invalid_harness": "Unknown harness.",
     "invalid_workspace": "Invalid workspace.",

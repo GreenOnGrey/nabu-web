@@ -85,6 +85,9 @@
     "emptyHint": "Pídame ordenar el correo, buscar algo en sus herramientas o recordarle algo más tarde.",
     "archivedHint": "El tema está archivado y es de solo lectura.",
     "unarchive": "Desarchivar",
+    "delete": "Eliminar",
+    "deleteTitle": "¿Eliminar tema?",
+    "deleteText": "El tema y su conversación se eliminarán. Esta acción no se puede deshacer.",
     "taskMark": "Tarea",
     "tools": {
       "memory": "Memoria",
@@ -1322,6 +1325,8 @@
     "invalid_tone": "Tono desconocido.",
     "not_retryable": "Solo se puede reintentar una respuesta fallida o detenida.",
     "main_not_archivable": "La conversación principal no se puede archivar.",
+    "main_not_deletable": "La conversación principal no se puede eliminar.",
+    "conversation_not_archived": "Solo se puede eliminar un tema archivado.",
     "agent_not_allowed": "El agente de servicio no está permitido.",
     "invalid_harness": "Harness desconocido.",
     "invalid_workspace": "Espacio no válido.",
