@@ -1265,6 +1265,9 @@
     },
     "dashboards": {
       "title": "Paneles"
+    },
+    "projects": {
+      "title": "Proyectos"
     }
   },
   "errors": {

@@ -398,7 +398,8 @@ export interface SpaceInfo {
   lastActivityAt: string | null;
   enabled: boolean;
   /** FTR.NAB.SPC-0001: the totals of the four sections and their TTL. */
-  sections?: Record<"output" | "context" | "skills" | "projects" | "other", { bytes: number; files: number }>;
+  sections?: Record<string, { bytes: number; files: number }>;
+  extraSections?: { key: string; root: string; labelKey: string; icon?: string; order?: number; readOnly?: boolean }[];
   retention?: { piOutputDays: number; otherFileDays: number; bundleDays: number };
 }
 
