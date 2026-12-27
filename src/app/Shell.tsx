@@ -30,6 +30,10 @@ export function Shell() {
   const { me } = useSession();
   const cfg = useConfig();
   const location = useLocation();
+  // A plugin page embedded into Chat belongs to the Chat section.
+  const chatPlugin = (cfg.data?.plugins ?? []).some((p) => p.ui.chatPage &&
+    (location.pathname === `/plugins/${p.id}` || location.pathname.startsWith(`/plugins/${p.id}/`)));
+  const inChat = location.pathname === "/" || location.pathname.startsWith("/chat") || chatPlugin;
   // FTR.NAB.PLG-0001 R3: the order and the visible sections come from the core config.
   const menu = cfg.data?.menu && cfg.data.menu.length > 0
     ? cfg.data.menu.map((it) => {
@@ -37,10 +41,10 @@ export function Shell() {
         const label = isCore ? t(`nav.${it.key}`) : t(it.labelKey ?? "", { defaultValue: it.label || it.key });
         return {
           key: it.key, label, href: it.href,
-          active: it.href === "/" ? location.pathname === "/" : location.pathname === it.href || location.pathname.startsWith(it.href + "/"),
+          active: it.key === "chat" ? inChat : it.href === "/" ? location.pathname === "/" : location.pathname === it.href || location.pathname.startsWith(it.href + "/"),
         };
       })
-    : SECTIONS.map((s) => ({ key: s.key, label: t(`nav.${s.key}`), href: s.to, active: s.match(location.pathname) }));
+    : SECTIONS.map((s) => ({ key: s.key, label: t(`nav.${s.key}`), href: s.to, active: s.key === "chat" ? inChat : s.match(location.pathname) }));
   return (
     <div className="app">
       <TopBar logo="/logo.jpg" name="Nabu" Link={RouterLink} profileMenu={profileMenu}

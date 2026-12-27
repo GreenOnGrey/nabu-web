@@ -14,7 +14,7 @@ import { ChatPage } from "../chat/ChatPage";
 import { TasksPage } from "../pages/Tasks";
 import { SpacePage } from "../pages/Space";
 import { ConnectionsPage } from "../pages/Connections";
-import { PluginRoute } from "../plugins/host";
+import { PluginRoute } from "../plugins/PluginRoute";
 
 const AdminPage = lazy(() => import("../pages/admin/Admin").then((m) => ({ default: m.AdminPage })));
 
