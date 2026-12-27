@@ -1265,6 +1265,9 @@
     },
     "dashboards": {
       "title": "仪表盘"
+    },
+    "projects": {
+      "title": "项目"
     }
   },
   "errors": {

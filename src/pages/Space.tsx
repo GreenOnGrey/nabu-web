@@ -14,7 +14,7 @@ import { bytes } from "../lib/format";
 import { FileTree, Icon, Modal, useToast, type FileTreeItem } from "@green-on-grey/ui-kit";
 import { AttachmentPreview, previewIcon, previewKind, type ChatAttachment } from "@green-on-grey/ui-kit/chat";
 
-type Section = "output" | "context" | "skills" | "projects" | "other";
+type Section = string;
 
 /** The personal space (FTR.NAB.SPC-0001 R1–R10): four blocks, a lazy tree,
  * folder sizes and personal skills. */
@@ -32,7 +32,8 @@ export function SpacePage() {
   const [editing, setEditing] = useState<OwnSkill | "new" | null>(null);
   const [params] = useSearchParams();
   const linked = params.get("path");
-  const office = !!useSession().config.previewOffice;
+  const session = useSession();
+  const office = !!session.config.previewOffice;
   const info = useQuery({ queryKey: keys.space, queryFn: () => api.get<SpaceInfo>("/api/v1/space") });
   const s = info.data;
 
@@ -62,16 +63,15 @@ export function SpacePage() {
     onError: (e) => toast({ kind: "error", title: errorText(t, e) }),
   });
 
-  const blocks: { key: Section; title: string; icon: "terminal" | "spark" | "box"; hint?: string; actions?: ReactNode }[] = [
-    { key: "context", title: t("space.blocks.context"), icon: "spark", hint: t("space.contextHint") },
+  const blocks: { key: Section; root: string; title: string; icon: "terminal" | "spark" | "box"; hint?: string; actions?: ReactNode }[] = [
+    { key: "context", root: ".context", title: t("space.blocks.context"), icon: "spark", hint: t("space.contextHint") },
     {
-      key: "skills", title: t("space.blocks.skills"), icon: "spark",
+      key: "skills", root: ".skills", title: t("space.blocks.skills"), icon: "spark",
       actions: <button className="btn sm" onClick={() => setEditing("new")}><Icon name="plus" size={14} />{t("space.skillNew")}</button>,
     },
-    { key: "projects", title: t("space.blocks.projects"), icon: "box" },
-    { key: "output", title: t("space.blocks.output"), icon: "terminal", hint: ttl(t, s?.retention?.piOutputDays, "space.ttl.output") },
+    { key: "output", root: ".pi-output", title: t("space.blocks.output"), icon: "terminal", hint: ttl(t, s?.retention?.piOutputDays, "space.ttl.output") },
     {
-      key: "other", title: t("space.blocks.other"), icon: "box", hint: ttl(t, s?.retention?.otherFileDays, "space.ttl.other"),
+      key: "other", root: "", title: t("space.blocks.other"), icon: "box", hint: ttl(t, s?.retention?.otherFileDays, "space.ttl.other"),
       actions: <label className="small muted row" style={{ gap: 6 }}><input type="checkbox" checked={hidden} onChange={(e) => setHidden(e.target.checked)} />{t("space.showHidden")}</label>,
     },
   ];
@@ -97,8 +97,13 @@ export function SpacePage() {
         </div>
       )}
       {blocks.map((b) => (
-        <Block key={b.key} section={b.key} title={b.title} icon={b.icon} hint={b.hint} actions={b.actions}
+        <Block key={b.key} section={b.key} root={b.root} title={b.title} icon={b.icon} hint={b.hint} actions={b.actions}
           total={s?.sections?.[b.key]} hidden={hidden} treeRev={treeRev}
+          onDelete={setDeleting} onView={setViewing} onEdit={setEditing} office={office} />
+      ))}
+      {(s?.extraSections ?? []).map((sec) => (
+        <Block key={sec.key} section={sec.key} root={sec.root} title={t(sec.labelKey)} icon="box"
+          total={s?.sections?.[sec.key]} hidden={hidden} treeRev={treeRev}
           onDelete={setDeleting} onView={setViewing} onEdit={setEditing} office={office} />
       ))}
       {editing && <SkillModal skill={editing === "new" ? null : editing} onClose={() => setEditing(null)}
@@ -121,8 +126,8 @@ function ttl(t: (k: string, o?: Record<string, unknown>) => string, days: number
   return days === 0 ? t("space.ttl.never") : t(key, { days });
 }
 
-function Block({ section, title, icon, hint, actions, total, hidden, treeRev, onDelete, onView, onEdit, office }: {
-  section: Section; title: string; icon: "terminal" | "spark" | "box"; hint?: string; actions?: ReactNode;
+function Block({ section, root, title, icon, hint, actions, total, hidden, treeRev, onDelete, onView, onEdit, office }: {
+  section: Section; root: string; title: string; icon: "terminal" | "spark" | "box"; hint?: string; actions?: ReactNode;
   total?: { bytes: number; files: number }; hidden: boolean; treeRev: number;
   onDelete: (e: SpaceEntry) => void; onView: (a: ChatAttachment) => void; onEdit: (s: OwnSkill | "new") => void;
   office: boolean;
@@ -130,7 +135,6 @@ function Block({ section, title, icon, hint, actions, total, hidden, treeRev, on
   const { t, i18n } = useTranslation();
   const lng = intlLocale(i18n.language);
   const [open, setOpen] = useState(false);
-  const root = section === "output" ? ".pi-output" : section === "context" ? ".context" : section === "skills" ? ".skills" : section === "projects" ? ".projects" : "";
   return (
     <div className="svc" style={{ marginBottom: 12 }}>
       <div className="h" style={{ cursor: "pointer" }} onClick={() => setOpen(!open)}>

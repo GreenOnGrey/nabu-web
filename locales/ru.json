@@ -1265,6 +1265,9 @@
     },
     "dashboards": {
       "title": "Дашборды"
+    },
+    "projects": {
+      "title": "Проекты"
     }
   },
   "errors": {

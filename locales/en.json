@@ -1265,6 +1265,9 @@
     },
     "dashboards": {
       "title": "Dashboards"
+    },
+    "projects": {
+      "title": "Projects"
     }
   },
   "errors": {
