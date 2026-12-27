@@ -19,6 +19,7 @@ export function ChatFrame({ currentId, embedded = false, children }: {
   const [sideOpen, setSideOpen] = useState(false);
   const { all, rows, create } = useConversations();
   const open = (c: Conversation) => navigate(c.kind === "main" ? "/" : `/chat/${c.id}`);
+  const currentProjectId = currentId ? all.find((c) => c.id === currentId)?.projectId ?? null : null;
 
   // The sidebar closes when another page or conversation opens.
   const [prevPath, setPrevPath] = useState(location.pathname);
@@ -33,7 +34,7 @@ export function ChatFrame({ currentId, embedded = false, children }: {
       <ConversationList conversations={rows} currentId={currentId} open={sideOpen} onClose={() => setSideOpen(false)}
         onPick={(id) => { setSideOpen(false); const c = all.find((x) => x.id === id); if (c) open(c); }}
         onCreate={async (title) => navigate(`/chat/${(await create(title)).id}`)}
-        beforeTopics={<PluginChatNav />} />
+        beforeTopics={<PluginChatNav conversationId={currentId} projectId={currentProjectId} />} />
       {embedded ? (
         <div className="plugin-chat-scroll">
           <div className="plugin-chat-content">{content}</div>

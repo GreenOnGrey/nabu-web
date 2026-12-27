@@ -28,7 +28,7 @@ function usePluginSlot(exportName: string, find: (p: PluginInfo) => { plugin: Pl
 }
 
 /** Host slot in the left chat navigation before the topics list (FTR.NAB.PLG-0001 R2). */
-export function PluginChatNav() {
+export function PluginChatNav({ conversationId, projectId }: { conversationId?: string; projectId?: string | null }) {
   const { Component, pluginId } = usePluginSlot("chatNav", (p) => {
     const slot = p.ui.chatNav?.find((s) => s.before === "topics") ?? p.ui.chatNav?.[0];
     return slot ? { plugin: p, expose: slot.export } : null;
@@ -36,7 +36,7 @@ export function PluginChatNav() {
   const plugin = pluginId ?? "unknown";
   const ctx = useHostContext(plugin, false);
   if (!Component || !pluginId) return null;
-  return <Component {...ctx} />;
+  return <Component {...ctx} conversationId={conversationId ?? null} projectId={projectId ?? null} />;
 }
 
 /** Host slot in the chat header for the project context of the current theme. */
