@@ -51,6 +51,7 @@ export interface PluginInfo {
     cards?: { key: string; export: string }[];
     chatNav?: { key: string; export: string; before?: string }[];
     chatContext?: { key: string; export: string }[];
+    chatPage?: boolean;
   };
 }
 

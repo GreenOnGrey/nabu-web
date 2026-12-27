@@ -8,7 +8,7 @@ import kitManifest from "@green-on-grey/ui-kit/manifest.json";
 import { api } from "../api/client";
 import { apiUrl } from "../api/base";
 import { csrfToken } from "../api/client";
-import type { AdminPlugin, PluginInfo } from "../api/types";
+import type { AdminPlugin } from "../api/types";
 import { useSession } from "../app/session";
 import { errorText } from "../lib/errors";
 
@@ -53,6 +53,10 @@ function pluginEntryUrl(entry: string, version?: string, revision?: string, atte
   return url;
 }
 
+// The same plugin remote is loaded by several slots (chat nav, chat context,
+// cards): register each revision name once so MF does not warn about overriding.
+const registeredRemotes = new Set<string>();
+
 async function loadRemoteModule<T>(pluginId: string, entry: string, version: string | undefined, revision: string | undefined, expose: string): Promise<T> {
   const remote = pluginRevisionRemoteName(pluginId, version, revision);
   let lastError: unknown;
@@ -60,7 +64,10 @@ async function loadRemoteModule<T>(pluginId: string, entry: string, version: str
     const url = pluginEntryUrl(entry, version, revision, attempt);
     const name = attempt === 0 ? remote : pluginRevisionRemoteName(pluginId, version, revision, attempt);
     try {
-      registerRemotes([{ name, type: "module", entry: url.href } as never], { force: true });
+      if (!registeredRemotes.has(name)) {
+        registerRemotes([{ name, type: "module", entry: url.href } as never], { force: true });
+        registeredRemotes.add(name);
+      }
       const mod = await loadRemote<T>(`${name}/${expose}`);
       if (mod) return mod;
       lastError = new Error("plugin remote returned no module");
@@ -130,7 +137,7 @@ export async function pluginApiFetch(path: string, init: RequestInit = {}): Prom
   return fetch(apiUrl(path), { ...init, method, headers, credentials: "include" });
 }
 
-function usePluginComponent(pluginId: string | undefined, entry: string | undefined, requiredUIKit: string | undefined, version?: string, revision?: string, retry = 0) {
+export function usePluginComponent(pluginId: string | undefined, entry: string | undefined, requiredUIKit: string | undefined, version?: string, revision?: string, retry = 0) {
   const [state, setState] = useState<{ loading: boolean; error: string | null; Component: PluginComponent | null }>({
     loading: Boolean(entry), error: null, Component: null,
   });
@@ -163,30 +170,6 @@ export function useHostContext(pluginId: string, admin: boolean): PluginHostCont
     navigate: (path: string) => navigate(admin ? `/admin/plugins/${pluginId}${path === "/" ? "" : path}` : `/plugins/${pluginId}${path === "/" ? "" : path}`),
     apiFetch: pluginApiFetch,
   };
-}
-
-/** /plugins/:pluginId/* — a user section of an enabled plugin granted to the user. */
-export function PluginRoute() {
-  const { pluginId = "" } = useParams();
-  const { t } = useTranslation();
-  const [retry, setRetry] = useState(0);
-  const cfg = useQuery({ queryKey: ["config"], queryFn: () => api.get<{ plugins?: PluginInfo[] }>("/api/v1/config"), staleTime: 0 });
-  const plugin = cfg.data?.plugins?.find((p) => p.id === pluginId);
-  const ctx = useHostContext(pluginId, false);
-  const comp = usePluginComponent(plugin?.id, plugin?.ui.entry, plugin?.ui.uiKit, plugin?.version, plugin?.revision, retry);
-  if (cfg.isLoading) return <Loading />;
-  if (!plugin) return <main className="main"><Empty icon="lock" title={t("plugins.noAccess")} /></main>;
-  if (comp.loading) return <Loading />;
-  if (comp.error || !comp.Component) {
-    return <main className="main"><Empty icon="alert" title={t("plugins.loadFailed")}>
-      <span className="small muted">{comp.error}</span>
-      <div style={{ marginTop: 10 }}>
-        <button type="button" className="btn sm" onClick={() => { void cfg.refetch(); setRetry((n) => n + 1); }}>{t("plugins.retry")}</button>
-      </div>
-    </Empty></main>;
-  }
-  const C = comp.Component;
-  return <C {...ctx} />;
 }
 
 /** /admin/plugins/:pluginId/* — an admin section of an enabled plugin. */

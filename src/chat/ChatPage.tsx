@@ -1,16 +1,16 @@
 import { useCallback, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Icon, Loading } from "@green-on-grey/ui-kit";
-import { AgentButton, Chat, ChatLayout, ConversationList } from "@green-on-grey/ui-kit/chat";
+import { AgentButton, Chat } from "@green-on-grey/ui-kit/chat";
 import { ApiError } from "../api/client";
 import { useAgent } from "../api/queries";
 import type { Conversation } from "../api/types";
 import { unseenImages, useAgentPatch, useConversation, useConversations } from "./adapter";
 import { AgentMenu } from "./AgentMenu";
-import { CommitmentsPanel } from "./CommitmentsPanel";
+import { ChatFrame } from "./ChatFrame";
 import { TONE_ICONS } from "./tones";
-import { PluginChatContext, PluginChatNav } from "../plugins/ChatSlots";
+import { PluginChatContext } from "../plugins/ChatSlots";
 
 /** The chat with the personal agent (R30, design §3.2): the main
  * conversation and topics on the left; the conversation on the right with
@@ -19,32 +19,17 @@ import { PluginChatContext, PluginChatNav } from "../plugins/ChatSlots";
  * components of the kit (FTR.NAB.CMN-0005 R11); the data comes from ./adapter. */
 export function ChatPage() {
   const { id: routeId } = useParams();
-  const navigate = useNavigate();
-  const [sideOpen, setSideOpen] = useState(false);
-  const { all, rows, main, create } = useConversations();
+  const { all, main } = useConversations();
   const current = routeId ? all.find((c) => c.id === routeId) : main;
-  const open = (c: Conversation) => navigate(c.kind === "main" ? "/" : `/chat/${c.id}`);
-
-  // The sidebar closes when another conversation opens.
-  const [prevRouteId, setPrevRouteId] = useState(routeId);
-  if (prevRouteId !== routeId) {
-    setPrevRouteId(routeId);
-    setSideOpen(false);
-  }
 
   return (
-    <ChatLayout>
-      <ConversationList conversations={rows} currentId={current?.id} open={sideOpen} onClose={() => setSideOpen(false)}
-        onPick={(id) => { setSideOpen(false); const c = all.find((x) => x.id === id); if (c) open(c); }}
-        onCreate={async (title) => navigate(`/chat/${(await create(title)).id}`)}
-        beforeTopics={<PluginChatNav />} />
-      {current ? (
-        <ConversationView key={current.id} conv={current} onMenu={() => setSideOpen((v) => !v)} />
+    <ChatFrame currentId={current?.id}>
+      {(onMenu) => current ? (
+        <ConversationView key={current.id} conv={current} onMenu={onMenu} />
       ) : (
         <div className="nb-chat"><Loading /></div>
       )}
-      <CommitmentsPanel />
-    </ChatLayout>
+    </ChatFrame>
   );
 }
 
