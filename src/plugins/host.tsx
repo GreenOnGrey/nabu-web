@@ -53,6 +53,10 @@ function pluginEntryUrl(entry: string, version?: string, revision?: string, atte
   return url;
 }
 
+// The same plugin remote is loaded by several slots (chat nav, chat context,
+// cards): register each revision name once so MF does not warn about overriding.
+const registeredRemotes = new Set<string>();
+
 async function loadRemoteModule<T>(pluginId: string, entry: string, version: string | undefined, revision: string | undefined, expose: string): Promise<T> {
   const remote = pluginRevisionRemoteName(pluginId, version, revision);
   let lastError: unknown;
@@ -60,7 +64,10 @@ async function loadRemoteModule<T>(pluginId: string, entry: string, version: str
     const url = pluginEntryUrl(entry, version, revision, attempt);
     const name = attempt === 0 ? remote : pluginRevisionRemoteName(pluginId, version, revision, attempt);
     try {
-      registerRemotes([{ name, type: "module", entry: url.href } as never], { force: true });
+      if (!registeredRemotes.has(name)) {
+        registerRemotes([{ name, type: "module", entry: url.href } as never], { force: true });
+        registeredRemotes.add(name);
+      }
       const mod = await loadRemote<T>(`${name}/${expose}`);
       if (mod) return mod;
       lastError = new Error("plugin remote returned no module");
