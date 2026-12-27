@@ -85,6 +85,9 @@
     "emptyHint": "可以让我整理邮件、在工具中查找信息或稍后提醒你。",
     "archivedHint": "该话题已归档，只能查看。",
     "unarchive": "取消归档",
+    "delete": "删除",
+    "deleteTitle": "删除话题？",
+    "deleteText": "该话题及其对话将被删除，此操作无法撤销。",
     "taskMark": "任务",
     "tools": {
       "memory": "记忆",
@@ -1322,6 +1325,8 @@
     "invalid_tone": "未知语气。",
     "not_retryable": "只能重试失败或已停止的回答。",
     "main_not_archivable": "主对话不能归档。",
+    "main_not_deletable": "主对话不能删除。",
+    "conversation_not_archived": "只能删除已归档的话题。",
     "agent_not_allowed": "不允许使用该服务智能体。",
     "invalid_harness": "未知 harness。",
     "invalid_workspace": "工作空间无效。",

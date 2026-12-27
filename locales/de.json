@@ -85,6 +85,9 @@
     "emptyHint": "Bitten Sie mich, E-Mails zu sortieren, etwas in Ihren Tools zu finden oder Sie später zu erinnern.",
     "archivedHint": "Das Thema ist archiviert und schreibgeschützt.",
     "unarchive": "Wiederherstellen",
+    "delete": "Löschen",
+    "deleteTitle": "Thema löschen?",
+    "deleteText": "Das Thema und sein Gespräch werden gelöscht. Dies kann nicht rückgängig gemacht werden.",
     "taskMark": "Aufgabe",
     "tools": {
       "memory": "Gedächtnis",
@@ -1322,6 +1325,8 @@
     "invalid_tone": "Unbekannter Ton.",
     "not_retryable": "Nur eine fehlgeschlagene oder gestoppte Antwort kann wiederholt werden.",
     "main_not_archivable": "Das Hauptgespräch kann nicht archiviert werden.",
+    "main_not_deletable": "Das Hauptgespräch kann nicht gelöscht werden.",
+    "conversation_not_archived": "Nur ein archiviertes Thema kann gelöscht werden.",
     "agent_not_allowed": "Der Dienstagent ist nicht erlaubt.",
     "invalid_harness": "Unbekannter Harness.",
     "invalid_workspace": "Ungültiger Arbeitsbereich.",

@@ -1,12 +1,12 @@
 import { useEffect, useState, type ComponentType } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Empty, Loading } from "@green-on-grey/ui-kit";
 import { getInstance, loadRemote, registerRemotes } from "@module-federation/enhanced/runtime";
 import kitManifest from "@green-on-grey/ui-kit/manifest.json";
 import { api } from "../api/client";
-import { apiUrl } from "../api/base";
+import { apiUrl as hostApiUrl } from "../api/base";
 import { csrfToken } from "../api/client";
 import type { AdminPlugin } from "../api/types";
 import { useSession } from "../app/session";
@@ -16,12 +16,15 @@ import { errorText } from "../lib/errors";
 export interface PluginHostContext {
   pluginId: string;
   basePath: string;
+  pathname: string;
   admin: boolean;
   locale: string;
   theme: string;
+  previewOffice: boolean;
   user: { id: string; email: string; name: string; isAdmin: boolean };
   navigate: (path: string) => void;
   apiFetch: (path: string, init?: RequestInit) => Promise<Response>;
+  apiUrl: (path: string) => string;
 }
 
 export type PluginComponent = ComponentType<PluginHostContext>;
@@ -134,7 +137,7 @@ export async function pluginApiFetch(path: string, init: RequestInit = {}): Prom
   const headers = new Headers(init.headers);
   headers.set("Accept", "application/json");
   if (method !== "GET" && method !== "HEAD") headers.set("X-CSRF-Token", csrfToken());
-  return fetch(apiUrl(path), { ...init, method, headers, credentials: "include" });
+  return fetch(hostApiUrl(path), { ...init, method, headers, credentials: "include" });
 }
 
 export function usePluginComponent(pluginId: string | undefined, entry: string | undefined, requiredUIKit: string | undefined, version?: string, revision?: string, retry = 0) {
@@ -157,18 +160,22 @@ export function usePluginComponent(pluginId: string | undefined, entry: string |
 }
 
 export function useHostContext(pluginId: string, admin: boolean): PluginHostContext {
-  const { me } = useSession();
+  const { me, config } = useSession();
   const navigate = useNavigate();
+  const location = useLocation();
   const { i18n } = useTranslation();
   return {
     pluginId,
     basePath: admin ? `/admin/plugins/${pluginId}` : `/plugins/${pluginId}`,
+    pathname: location.pathname,
     admin,
     locale: i18n.language,
     theme: me.theme,
+    previewOffice: Boolean(config.previewOffice),
     user: { id: me.id, email: me.email, name: me.name, isAdmin: me.isAdmin },
     navigate: (path: string) => navigate(path),
     apiFetch: pluginApiFetch,
+    apiUrl: hostApiUrl,
   };
 }
 

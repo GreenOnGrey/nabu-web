@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Icon, Loading } from "@green-on-grey/ui-kit";
+import { Empty, Icon, Loading, Modal } from "@green-on-grey/ui-kit";
 import { AgentButton, Chat } from "@green-on-grey/ui-kit/chat";
 import { ApiError } from "../api/client";
 import { useAgent } from "../api/queries";
@@ -18,8 +18,9 @@ import { PluginChatContext } from "../plugins/ChatSlots";
  * voice input checked before sending. The list and the conversation are the
  * components of the kit (FTR.NAB.CMN-0005 R11); the data comes from ./adapter. */
 export function ChatPage() {
+  const { t } = useTranslation();
   const { id: routeId } = useParams();
-  const { all, main } = useConversations();
+  const { all, main, loading } = useConversations();
   const current = routeId ? all.find((c) => c.id === routeId) : main;
 
   return (
@@ -27,7 +28,7 @@ export function ChatPage() {
       {(onMenu) => current ? (
         <ConversationView key={current.id} conv={current} onMenu={onMenu} />
       ) : (
-        <div className="nb-chat"><Loading /></div>
+        <div className="nb-chat">{loading ? <Loading /> : <Empty icon="box" title={t("errors.not_found")} />}</div>
       )}
     </ChatFrame>
   );
@@ -35,15 +36,28 @@ export function ChatPage() {
 
 function ConversationView({ conv, onMenu }: { conv: Conversation; onMenu: () => void }) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const { data: agent } = useAgent();
   const patchAgent = useAgentPatch();
   const [agentMenu, setAgentMenu] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [removing, setRemoving] = useState(false);
   const closeAgentMenu = useCallback(() => setAgentMenu(false), []);
-  const { unarchive, pendingImages, ...chat } = useConversation(conv, agent?.model?.caps.contextWindow);
+  const { unarchive, remove, pendingImages, ...chat } = useConversation(conv, agent?.model?.caps.contextWindow);
   // FTR.NAB.CHAT-0001 R11: the model does not see images — say so and offer one that does
   const imagesUnseen = unseenImages(agent, pendingImages);
   const seeingModel = imagesUnseen?.seeing;
+  async function deleteTopic() {
+    setRemoving(true);
+    const ok = await remove();
+    setRemoving(false);
+    if (ok) {
+      setDeleting(false);
+      navigate("/");
+    }
+  }
   return (
+    <>
     <Chat {...chat} agentName={agent?.name ?? "Nabu"} emptyHint={t("chat.emptyHint")}
       aboveComposer={imagesUnseen ? (
         <div className="img-warn" role="status">
@@ -60,7 +74,10 @@ function ConversationView({ conv, onMenu }: { conv: Conversation; onMenu: () => 
       readOnly={conv.archivedAt !== null && (
         <>
           <span className="small muted">{t("chat.archivedHint")}</span>
-          <button className="btn sm" onClick={unarchive}>{t("chat.unarchive")}</button>
+          <span style={{ display: "inline-flex", gap: 6 }}>
+            <button className="btn sm" onClick={unarchive}>{t("chat.unarchive")}</button>
+            <button className="btn sm danger" onClick={() => setDeleting(true)}>{t("chat.delete")}</button>
+          </span>
         </>
       )}
       header={(
@@ -85,6 +102,15 @@ function ConversationView({ conv, onMenu }: { conv: Conversation; onMenu: () => 
           {agentMenu && agent && <AgentMenu agent={agent} onClose={closeAgentMenu} />}
         </>
       )} />
+    {deleting && (
+      <Modal title={t("chat.deleteTitle")} onClose={() => setDeleting(false)} footer={<>
+        <button className="btn ghost" onClick={() => setDeleting(false)}>{t("common.cancel")}</button>
+        <button className="btn danger" disabled={removing} onClick={() => void deleteTopic()}>{t("chat.delete")}</button>
+      </>}>
+        <p style={{ marginTop: 0 }}>{t("chat.deleteText")}</p>
+      </Modal>
+    )}
+    </>
   );
 }
 
