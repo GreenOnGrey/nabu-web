@@ -169,6 +169,27 @@ export function toChatConversation(t: TFunction, c: Conversation, locale: string
   };
 }
 
+/** Falls back to a direct conversation lookup when a route points at a topic
+ * created after the cached list was fetched (for example a new project topic). */
+export function useConversationById(id: string | undefined) {
+  const qc = useQueryClient();
+  const query = useQuery({
+    queryKey: ["conversation", id],
+    queryFn: () => api.get<Conversation>(`/api/v1/conversations/${id}`),
+    enabled: Boolean(id),
+    retry: false,
+  });
+  useEffect(() => {
+    if (query.data) void qc.invalidateQueries({ queryKey: ["conversations"] });
+  }, [query.data, qc]);
+  return query;
+}
+
+export function routeConversation(routeId: string | undefined, all: Conversation[], main: Conversation | undefined, fetched: Conversation | undefined): Conversation | undefined {
+  if (!routeId) return main;
+  return all.find((c) => c.id === routeId) ?? fetched;
+}
+
 /** The active and the archived conversations of the user. */
 export function useConversations() {
   const { t, i18n } = useTranslation();
