@@ -147,7 +147,7 @@ function Block({ section, root, title, icon, hint, actions, entryLabels = false,
         {actions && <span onClick={(e) => e.stopPropagation()}>{actions}</span>}
       </div>
       {open && (
-        <FileTree root={root} reloadKey={treeRev} empty={emptyText(t, section)} error={(e) => errorText(t, e)}
+        <FileTree root={root} reloadKey={treeRev} empty={<span className="space-empty">{emptyText(t, section)}</span>} error={(e) => errorText(t, e)}
           load={(path) => api.get<SpaceTree>(`/api/v1/space/tree?section=${section}&path=${encodeURIComponent(path)}${hidden ? "&hidden=1" : ""}`).then((r) => r.items.map((item) => ({
             ...item,
             name: entryLabels && item.label ? item.label : item.name,

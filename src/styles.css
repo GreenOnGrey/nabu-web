@@ -508,3 +508,6 @@ table.comm-t td:nth-child(1),table.comm-t td:nth-child(2){display:inline-block;w
 /* FTR.NAB.TSK-0001 design §3.2: a model in the list of the kit is one line with
    its connection and price under the name. */
 .taskside-model-opt{display:flex;flex-direction:column;line-height:1.25;white-space:normal;text-align:left;min-width:0}
+
+/* FTR.NAB.SPC-0001 design 1.4: the empty state of a space block reads as a hint, not as content. */
+.space-empty{color:var(--muted);font-size:12px}
