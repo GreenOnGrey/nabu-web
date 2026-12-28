@@ -8,6 +8,7 @@ import kitManifest from "@green-on-grey/ui-kit/manifest.json";
 import { api } from "../api/client";
 import { apiUrl as hostApiUrl } from "../api/base";
 import { csrfToken } from "../api/client";
+import { EVENT_TYPES, onEvent as hostOnEvent, type EventType } from "../lib/sse";
 import type { AdminPlugin } from "../api/types";
 import { useSession } from "../app/session";
 import { errorText } from "../lib/errors";
@@ -25,6 +26,13 @@ export interface PluginHostContext {
   navigate: (path: string) => void;
   apiFetch: (path: string, init?: RequestInit) => Promise<Response>;
   apiUrl: (path: string) => string;
+  /** Subscribe to a host SSE event for the lifetime of the component. */
+  onEvent: (type: string, handler: (data: unknown) => void) => () => void;
+}
+
+function pluginOnEvent(type: string, handler: (data: unknown) => void): () => void {
+  if (!(EVENT_TYPES as readonly string[]).includes(type)) return () => {};
+  return hostOnEvent(type as EventType, handler);
 }
 
 export type PluginComponent = ComponentType<PluginHostContext>;
@@ -176,6 +184,7 @@ export function useHostContext(pluginId: string, admin: boolean): PluginHostCont
     navigate: (path: string) => navigate(path),
     apiFetch: pluginApiFetch,
     apiUrl: hostApiUrl,
+    onEvent: pluginOnEvent,
   };
 }
 
