@@ -6,7 +6,7 @@ import { AgentButton, Chat } from "@green-on-grey/ui-kit/chat";
 import { ApiError } from "../api/client";
 import { useAgent } from "../api/queries";
 import type { Conversation } from "../api/types";
-import { unseenImages, useAgentPatch, useConversation, useConversations } from "./adapter";
+import { routeConversation, unseenImages, useAgentPatch, useConversation, useConversationById, useConversations } from "./adapter";
 import { AgentMenu } from "./AgentMenu";
 import { ChatFrame } from "./ChatFrame";
 import { TONE_ICONS } from "./tones";
@@ -21,14 +21,18 @@ export function ChatPage() {
   const { t } = useTranslation();
   const { id: routeId } = useParams();
   const { all, main, loading } = useConversations();
-  const current = routeId ? all.find((c) => c.id === routeId) : main;
+  const known = routeConversation(routeId, all, main, undefined);
+  const missing = Boolean(routeId && !known && !loading);
+  const lookup = useConversationById(missing ? routeId : undefined);
+  const current = known ?? lookup.data;
+  const waiting = loading || (missing && lookup.isPending);
 
   return (
     <ChatFrame currentId={current?.id}>
       {(onMenu) => current ? (
         <ConversationView key={current.id} conv={current} onMenu={onMenu} />
       ) : (
-        <div className="nb-chat">{loading ? <Loading /> : <Empty icon="box" title={t("errors.not_found")} />}</div>
+        <div className="nb-chat">{waiting ? <Loading /> : <Empty icon="box" title={t("errors.not_found")} />}</div>
       )}
     </ChatFrame>
   );

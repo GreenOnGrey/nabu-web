@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { Agent, AvailableModel, Message } from "../api/types";
+import type { Agent, AvailableModel, Conversation, Message } from "../api/types";
 import { createI18n } from "../lib/i18n";
 import { voiceState } from "../pages/admin/Settings";
-import { contextOf, eventText, toChatMessage, unseenImages } from "./adapter";
+import { contextOf, eventText, routeConversation, toChatMessage, unseenImages } from "./adapter";
 import { agentModelOptions } from "@green-on-grey/ui-kit/chat";
 
 const i18n = createI18n("en");
@@ -81,5 +81,12 @@ describe("FTR.NAB.CHAT-0001 in the web", () => {
     expect(voiceState({ configured: true, ok: true }).tone).toBe("ok");
     expect(voiceState({ configured: true, ok: false, error: "502" }).tone).toBe("review");
     expect(voiceState({ configured: false, ok: false }).tone).toBe("none");
+  });
+
+  it("PRJ-81: a new project topic opens before the cached list is refreshed", () => {
+    const topic = { id: "topic-1", kind: "topic", projectId: "project-1" } as Conversation;
+    expect(routeConversation("topic-1", [], undefined, topic)).toBe(topic);
+    expect(routeConversation("topic-1", [topic], undefined, undefined)).toBe(topic);
+    expect(routeConversation("missing", [], undefined, undefined)).toBeUndefined();
   });
 });
