@@ -54,6 +54,8 @@ describe("the adapter of the chat (CHAT-21)", () => {
     expect(out.steps).toEqual([{ id: "s1", text: "github: done", title: "search — done", status: "error" }]);
     expect(out.error?.transient).toBe(true);
     expect(toChatMessage(t, msg({ role: "assistant", status: "failed", errorClass: "auth" }), null).error?.transient).toBe(false);
+    expect(toChatMessage(t, msg({ role: "assistant", status: "failed", errorClass: "output_limit" }), null).error?.text).toContain("output limit");
+    expect(toChatMessage(t, msg({ role: "assistant", status: "failed", errorClass: "empty_answer" }), null).error?.text).toContain("no answer");
     // FTR.NAB.CHAT-0001 ATT-01: the files the agent sent are drawn under the answer with their type for the preview
     const sent = msg({ role: "assistant", attachments: [{ id: "f2", fileName: "chart.png", mimeType: "image/png", size: 2048 }] });
     expect(toChatMessage(t, sent, null).attachments).toEqual([{ id: "f2", fileName: "chart.png", mimeType: "image/png", size: 2048, href: "/api/v1/attachments/f2" }]);

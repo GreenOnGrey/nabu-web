@@ -152,7 +152,9 @@
       "no_capacity": "No free capacity for the agent.",
       "no_models_granted": "No model is available to you — ask an administrator.",
       "skill_unavailable": "The skill is not available in this conversation — pick it again from the list.",
-      "context_too_short": "The context is already short."
+      "context_too_short": "The context is already short.",
+      "output_limit": "The model used up its output limit and returned no answer. Retry or choose another model.",
+      "empty_answer": "The model returned no answer. Retry."
     }
   },
   "tasks": {

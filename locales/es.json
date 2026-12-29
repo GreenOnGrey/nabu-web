@@ -152,7 +152,9 @@
       "no_capacity": "No hay capacidad libre para el agente.",
       "no_models_granted": "No tiene ningún modelo disponible: consulte a un administrador.",
       "skill_unavailable": "La habilidad no está disponible en esta conversación: elíjala de nuevo en la lista.",
-      "context_too_short": "El contexto ya es corto."
+      "context_too_short": "El contexto ya es corto.",
+      "output_limit": "El modelo agotó su límite de salida y no devolvió respuesta. Reintente o elija otro modelo.",
+      "empty_answer": "El modelo no devolvió respuesta. Reintente."
     }
   },
   "tasks": {
