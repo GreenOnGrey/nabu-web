@@ -152,7 +152,9 @@
       "no_capacity": "代理没有空闲容量。",
       "no_models_granted": "您没有可用的模型——请联系管理员。",
       "skill_unavailable": "此对话中该技能不可用——请从列表中重新选择。",
-      "context_too_short": "上下文已经很短。"
+      "context_too_short": "上下文已经很短。",
+      "output_limit": "模型用尽了输出限额且没有返回回答。请重试或选择其他模型。",
+      "empty_answer": "模型没有返回回答。请重试。"
     }
   },
   "tasks": {
